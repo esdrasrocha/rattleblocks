@@ -1,12 +1,12 @@
 # Databricks notebook source
 # MAGIC %md
 # MAGIC # Store a decision once and reuse it across jobs
-# MAGIC Upload the approved v0.4.0 wheel to a read-only volume. Adjust the path.
+# MAGIC Upload the approved v0.5.0 wheel to a read-only volume. Adjust the path.
 # MAGIC Use dedicated x86-64 Linux workers with AVX2 and native process execution.
 
 # COMMAND ----------
 
-# MAGIC %pip install /Volumes/main/default/brdocs/rattle_br_docs-0.4.0-py3-none-linux_x86_64.whl
+# MAGIC %pip install /Volumes/main/default/brdocs/rattle_br_docs-0.5.0-py3-none-linux_x86_64.whl
 
 # COMMAND ----------
 
@@ -40,7 +40,7 @@ assert [tuple(row) for row in previous.orderBy("event_id").select("cpf_valid", "
 
 # COMMAND ----------
 
-# table = "main.default.brdocs_sample_v040"
+# table = "main.default.brdocs_sample_v050"
 # silver.write.format("delta").mode("errorifexists").saveAsTable(table)
 # previous = spark.table(table)
 

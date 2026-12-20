@@ -7,7 +7,7 @@ Use Bash on x86-64 Linux with AVX2. Plan for 16 GiB of memory, about 20 GB of fr
 The quick path trusts a **third-party compiler and precomputed upstream proof results** from [rattleup](https://github.com/mikamika06/rattleup/releases/tag/rattle-3237c1496). Review [setup-community](../setup-community) before opting in. The archive alone is about 882 MiB. The script pins the source revision and checks SHA-256 hashes. These identify the expected files and do not authenticate their publisher. A [source build](#build-from-source) is also available.
 
 ```bash
-git clone --branch v0.4.0 https://github.com/esdrasrocha/rattle-br-docs.git
+git clone --branch v0.5.0 https://github.com/esdrasrocha/rattle-br-docs.git
 cd rattle-br-docs
 ./setup-community --trust-community-build
 source ./out-env.sh
@@ -102,6 +102,23 @@ The specification lists both weight rows explicitly. The implementation computes
 | Skip the repeated-CPF check. | The type invariant rules out a value such as eleven zeros, even though the checksum matches. | `missing-repetition-check.log` |
 
 `./lab test` checks **4,389 CPF rows and 4,638 CNPJ rows**. It tries all 100 possible suffixes for each of five fixed bases, malformed masks, invalid character boundaries, leading zeros and 1,000 seeded examples per type with both masked and compact forms and two altered suffixes. The [reference calculation](../tests/check.py) walks right to left and uses `(10 * total % 11) % 10`. Proof checking happens at build time. A running program only evaluates the validation logic for the current input.
+
+### Nine more rejected changes
+
+The original six document checks are joined by nine additional temporary mutations. The negative harness also rejects a wrong quadra multiplier, allowing 61 on a ticket, excluding the CNAB header, allowing a thirteenth month on an invoice, reversing IBGE equality, changing a GTIN weight, allowing a different ISBN prefix, colliding bank issue bits and discarding the allocation remainder. Each requires a named failure. These checks challenge the implementation while holding the specifications fixed.
+
+Run the integration tests from a source tree after building, or against an installed release wheel from the matching tag.
+
+```bash
+export PYTHONPATH="$PWD/python"
+for test in python_adapter mega_adapter quality finance contracts; do
+  python3 "tests/$test.py" || exit 1
+done
+python3 examples/cases.py
+python3 tools/sync_market.py --check
+```
+
+The artifact integrity test checks the published executable digests. Independently built artifacts may differ and must be reviewed separately. For Spark, follow the [separate cluster guide](databricks.md). For new components see the [proof scope for each rule](catalog.md).
 
 ## Build from source
 

@@ -1,0 +1,7 @@
+from RattleGenerated.Prelude use ThisTarget
+mod proofs ⦃this_target : ThisTarget⦄ where
+pub from Rattle.core.specs.Lemmas.Auto use with_elements as default_tactic
+from native.Nat use div-add-mod
+from Rattle.finance.crate.needs use allocate-prove-goal
+pub allocate-prove {𝓁} : allocate-prove-goal {𝓁}
+allocate-prove known = div-add-mod _ _

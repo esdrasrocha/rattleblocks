@@ -1,0 +1,12 @@
+from Prim.Native.Nat use ℕ, ◌/◌, ◌%◌
+from native.List use get_or
+from std.List use List, [], ◌∷◌
+
+abbrev pub split : ℕ → ℕ → List ℕ
+split amount n = (amount / n) ∷ (amount % n) ∷ []
+
+abbrev pub base : List ℕ → ℕ
+base pair = get_or pair 0 0
+
+abbrev pub extra : List ℕ → ℕ
+extra pair = get_or pair 1 0

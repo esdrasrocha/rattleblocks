@@ -1,65 +1,68 @@
-# CPF and CNPJ validation with Rattle
+![Rattle BR Docs · One rule, many pipelines](docs/banner.svg)
 
-[Download v0.4.0](https://github.com/esdrasrocha/rattle-br-docs/releases/tag/v0.4.0) · [Databricks notebook](examples/databricks.py) · [Rule catalog](docs/catalog.md) · [Benchmarks](benchmarks/pipeline.md) · [Proofs](docs/verification.md)
+# Rattle BR Docs · Verified components for data engineering
 
-**Check Brazilian identifiers offline. Keep the decision and the rule version together.** Use the same small Python package in a batch job, an API or a Spark pipeline. The Linux wheel includes the native validator. Consumers need no Rattle compiler or proof files.
+[**Explore the rule marketplace**](https://esdrasrocha.github.io/rattle-br-docs/) · [Install v0.5.0](https://github.com/esdrasrocha/rattle-br-docs/releases/tag/v0.5.0) · [Examples](examples/cases.py) · [Proofs](docs/verification.md) · [Roadmap](docs/roadmap.md)
 
-**Scope.** A positive result means the text passes this project's format, repetition and check-digit rules. No data was checked with Receita Federal. This experiment has no official endorsement and cannot establish issuance, ownership, existence or registration status.
+What happens when a bank receives 100 million customer records, a lottery ticket has twenty numbers or a loan leaves one cent unallocated? This project turns each problem into a small [Rattle](https://github.com/anthropics/rattle) component with a mathematical contract, tests and a versioned artifact.
+
+**Seven Brazilian cases and three global components.** One 433 KiB Linux wheel includes the native executables. Consumers need no compiler, proof assistant or API key. Browse the [catalog in Markdown](docs/catalog.md) or download the [offline marketplace](https://github.com/esdrasrocha/rattle-br-docs/releases/download/v0.5.0/index.html).
 
 ## Try it in Python
 
-Use Python 3.10+ on x86-64 Linux with AVX2 and permission to run native executables. The wheel is about 227 KiB. Review the [build assumptions](docs/verification.md#build-from-source) before deploying.
+Use x86-64 Linux with AVX2, Python 3.10+ and permission to execute native processes. Read the [toolchain assumptions](docs/verification.md#build-from-source) before use.
 
 ```bash
-python -m pip install "https://github.com/esdrasrocha/rattle-br-docs/releases/download/v0.4.0/rattle_br_docs-0.4.0-py3-none-linux_x86_64.whl#sha256=73bffbce078a3cac5a5dd1a00a9039d186b07aa4c611257ecc5ee60cc06b2de2"
+python -m pip install "https://github.com/esdrasrocha/rattle-br-docs/releases/download/v0.5.0/rattle_br_docs-0.5.0-py3-none-linux_x86_64.whl#sha256=3252c66c25c81825062db84431417554f6ebb8652ef475c5021b9aedafc3fc4b"
 ```
 
 ```python
-from brdocs import validate_many
+from brdocs import catalog, validate_many
+from brdocs.finance import allocate_many
 
-validate_many("cpf", ["100.000.987-44", "10000098745", None])
-# [True, False, None]
-validate_many("cnpj", ["12.ABC.345/01DE-35", "11222333000181", "12abc34501de36"])
-# [True, True, False]
+print(catalog()["rules"].keys())
+assert validate_many("cpf", ["100.000.987-44", "10000098745", None]) == [True, False, None]
+assert validate_many("cnpj", ["12.ABC.345/01DE-35", "11222333000181"]) == [True, True]
+assert validate_many("ibge", ["41:4106902", "42:4106902"]) == [True, False]
+
+plan = allocate_many([(10_000, 0, 3)])[0]
+assert list(plan.amounts()) == [3334, 3333, 3333]
 ```
 
-Keep IDs as strings. Pass an iterable of values in one call. The [adapter](python/brdocs/__init__.py) preserves order, rejects embedded CR/LF and starts a native process per nonempty batch of up to 10,000 records. A missing value stays missing. Execution failures raise errors.
+## Pick a case
 
-## Store a versioned decision in Spark
-
-```python
-from brdocs.spark import add_validation
-
-silver = add_validation(bronze, "cpf", "cpf")
-silver = add_validation(silver, "cnpj", "cnpj")
-```
-
-Each original column stays intact. For CPF the job adds three fields.
-
-| Field | Example | Meaning |
+| Scope | Components | What makes the problem interesting |
 | --- | --- | --- |
-| `cpf_valid` | `false` | The input failed a local check. A null input returns null. |
-| `cpf_policy` | `brdocs/cpf/v1` | The business rule in force |
-| `cpf_rule` | `brdocs/0.4.0/cpf/<sha256>` | Adapter, document kind and native executable digest |
+| Brazil | [CPF and CNPJ](docs/catalog.md) | Preserve leading zeros and alphanumeric company IDs across two check digits. |
+| Brazil | [Bank customer screening](docs/banking.md) | Combine CPF, name reference, municipality and income evidence. Keep every finding. |
+| Brazil | [NF-e, IBGE and CNAB 240](docs/catalog.md) | Reuse the CNPJ constructor, pin a reference table and reconcile file totals. |
+| Brazil | [Mega-Sena](docs/mega.md) | Count winning six-number subsets without enumerating every combination. |
+| Global | [GTIN and ISBN-13](docs/catalog.md) | Share one checksum across retail and books with an additional prefix check. |
+| Global | [Cent allocation](docs/finance.md) | Preserve principal and residual exactly for SAC principal and depreciation examples. |
 
-Write these fields with the input and source key to a trusted snapshot. Other projects can read it directly. On the next delivery, [`can_reuse`](docs/databricks.md) checks for unchanged input, matching policy and matching build. The [notebook](examples/databricks.py) validates only new or changed rows and keeps historical decisions. Local Spark tested. Managed Databricks remains untested.
+## Reuse in Spark
 
-## Why Brazil makes a useful test
+```python
+from brdocs.spark import add_validation, add_bank
 
-- **CPF** has eleven digits. Two linked modulo-11 calculations catch errors that a length check misses. Eleven zeros pass the arithmetic and fail the repetition rule.
-- **CNPJ** supports numeric and [alphanumeric identifiers](https://www.gov.br/receitafederal/pt-br/acesso-a-informacao/acoes-e-programas/programas-e-atividades/cnpj-alfanumerico). The first twelve positions allow ASCII letters or digits, the final two are decimal digits. Stripping every non-digit destroys information.
+silver = add_validation(bronze, "cnpj", "cnpj")
+screened = add_bank(joined_customers, reference_version="synthetic-v1")
+```
 
-[Python](benchmarks/reference.py), [C](benchmarks/reference.c), Rust and SQL can implement the formulas. This experiment uses [Rattle](https://github.com/anthropics/rattle) to check whether the implementation accepts **exactly** the inputs described in a mathematical specification. Reverse one comparison and the [build fails](docs/verification.md#break-it-on-purpose). The proof covers the Rattle library through its returned verdict. Python, Spark, storage and I/O rely on tests and operational controls.
+The first call preserves the source and adds `cnpj_valid`, `cnpj_policy` and `cnpj_rule`. Persist them together under a stable key. [The notebook](examples/databricks.py) shows how to keep history and use `can_reuse` to recheck only changed inputs or stale versions. Composite rules also depend on their reference snapshot or draw. [Cluster guide](docs/databricks.md) · [Machine-readable manifest](python/brdocs/catalog.json).
 
-## What the stopwatch showed
+## Reproduce the experiments
 
-For 100 million rows, the batched Rattle path took **31.25 s** in one local Spark run, compared with 55.75 s for a pandas UDF, 64.89 s for Spark SQL and 80.69 s for a scalar Python UDF. All agreed with expected results. The experiment repeated a 10,000-row synthetic pool. Hardware, batching and implementation choices matter.
+| Local experiment | Volume | Elapsed | Evidence |
+| --- | ---: | ---: | --- |
+| Native bank screening with input generation and result checks | 100 million distinct synthetic CPF bases | 123.504 s | [One timed run](docs/banking.md) |
+| Native Mega-Sena scoring | 1.05 million synthetic tickets | 0.993 s | [Median of three](docs/mega.md) |
+| Earlier local Spark experiment with CPF/CNPJ | 100 million rows from a repeated pool | 31.251 s | [One run per path](benchmarks/pipeline.md) |
 
-- [Spark, pandas, three Python libraries, a PostgreSQL procedure and a local HTTP API](benchmarks/pipeline.md)
-- [Native programs and Python calls](benchmarks/README.md) · C was fastest among the standalone programs. A single ID favored the Python function. Rust was not timed.
+All three agreed with the expected outputs. Different workloads and timers make the rows unsuitable for direct speed comparisons. [C and Python comparisons](benchmarks/README.md) · [PostgreSQL, local HTTP, pandas and Spark](benchmarks/pipeline.md). No managed Databricks run or production records were used.
 
-## From data validation to formally verified data engineering
+## Break a proof on purpose
 
-The goal is a catalog of reusable rules. Each entry should expose its inputs, version, proof scope, counterexamples and a small deployment artifact. Start with the [two published rules and two custom examples](docs/catalog.md). To contribute, [build a component](CONTRIBUTING.md) or [reproduce the proofs](docs/verification.md).
+Change `[amount / periods, amount % periods]` to `[amount / periods, 0]` in a temporary copy. The [financial contract](finance/src/lib.rt) requires `periods × base + extra + residual = opening`. The build rejects the lost cent. [Run all 15 negative experiments](docs/verification.md#break-it-on-purpose) or [generate a new contract](docs/catalog.md#design-a-new-component).
 
-[MIT](LICENSE) for original project code. Upstream components retain their licenses. The wheel includes third-party notices.
+**Research scope.** Proofs cover specified Rattle functions. Python, Spark, external data, CLI framing and storage require separate tests. No Receita Federal, Banco Central, CAIXA, GS1 or other authority verified or endorsed these results. Offline checks cannot establish registration, ownership, compliance, entitlement or authenticity. Upstream is an experimental research release. [MIT](LICENSE) applies to original code. Upstream software and data retain their own terms.

@@ -1,0 +1,120 @@
+from Prim.Native.Nat use ℕ, ◌+◌, ◌-◌, ◌*◌, ◌/◌
+from native.Bool use eqb, ltb, leb
+from native.List use get_or, length
+from std.Bool use Bool, cond, ◌&&◌, ◌||◌
+from std.List use List, [], ◌∷◌
+from std.Option use Option, some, none
+
+abbrev pub at : List ℕ → ℕ → ℕ
+at xs i = get_or xs i 0
+
+abbrev pub follows : ℕ → ℕ → Bool
+follows a b = eqb a 0 || ltb a b
+
+abbrev pub validTicket : List ℕ → Bool
+validTicket v =
+    eqb (length v) 20 && ltb 0 (at v 14) && leb (at v 19) 60 &&
+    follows (at v 0) (at v 1) &&
+    follows (at v 1) (at v 2) &&
+    follows (at v 2) (at v 3) &&
+    follows (at v 3) (at v 4) &&
+    follows (at v 4) (at v 5) &&
+    follows (at v 5) (at v 6) &&
+    follows (at v 6) (at v 7) &&
+    follows (at v 7) (at v 8) &&
+    follows (at v 8) (at v 9) &&
+    follows (at v 9) (at v 10) &&
+    follows (at v 10) (at v 11) &&
+    follows (at v 11) (at v 12) &&
+    follows (at v 12) (at v 13) &&
+    follows (at v 13) (at v 14) &&
+    follows (at v 14) (at v 15) &&
+    follows (at v 15) (at v 16) &&
+    follows (at v 16) (at v 17) &&
+    follows (at v 17) (at v 18) &&
+    follows (at v 18) (at v 19)
+
+abbrev pub acceptTicket : List ℕ → Option (List ℕ)
+acceptTicket v = cond (validTicket v) (some v) none
+
+abbrev pub validDraw : List ℕ → Bool
+validDraw v =
+    eqb (length v) 6 && ltb 0 (at v 0) && leb (at v 5) 60 &&
+    ltb (at v 0) (at v 1) &&
+    ltb (at v 1) (at v 2) &&
+    ltb (at v 2) (at v 3) &&
+    ltb (at v 3) (at v 4) &&
+    ltb (at v 4) (at v 5)
+
+abbrev pub acceptDraw : List ℕ → Option (List ℕ)
+acceptDraw v = cond (validDraw v) (some v) none
+
+abbrev pub hit : List ℕ → ℕ → ℕ
+hit v x = cond
+    (eqb x (at v 0) ||
+     eqb x (at v 1) ||
+     eqb x (at v 2) ||
+     eqb x (at v 3) ||
+     eqb x (at v 4) ||
+     eqb x (at v 5) ||
+     eqb x (at v 6) ||
+     eqb x (at v 7) ||
+     eqb x (at v 8) ||
+     eqb x (at v 9) ||
+     eqb x (at v 10) ||
+     eqb x (at v 11) ||
+     eqb x (at v 12) ||
+     eqb x (at v 13) ||
+     eqb x (at v 14) ||
+     eqb x (at v 15) ||
+     eqb x (at v 16) ||
+     eqb x (at v 17) ||
+     eqb x (at v 18) ||
+     eqb x (at v 19)) 1 0
+
+abbrev pub matches : List ℕ → List ℕ → ℕ
+matches v d =
+    hit v (at d 0) +
+    hit v (at d 1) +
+    hit v (at d 2) +
+    hit v (at d 3) +
+    hit v (at d 4) +
+    hit v (at d 5)
+
+abbrev pub extra : ℕ → ℕ
+extra x = cond (eqb x 0) 0 1
+
+abbrev pub size : List ℕ → ℕ
+size v =
+    6 + extra (at v 0) +
+    extra (at v 1) +
+    extra (at v 2) +
+    extra (at v 3) +
+    extra (at v 4) +
+    extra (at v 5) +
+    extra (at v 6) +
+    extra (at v 7) +
+    extra (at v 8) +
+    extra (at v 9) +
+    extra (at v 10) +
+    extra (at v 11) +
+    extra (at v 12) +
+    extra (at v 13)
+
+-- Count the six-element subsets by the number of hits they contain.
+abbrev pub chooseTwo : ℕ → ℕ
+chooseTwo m = cond (ltb m 2) 0 ((m * (m - 1)) / 2)
+
+abbrev pub quadra : ℕ → ℕ → ℕ
+quadra n h = cond (eqb h 6) (15 * chooseTwo (n - 6))
+    (cond (eqb h 5) (5 * chooseTwo (n - 5))
+    (cond (eqb h 4) (chooseTwo (n - 4)) 0))
+
+abbrev pub quina : ℕ → ℕ → ℕ
+quina n h = cond (eqb h 6) (6 * (n - 6)) (cond (eqb h 5) (n - 5) 0)
+
+abbrev pub sena : ℕ → ℕ
+sena h = cond (eqb h 6) 1 0
+
+abbrev pub report : ℕ → ℕ → List ℕ
+report n h = h ∷ quadra n h ∷ quina n h ∷ sena h ∷ []

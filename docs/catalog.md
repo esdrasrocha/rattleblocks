@@ -1,26 +1,48 @@
-# Reusable validation rules
+# Component marketplace
 
-A team can install one [Linux wheel](../README.md#try-it-in-python), choose a rule and use it in many projects. The wheel includes both published rules. No document is sent to a service or checked against a government registry.
+Use [one versioned wheel](../README.md#try-it-in-python) for all ten first-party components. [Browse the manifest](../python/brdocs/catalog.json) or call `brdocs.catalog()` to inspect policy IDs, SHA-256 digests, proof scope, source contracts and test paths. This is an independent, curated prototype. It has no automated third-party installs.
 
-| Policy | Data contract | Example that passes | Example that fails |
-| --- | --- | --- | --- |
-| `brdocs/cpf/v1` | 9 decimal digits + 2 check digits | `100.000.987-44` | `100.000.987-45` |
-| `brdocs/cnpj/v1` | 12 ASCII letters or digits + 2 decimal check digits | `12.ABC.345/01DE-35` | `12.ABC.345/01DE-36` |
+## Brazil
 
-These are project policy identifiers. They carry no government certification. Both rules accept compact or exactly masked text and reject repeated single-character IDs. Preserve leading zeros. See [accepted forms and formula references](verification.md#check-a-file-or-a-single-value).
+These seven profiles target Brazilian identifiers, domestic institutions and local rules. Their algorithms may also be useful elsewhere. The policies themselves have a Brazilian scope.
 
-## Where to look
+| Key | Accepted input | What is checked |
+| --- | --- | --- |
+| `cpf` | `100.000.987-44` | Nine decimal digits, two check digits, mask and repetition rules |
+| `cnpj` | `12.ABC.345/01DE-35` | Twelve ASCII letters or digits and two decimal check digits. Numeric CNPJ also works. |
+| `nfe` | `41261212ABC34501DE35550010000001231123456789` | Compact 44-character model 55 key, UF, month, numeric or uppercase alphanumeric CNPJ issuer and check digit |
+| `ibge` | `4106902` or `41:4106902` | Code lookup in the pinned snapshot and, when supplied, consistency with the two-digit UF |
+| `cnab240` | Concatenated 240-byte records | CAIXA SIGCB file envelope and counts, under the limited profile below |
+| [`bank_pf`](banking.md) | Five fields after a trusted reference join | CPF, name, location and income evidence flags |
+| [`mega_sena`](mega.md) | Ticket arrays and a supplied draw | Validity, hits and winning subset counts |
 
-| Component | Role |
-| --- | --- |
-| [digits](../digits/src/lib.rt) | Implements both check-digit calculations against [explicit mathematical weights](../digits/specs/Lib.antt) |
-| [documents](../documents/src/lib.rt) | Parses, constructs and formats typed values under [contracts](../documents/specs/Lib.antt) with [proofs](../documents/proofs/Lib.antt) |
-| [cli](../cli/src/main.rt) | Provides the native executable and line protocol |
-| [brdocs](../python/brdocs) | Batches Python inputs and adds versioned Spark columns |
-| [Notebook](../examples/databricks.py) | Shows incremental reuse and an example history |
-| [Evidence](verification.md#break-it-on-purpose) | Describes six intentionally broken builds and 9,027 test cases |
+**Identifier scope.** Keep strings and leading zeros. CPF and CNPJ accept compact and fully masked forms. See [normalization and formula sources](verification.md#check-a-file-or-a-single-value). No real identity or registration has been checked with Receita Federal.
 
-A Rattle consumer can pass `&Cpf` to another verified function that requires a CPF. A Spark consumer instead relies on a controlled snapshot and [explicit reuse checks](databricks.md). An altered Boolean cannot be detected by matching version strings alone.
+**NF-e.** The [official layout](https://moc.sped.fazenda.pr.gov.br/NFe_NFCe/VisaoGeral.html) and [NT 2026.004](https://www.nfe.fazenda.gov.br/PORTAL/exibirArquivo.aspx?AspxAutoDetectCookieSupport=1&conteudo=2%2FTP%2FAP+Pb4%3D) inform the profile. The CLI admits uppercase letters only inside the first twelve issuer positions. It passes the parsed CNPJ to the verified decision function. The issuer must match the values in the key. CPF issuers, series eligibility, permitted emission modes, XML, digital signatures and SEFAZ authorization are outside scope.
+
+**IBGE.** [Municipality table](https://www.ibge.gov.br/explica/codigos-dos-municipios.php) · [Source API](https://servicodados.ibge.gov.br/api/v1/localidades/municipios?orderBy=id) · [Pinned IDs](../python/brdocs/municipalities.txt). On 2026-12-20 we extracted only the 5,571 numeric IDs returned by IBGE, sorted ascending, one per line with LF endings. The date identifies the retrieval, not legal validity in a historical year. Check the digest in the manifest. An update requires a fresh snapshot, review and policy version. The adapter authenticates the bytes relative to the manifest. The CLI checks order and count and uses binary search. The verified predicate checks the candidate and UF. Lookup integration was tested against every included ID and every mismatched test UF.
+
+**CNAB 240.** The [CAIXA SIGCB collection manual](https://www.caixa.gov.br/Downloads/cobranca-caixa/Manual_de_Leiaute_de_Arquivo_Eletronico_CNAB_240.pdf#page=37) describes the trailer. Supply one ASCII file per string with line separators removed after validating individual record lengths. Keep spaces intact. Bank 104, file types 0 and 9, lots of type 1, one or more detail records of type 3 per lot and trailers of type 5 are supported. Lot counts include header and trailer. File trailer positions 18–23 contain lots and 24–29 contain records. Only the aggregate count identity has a formal contract. Offset parsing and ordering are integration-tested. Fields unrelated to counts, financial reconciliation, segment semantics and other banks are out of scope. Use small batches for large files.
+
+## Global
+
+| Key | Example | Scope |
+| --- | --- | --- |
+| `gtin` | `4006381333931` | Compact GTIN-8, GTIN-12, GTIN-13 or GTIN-14 aligned to fourteen digits |
+| `isbn13` | `9780306406157` | Compact thirteen-digit ISBN prefix 978/979 and shared checksum |
+| [`allocation`](finance.md) | `(10000, 0, 3)` | Exact integer allocation with residual for principal or depreciation |
+
+[GS1 specifications](https://www.gs1.org/docs/barcodes/GS1_General_Specifications.pdf) and the [International ISBN Agency](https://www.isbn-international.org/content/what-isbn/10) describe the formats. These checks cover digit patterns and arithmetic only. They do not prove assignment, publisher ranges or product existence.
+
+## Use a component
+
+```python
+from brdocs import validate_many
+
+assert validate_many("gtin", ["4006381333931", "4006381333932"]) == [True, False]
+```
+
+The seven string validators use `validate_many` in Python and `add_validation` in PySpark. Nulls stay null. The three structured components expose their own entry points. See [all ten working examples](../examples/cases.py), [Spark integration tests](../tests/spark_local.py) and [future cases](roadmap.md).
 
 ## Design a new component
 
@@ -47,7 +69,3 @@ done
 ```
 
 Each run emits a build definition, Rattle library, AnTT specification and proof tactic. It tests supplied examples, inverts a decision in a temporary copy and requires the expected proof failure. The examples cover normalized values only. Neither example ships as a Python validator. A shared generator can encode a misunderstanding in both specification and implementation. Review the specification against an independent rule before publishing.
-
-## Toward a marketplace
-
-This is a small repository catalog. The next step is a searchable registry of independently reviewed packages. A listing should identify an owner, rule source, policy version, supported platforms, artifact digest, reproducible proof checks, negative tests and known limitations. Preserve old versions so consumers can replay historical decisions. [Contribution guide](../CONTRIBUTING.md).

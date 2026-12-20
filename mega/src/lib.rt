@@ -1,0 +1,186 @@
+//! Canonical tickets use zero padding on the left. Draws have no padding.
+#![total]
+
+use std::marker::Model;
+
+fn follows(a: u8, b: u8) -> bool
+    ensures { result ≡ specs.follows a b }
+{
+    a == 0 || a < b
+}
+
+#[derive(Drop)]
+pub struct Ticket {
+    values: [u8; 20],
+    ghost valid: { specs.validTicket values ≡ true },
+}
+
+impl Model for Ticket {
+    ghost Value = { List ℕ };
+    ghost Ticket = { λ values. values };
+}
+
+impl Ticket {
+    pub fn new(v: [u8; 20]) -> Option<Ticket>
+        ensures decision { result ≡ specs.acceptTicket v }
+    {
+        let ok = (v[14] > 0) & (v[19] <= 60) &
+            follows(v[0], v[1]) &
+            follows(v[1], v[2]) &
+            follows(v[2], v[3]) &
+            follows(v[3], v[4]) &
+            follows(v[4], v[5]) &
+            follows(v[5], v[6]) &
+            follows(v[6], v[7]) &
+            follows(v[7], v[8]) &
+            follows(v[8], v[9]) &
+            follows(v[9], v[10]) &
+            follows(v[10], v[11]) &
+            follows(v[11], v[12]) &
+            follows(v[12], v[13]) &
+            follows(v[13], v[14]) &
+            follows(v[14], v[15]) &
+            follows(v[15], v[16]) &
+            follows(v[16], v[17]) &
+            follows(v[17], v[18]) &
+            follows(v[18], v[19]);
+        if !ok { return None; }
+        Some(Ticket { values: v })
+    }
+}
+
+#[derive(Drop)]
+pub struct Draw {
+    values: [u8; 6],
+    ghost valid: { specs.validDraw values ≡ true },
+}
+
+impl Model for Draw {
+    ghost Value = { List ℕ };
+    ghost Draw = { λ values. values };
+}
+
+impl Draw {
+    pub fn new(v: [u8; 6]) -> Option<Draw>
+        ensures decision { result ≡ specs.acceptDraw v }
+    {
+        let ok = (v[0] > 0) & (v[5] <= 60) &
+            (v[0] < v[1]) &
+            (v[1] < v[2]) &
+            (v[2] < v[3]) &
+            (v[3] < v[4]) &
+            (v[4] < v[5]);
+        if !ok { return None; }
+        Some(Draw { values: v })
+    }
+}
+
+fn hit(v: &[u8; 20], x: u8) -> u8
+    ensures member { result ≡ specs.hit v.now x }
+    ensures bound { result ≤ 1 }
+{
+    let present = (x == v[0]) |
+        (x == v[1]) |
+        (x == v[2]) |
+        (x == v[3]) |
+        (x == v[4]) |
+        (x == v[5]) |
+        (x == v[6]) |
+        (x == v[7]) |
+        (x == v[8]) |
+        (x == v[9]) |
+        (x == v[10]) |
+        (x == v[11]) |
+        (x == v[12]) |
+        (x == v[13]) |
+        (x == v[14]) |
+        (x == v[15]) |
+        (x == v[16]) |
+        (x == v[17]) |
+        (x == v[18]) |
+        (x == v[19]);
+    if present { 1 } else { 0 }
+}
+
+pub fn matches(ticket: &Ticket, draw: &Draw) -> u8
+    ensures count { result ≡ specs.matches ticket.now draw.now }
+    ensures bound { result ≤ 6 }
+{
+    hit(&ticket.values, draw.values[0]) +
+        hit(&ticket.values, draw.values[1]) +
+        hit(&ticket.values, draw.values[2]) +
+        hit(&ticket.values, draw.values[3]) +
+        hit(&ticket.values, draw.values[4]) +
+        hit(&ticket.values, draw.values[5])
+}
+
+fn extra(x: u8) -> u8
+    ensures { result ≡ specs.extra x }
+    ensures { result ≤ 1 }
+{
+    if x == 0 { 0 } else { 1 }
+}
+
+pub fn size(ticket: &Ticket) -> u8
+    ensures count { result ≡ specs.size ticket.now }
+    ensures min { 6 ≤ result }
+    ensures max { result ≤ 20 }
+{
+    6 + extra(ticket.values[0]) +
+        extra(ticket.values[1]) +
+        extra(ticket.values[2]) +
+        extra(ticket.values[3]) +
+        extra(ticket.values[4]) +
+        extra(ticket.values[5]) +
+        extra(ticket.values[6]) +
+        extra(ticket.values[7]) +
+        extra(ticket.values[8]) +
+        extra(ticket.values[9]) +
+        extra(ticket.values[10]) +
+        extra(ticket.values[11]) +
+        extra(ticket.values[12]) +
+        extra(ticket.values[13])
+}
+
+fn choose_two(m: u8) -> u32
+    ensures formula { result ≡ specs.chooseTwo m }
+    ensures bound { result ≤ 65535 }
+{
+    if m < 2 { return 0; }
+    let x = m as u32;
+    x * (x - 1) / 2
+}
+
+fn quadra(n: u8, h: u8) -> u32
+    requires { 6 ≤ n }
+    ensures count { result ≡ specs.quadra n h }
+{
+    if h == 6 { return 15 * choose_two(n - 6); }
+    if h == 5 { return 5 * choose_two(n - 5); }
+    if h == 4 { return choose_two(n - 4); }
+    0
+}
+
+fn quina(n: u8, h: u8) -> u32
+    requires { 6 ≤ n }
+    ensures count { result ≡ specs.quina n h }
+{
+    if h == 6 { return 6 * ((n as u32) - 6); }
+    if h == 5 { return (n as u32) - 5; }
+    0
+}
+
+fn sena(h: u8) -> u32
+    ensures count { result ≡ specs.sena h }
+{
+    if h == 6 { 1 } else { 0 }
+}
+
+/// Output order is hits, four-hit subsets, five-hit subsets, six-hit subsets.
+pub fn score(ticket: &Ticket, draw: &Draw) -> [u32; 4]
+    ensures report { result ≡ specs.report (specs.size ticket.now) (specs.matches ticket.now draw.now) }
+{
+    let n = size(ticket);
+    let h = matches(ticket, draw);
+    [h as u32, quadra(n, h), quina(n, h), sena(h)]
+}

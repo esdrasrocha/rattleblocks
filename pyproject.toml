@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "rattle-br-docs"
-version = "0.4.0"
-description = "Batch Python and PySpark adapters for the Rattle brcheck executable"
+version = "0.5.0"
+description = "Verified Brazilian rules with Rattle, Python and PySpark"
 requires-python = ">=3.10"
 license = "MIT"
 license-files = ["LICENSE"]
@@ -16,3 +16,6 @@ Repository = "https://github.com/esdrasrocha/rattle-br-docs"
 [tool.setuptools]
 package-dir = {"" = "python"}
 packages = ["brdocs"]
+
+[tool.setuptools.package-data]
+brdocs = ["catalog.json", "municipalities.txt"]

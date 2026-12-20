@@ -1,0 +1,23 @@
+{
+  "cpu": "AMD EPYC 9V74 80-Core Processor",
+  "machine": "x86_64",
+  "warmup": 10000,
+  "sha256": "41856cb3909a699acd39586edcdf3f94b1e7a67163de318e5876b5d04f96be78",
+  "results": [
+    {
+      "rows": 1000000,
+      "seconds": 1.3113403690003906,
+      "mismatches": 0
+    },
+    {
+      "rows": 10000000,
+      "seconds": 14.771665299000233,
+      "mismatches": 0
+    },
+    {
+      "rows": 100000000,
+      "seconds": 123.50357012699897,
+      "mismatches": 0
+    }
+  ]
+}

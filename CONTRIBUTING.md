@@ -21,3 +21,9 @@ python benchmarks/native.py --rows 1000 --repeats 2
 ```
 
 For changes to the Spark adapter, also run [the local integration test](docs/databricks.md#reproduce-locally). For performance claims include hardware, versions, raw timings, input generation and an output equality check. Never attach production IDs or private logs to an issue.
+
+## Add a marketplace entry
+
+Use English for public docs and synthetic examples. Provide a stable rule ID and region, a versioned source, accepted types, independent oracle, negative build, artifact SHA-256, trust assumptions and a runnable batch example. Increment the policy version when decisions or accepted inputs change, including reference snapshots. Keep earlier release manifests accessible.
+
+Update the [manifest](python/brdocs/catalog.json), [catalog](docs/catalog.md), Python and Spark entry points and [examples](examples/cases.py). Add a card and example in [the marketplace](docs/index.html), run `python3 tools/sync_market.py` and test the page offline. Pin the release wheel digest in both install commands. See the [roadmap](docs/roadmap.md).
