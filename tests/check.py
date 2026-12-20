@@ -69,6 +69,11 @@ def cases(kind):
         yield '12.ABC.345/01DE-3Z', False
         yield '12.ABC.345/01DE-AA', False
         yield '12@BC34501DE35', False
+        # Check digits are decimal. With A=17 … Z=42, '1I' and '0S' both add up to 35.
+        yield '12ABC34501DE1I', False
+        yield '12ABC34501DE0S', False
+        # '@' sits just below 'A'. A parser that admitted it would compute 63.
+        yield '12@BC34501DE63', False
         yield '11.222.333/0001-81', True
         yield '11222333000182', False
         # A fifth-position rollover witness for the wrong-weight mutation.

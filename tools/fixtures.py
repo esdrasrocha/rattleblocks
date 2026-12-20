@@ -150,6 +150,7 @@ def replay(path):
             raise ValueError(f"Wrong policy for {key}")
         digest = hashlib.sha256()
         count = 0
+        distinct = set()
         with (path / f"{key}.jsonl").open("rb") as src:
             while lines := list(islice(src, 2048)):
                 digest.update(b"".join(lines))
@@ -157,10 +158,12 @@ def replay(path):
                 for item, result in zip(batch, evaluate(key, batch), strict=True):
                     if item["row"] != count or json.dumps(item["expected"]) != json.dumps(result):
                         raise ValueError(f"Mismatch in {key} at row {count}")
+                    distinct.add(hashlib.sha256(json.dumps(item["input"]).encode()).digest()[:8])
                     count += 1
         if count != meta["rows_per_rule"] or digest.hexdigest() != entry["sha256"]:
             raise ValueError(f"Changed or incomplete dataset for {key}")
-        print(f"{key}: {count:,} matched")
+        # Several generators cycle through a few cases, so the row count overstates coverage.
+        print(f"{key}: {count:,} matched · {len(distinct):,} distinct inputs")
 
 
 def main():
