@@ -5,8 +5,9 @@ import tempfile
 
 from pyspark.sql import SparkSession
 
-from brdocs import __version__
-from brdocs.spark import add_validation
+from brdocs import POLICY, RELEASE_SHA256, __version__
+from brdocs.spark import add_validation, can_reuse, rule_id
+from pyspark.sql import functions as F
 
 BINARY = Path("out/brcheck").resolve()
 # Only this local test uses a self-computed digest. Deployments pin an approved one.
@@ -27,7 +28,7 @@ def main(spark):
     raw = spark.createDataFrame([r[:3] for r in rows], "id int, cpf string, cnpj string")
     source = raw.repartition(2, "id")
     args = dict(binary=BINARY, sha256=SHA)
-    people = add_validation(source, "cpf", "cpf", **args)
+    people = add_validation(source, "cpf", "cpf", **({} if SHA == RELEASE_SHA256 else args))
     output = add_validation(people, "cnpj", "cnpj", **args)
     for df, col, digest, error in [
         (source, "id", SHA, TypeError),
@@ -49,6 +50,33 @@ def main(spark):
             assert (row.id, row.cpf, row.cnpj, row.cpf_valid, row.cnpj_valid) == expected
             for kind in ("cpf", "cnpj"):
                 assert row[kind + "_rule"] == f"brdocs/{__version__}/{kind}/{SHA}"
+                assert row[kind + "_policy"] == POLICY[kind]
+    build, policy = rule_id("cnpj"), POLICY["cnpj"]
+    value = "12abc34501de35"
+    bad = "12abc34501de36"
+    checks = [
+        (value, value, True, build, policy, True),
+        (bad, bad, False, build, policy, True),
+        (None, None, None, build, policy, True),
+        (None, None, None, None, None, False),
+        (value, value.upper(), True, build, policy, False),
+        (bad, value, True, build, policy, False),
+        (None, value, True, build, policy, False),
+        (value, None, None, build, policy, False),
+        (value, value, None, build, policy, False),
+        (None, None, False, build, policy, False),
+        (value, value, True, build, "brdocs/cnpj/v2", False),
+        (value, value, True, build, None, False),
+        (value, value, True, None, policy, False),
+        (value, value, True, rule_id("cnpj", "0" * 64), policy, False),
+        (value, value, True, build.replace(__version__, "0.0.1"), policy, False),
+        (value, value, True, rule_id("cpf"), policy, False),
+    ]
+    data = spark.createDataFrame(checks, "incoming string, prior string, flag boolean, "
+                                        "build string, policy string, expected boolean")
+    eligible = can_reuse("cnpj", data.incoming, data.prior, data.flag, data.build, data.policy)
+    assert not data.filter(~eligible.eqNullSafe(F.col("expected"))).collect()
+    print(f"{len(checks)} decision reuse cases passed")
     print(f"Spark {spark.version}: two partitions, Arrow batches, nullable decisions and snapshot passed")
 
 

@@ -1,5 +1,7 @@
 # Performance experiments
 
+See [Spark, Python packages, PostgreSQL and HTTP](pipeline.md) for end-to-end pipeline measurements.
+
 ## Standalone programs
 
 ```bash
@@ -40,4 +42,4 @@ python tests/python_adapter.py
 python benchmarks/compare.py --rows 100000 --batch 10000 --repeats 9 --seed 20261220
 ```
 
-Change the batch size and repeat on your own hardware. The numbers describe these two Python application paths in this local environment. They say nothing about Spark SQL, vectorized Python, Rust, Databricks billing or other CPUs. The proof establishes conformance to the written specification. It does not predict throughput.
+Change the batch size and repeat on your own hardware. The numbers describe these two Python application paths in this local environment. They say nothing about Spark SQL, vectorized Python, Rust or other CPUs. The proof establishes conformance to the written specification. It does not predict throughput.

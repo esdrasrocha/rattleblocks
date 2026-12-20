@@ -4,7 +4,7 @@ import tempfile
 from pathlib import Path
 from typing import Iterator
 
-from . import __version__, _check_kind, validate_many
+from . import POLICY, RELEASE_SHA256, __version__, _bundled, _check_kind, validate_many
 
 
 def _verified_image(binary, expected):
@@ -14,8 +14,24 @@ def _verified_image(binary, expected):
     return image
 
 
-def add_validation(df, column: str, kind: str, *, binary, sha256: str):
-    """Append <column>_valid and <column>_rule without replacing existing fields."""
+def rule_id(kind, sha256=RELEASE_SHA256):
+    _check_kind(kind)
+    return f"brdocs/{__version__}/{kind}/{sha256}"
+
+
+def can_reuse(kind, incoming, previous, valid, rule, policy, *, sha256=RELEASE_SHA256):
+    """Build a Spark expression comparing a new STRING with a trusted prior row."""
+    from pyspark.sql import functions as F
+    _check_kind(kind)
+    # Compare exact UTF-8 bytes even under case-insensitive string collations.
+    same = F.encode(incoming, "UTF-8").eqNullSafe(F.encode(previous, "UTF-8"))
+    return (same & (valid.isNull() == previous.isNull())
+            & rule.eqNullSafe(F.lit(rule_id(kind, sha256)))
+            & policy.eqNullSafe(F.lit(POLICY[kind])))
+
+
+def add_validation(df, column: str, kind: str, *, binary=None, sha256=RELEASE_SHA256):
+    """Append a nullable decision, a build ID and a semantic policy ID."""
     import pandas as pd
     from pyspark.sql import functions as F
     from pyspark.sql.types import StringType
@@ -29,12 +45,12 @@ def add_validation(df, column: str, kind: str, *, binary, sha256: str):
     if not isinstance(df.schema[column].dataType, StringType):
         raise TypeError("The document column must be STRING at ingestion")
     valid, rule = column + "_valid", column + "_rule"
-    if valid.casefold() in names or rule.casefold() in names:
+    policy = column + "_policy"
+    if any(field.casefold() in names for field in (valid, rule, policy)):
         raise ValueError("Refusing to overwrite existing validation columns")
 
     # Only the driver reads the approved artifact. Ship its bytes in the closure.
-    image = _verified_image(binary, sha256)
-    rule_id = f"brdocs/{__version__}/{kind}/{sha256}"
+    image = _verified_image(_bundled() if binary is None else binary, sha256)
 
     @F.pandas_udf("boolean")
     def decisions(batches: Iterator[pd.Series]) -> Iterator[pd.Series]:
@@ -49,4 +65,6 @@ def add_validation(df, column: str, kind: str, *, binary, sha256: str):
                 flags = validate_many(kind, values, binary=executable)
                 yield pd.Series(flags, dtype="boolean", index=series.index)
 
-    return df.withColumn(valid, decisions(df[column])).withColumn(rule, F.lit(rule_id))
+    return (df.withColumn(valid, decisions(df[column]))
+            .withColumn(rule, F.lit(rule_id(kind, sha256)))
+            .withColumn(policy, F.lit(POLICY[kind])))

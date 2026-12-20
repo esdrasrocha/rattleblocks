@@ -1,0 +1,8 @@
+{
+  "name": "payment_days",
+  "kind": "range",
+  "min": 1,
+  "max": 90,
+  "accept": [1, 30, 90],
+  "reject": [0, 91]
+}

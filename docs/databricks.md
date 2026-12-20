@@ -1,62 +1,55 @@
-# Validate once at ingestion and reuse a Delta snapshot
+# Versioned decisions in PySpark and Databricks
 
-[Import the example notebook](../examples/databricks.py) as Databricks source. It uses synthetic data and performs no table writes by default. The Python package contains an adapter. The native Rattle executable performs the document checks.
+[Import the source notebook](../examples/databricks.py) for a small two-delivery example. The transformations ran on local PySpark 4.0.1. The Databricks installation, permissions and Delta writes still need a cluster test.
 
-**Test status.** Tested locally with Linux x86-64, Java 21, Python 3.12.16, PySpark 4.0.1, pandas 2.2.3 and PyArrow 18.1.0. The [integration test](../tests/spark_local.py) used two partitions and Arrow batches of two rows. It wrote and read a local Parquet snapshot. A managed Databricks cluster, Unity Catalog permissions and Delta writes still need a workspace smoke test.
+## Install once per environment
 
-## Prepare the cluster
+1. Download the [v0.4.0 wheel](https://github.com/esdrasrocha/rattle-br-docs/releases/tag/v0.4.0), verify the digest against the [pinned install command](../README.md#try-it-in-python) and place it in an approved read-only volume. The same file works in multiple projects.
+2. Use dedicated Linux x86-64 compute with AVX2, Python 3.10+, pandas and PyArrow on driver and workers. Install the wheel as a cluster library or edit the notebook's `%pip` path. Restart Python after notebook installation.
+3. Run the synthetic smoke test first. The driver verifies the binary digest and sends the bytes to workers. Workers verify it, write a temporary executable and call it in batches. A runtime that blocks subprocesses or execution in temporary directories cannot use this adapter. Keep those controls in place.
 
-1. Use classic dedicated compute on Linux x86-64 with AVX2, Python 3.10+ and compatible pandas/PyArrow packages. Workers must allow native subprocesses and execution from private temporary directories. Check this with the cluster owner. Standard and serverless compute are outside the tested scope. Where native execution is blocked, keep the validator in an approved upstream job and load its results into Delta.
-2. Download and verify the [v0.3.0 release](https://github.com/esdrasrocha/rattle-br-docs/releases/tag/v0.3.0) or [build from source](../README.md#rebuild-and-check-the-proofs). Extract `out/brcheck` and `dist/rattle_br_docs-0.3.0-py3-none-any.whl`. Upload both to a versioned [Unity Catalog volume](https://docs.databricks.com/aws/en/volumes). Restrict write access to the deployment process.
-3. Set the two paths in the notebook. [Install the wheel](https://docs.databricks.com/aws/en/libraries/volume-libraries) with `%pip` and restart Python in a separate cell. Pin the approved binary digest in job configuration. A digest computed from the same mutable path at runtime cannot establish trust.
-4. Run the three-row assertion before using a real table. A failure to execute, a digest mismatch or a broken response aborts the task. An infrastructure failure must never be stored as an invalid document.
+## Three versions answer three different questions
 
-## A minimal job
+| Question | Recorded field | Change it when |
+| --- | --- | --- |
+| Which business definition applied? | `cpf_policy` | The accepted alphabet, parsing or decision semantics change. |
+| Which software produced the flag? | `cpf_rule` | The adapter version, document kind or native SHA-256 changes. |
+| When did this record receive a new decision? | `decision_version` in the example | A new evaluation is stored for this key. The pipeline assigns it. |
 
-```python
-from brdocs.spark import add_validation
+The first two identifiers come from the [package](../python/brdocs). Rattle checks code against a specification at build time. A database row has no attached mathematical proof. The job owns provenance, storage and version assignment.
 
-checked = add_validation(
-    bronze, "tax_id", "cnpj",
-    binary="/Volumes/main/default/brdocs/v0_3_0/brcheck",
-    sha256="d04a9d9ef5db64657ce617cce4b2264b2456d7212afda88cd09c4fd4fac491d8",
-)
-# Pick a new, restricted destination for this first write.
-checked.write.format("delta").mode("errorifexists").saveAsTable("main.default.checked_companies")
-```
+## Reuse a prior result
 
-The driver reads the binary once when building the transformation. Its bytes travel with a [scalar iterator Pandas UDF](https://spark.apache.org/docs/latest/api/python/tutorial/sql/arrow_pandas.html). Each worker iterator checks the digest and stages a private copy. Each Arrow batch is split into groups of up to 10,000 records per process. The wrapper sends text over stdin and receives ordered decisions. It never collects the whole dataset on the driver.
-
-| Input or output | Meaning |
-| --- | --- |
-| `tax_id` | Original STRING, including leading zeros. The adapter rejects numeric columns. |
-| `tax_id_valid` | Nullable BOOLEAN. True for a match, false for a rejected value, null for a missing input. |
-| `tax_id_rule` | Adapter version, document kind and native binary SHA-256, such as `brdocs/0.3.0/cnpj/<digest>`. |
-
-A later job can read the persisted result without installing Rattle or the wheel.
+For an immutable, trusted snapshot, readers can filter on `cpf_valid` under the approved policy and build. To reconcile the next delivery, left join by a unique stable key against the latest decision for each key. Use STRING inputs, BOOLEAN flags and exact string metadata from the original write.
 
 ```python
 from pyspark.sql import functions as F
+from brdocs.spark import can_reuse
 
-approved = "brdocs/0.3.0/cnpj/d04a9d9ef5db64657ce617cce4b2264b2456d7212afda88cd09c4fd4fac491d8"
-gold = (spark.table("main.default.checked_companies")
-        .filter((F.col("tax_id_rule") == approved) & F.col("tax_id_valid"))
-        .select("company_id"))
+eligible = can_reuse("cpf", F.col("new_cpf"), F.col("cpf"),
+                     F.col("cpf_valid"), F.col("cpf_rule"), F.col("cpf_policy"))
 ```
 
-## Keep the result trustworthy
+The returned Spark expression checks exact UTF-8 input equality, flag nullability, policy and build. An unchanged rejection is reusable. Two null inputs preserve an unknown decision when metadata matches. A mask change, a new software build or missing metadata forces a fresh decision. For a custom approved executable, pass the same pinned `sha256=` to both helpers. Bump policy IDs for changed semantics.
 
-- Read a controlled snapshot. Keep the original identifier and its verdict together. The rule ID identifies the validator and cannot detect an edited identifier or a forged flag.
-- On updates, check new or changed strings and rows with an old or missing rule ID. When merging, use a stable row key and null-safe equality for the exact input string. A record key by itself is insufficient. Recompute if trust in the source or adapter is lost.
-- DataFrames are lazy. Two actions on the original plan can run the validator twice. Spark retries can also repeat work. A committed table is the reuse boundary. This design makes no exactly-once execution promise.
-- Treat missing values separately. Reject embedded CR or LF to preserve line framing. Keep raw identifiers in restricted storage and publish only the columns downstream consumers need.
-- Use representative data to measure end-to-end time and compute cost. The local benchmark omits Spark scheduling, Arrow transfer, storage and cluster startup. No AI service or proof checker runs on each worker.
+Filter misses **before** calling `add_validation`, then union fresh decisions with hits. The [notebook](../examples/databricks.py) shows this split. A conditional expression around a Python UDF can still run that UDF on every row. A join can take longer than recomputation, so measure both paths on your data.
+
+## Keep history across projects
+
+In the example, delivery 1 contains three records. Delivery 2 has four. Two results carry forward. Record 3 changes from null to a passing CPF, and record 4 is new. Five history entries preserve the original result for record 3.
+
+For production, choose a unique, increasing evaluation version per key and document kind. Record the source snapshot and evaluation timestamp separately. Pin a version for each batch, including a new version for policy migrations. On retries, insert only absent keys for that version and reject conflicts. Select the latest eligible row per key before joining, with explicit handling of deletions. Never use an untrusted flag or a digest alone as proof of data integrity. Restrict access to identifiers, respect retention limits and keep raw IDs out of logs.
 
 ## Reproduce locally
 
-After obtaining the native executable in `out/brcheck`, run these commands from the project root in a virtual environment with Java 21. Use the installed Spark libraries on Databricks.
+Use a Linux environment with Java 21 and the [release wheel](../README.md#try-it-in-python). From a checkout of this release, run the following commands to use the packaged executable as the test fixture. If you already built the project, keep your local executable.
 
 ```bash
-python -m pip install . pyspark==4.0.1 pandas==2.2.3 pyarrow==18.1.0
+python -m pip install pyspark==4.0.1 pandas==2.2.3 pyarrow==18.1.0
+mkdir -p out
+test -e out/brcheck || cp "$(python -c 'from brdocs import _bundled; print(_bundled())')" out/brcheck
+python tests/python_adapter.py
 python tests/spark_local.py
 ```
+
+Tests include two partitions, small Arrow batches, a Parquet round trip, incorrect digests, invalid column types and 16 reuse cases.

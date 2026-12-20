@@ -1,0 +1,4 @@
+interface:
+  display_name: "Rattle Contracts"
+  short_description: "Generate and check typed Rattle validation rules"
+  default_prompt: "Use $rattle-contracts to turn a precise business rule into a checked Rattle contract with examples and a negative build."

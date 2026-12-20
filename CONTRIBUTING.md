@@ -9,12 +9,13 @@ Start by reading [the CPF constructor](documents/src/lib.rt), its [specification
 5. **Try to break it.** Reverse a comparison in a temporary copy, then require a failure for the expected proof obligation. Keep specifications fixed. Avoid proof bypasses or extra assumptions.
 6. **Test the boundaries.** Add independent fixtures, invalid characters, null handling and batch alignment. Document which claims are proven, tested or out of scope.
 
-Run these checks after [setup](README.md#rebuild-and-check-the-proofs).
+Run these checks after [setup](docs/verification.md#rebuild-and-check-the-proofs).
 
 ```bash
 ./lab test
 ./lab negative
-python -m pip install .
+export PYTHONPATH="$PWD/python"
+python tests/contracts.py
 python tests/python_adapter.py
 python benchmarks/native.py --rows 1000 --repeats 2
 ```
