@@ -1,6 +1,8 @@
 [
   {
     "matches": 0,
+    "match_b": false,
+    "unmatched": 3,
     "input_rows": 3,
     "projected_rows": 3,
     "sql_rows": 3,
@@ -9,6 +11,8 @@
   },
   {
     "matches": 1,
+    "match_b": false,
+    "unmatched": 1,
     "input_rows": 3,
     "projected_rows": 3,
     "sql_rows": 3,
@@ -17,6 +21,8 @@
   },
   {
     "matches": 2,
+    "match_b": false,
+    "unmatched": 1,
     "input_rows": 3,
     "projected_rows": 5,
     "sql_rows": 5,
@@ -25,6 +31,8 @@
   },
   {
     "matches": 3,
+    "match_b": false,
+    "unmatched": 1,
     "input_rows": 3,
     "projected_rows": 7,
     "sql_rows": 7,
@@ -33,6 +41,58 @@
   },
   {
     "matches": 4,
+    "match_b": false,
+    "unmatched": 1,
+    "input_rows": 3,
+    "projected_rows": 9,
+    "sql_rows": 9,
+    "input_cents": 23000,
+    "sql_cents": 68000
+  },
+  {
+    "matches": 0,
+    "match_b": true,
+    "unmatched": 2,
+    "input_rows": 3,
+    "projected_rows": 3,
+    "sql_rows": 3,
+    "input_cents": 23000,
+    "sql_cents": 23000
+  },
+  {
+    "matches": 1,
+    "match_b": true,
+    "unmatched": 0,
+    "input_rows": 3,
+    "projected_rows": 3,
+    "sql_rows": 3,
+    "input_cents": 23000,
+    "sql_cents": 23000
+  },
+  {
+    "matches": 2,
+    "match_b": true,
+    "unmatched": 0,
+    "input_rows": 3,
+    "projected_rows": 5,
+    "sql_rows": 5,
+    "input_cents": 23000,
+    "sql_cents": 38000
+  },
+  {
+    "matches": 3,
+    "match_b": true,
+    "unmatched": 0,
+    "input_rows": 3,
+    "projected_rows": 7,
+    "sql_rows": 7,
+    "input_cents": 23000,
+    "sql_cents": 53000
+  },
+  {
+    "matches": 4,
+    "match_b": true,
+    "unmatched": 0,
     "input_rows": 3,
     "projected_rows": 9,
     "sql_rows": 9,

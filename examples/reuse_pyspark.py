@@ -4,7 +4,7 @@ from tempfile import TemporaryDirectory
 
 from pyspark.sql import SparkSession, functions as F
 
-from brdocs.spark import add_validation, can_reuse
+from rattleblocks.spark import add_validation, can_reuse
 
 
 def run(spark, folder):

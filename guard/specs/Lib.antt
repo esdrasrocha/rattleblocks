@@ -11,3 +11,7 @@ outputRows left right = left * cond (eqb right 0) 1 right
 abbrev pub permitted : ℕ → Bool → ℕ → Bool
 permitted size mfa_only status =
     eqb status 1 && leb (cond mfa_only 8 15) size
+
+-- A surviving row can still lack a match in the reference table.
+abbrev pub missingRows : ℕ → ℕ → ℕ
+missingRows left right = cond (eqb right 0) left 0

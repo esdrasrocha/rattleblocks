@@ -8,6 +8,7 @@ import unittest
 from unittest.mock import patch
 
 from brdocs import _bundled
+from rattleblocks import audit_join, JoinAudit
 from brdocs.guard import Blocklist, RULE, left_join_rows, password_policy
 
 
@@ -27,11 +28,23 @@ class Guards(unittest.TestCase):
                 for key, count in Counter(left).items():
                     groups.append((count, freq[key] if key is not None else 0))
                     data.append((batch, key))
-            oracle = {(b, k): n for b, k, n in db.execute(
-                "select l.batch,l.k,count(*) from l left join r "
+            oracle = {(b, k): (n, missing) for b, k, n, missing in db.execute(
+                "select l.batch,l.k,count(*),sum(r.k is null) from l left join r "
                 "on l.batch=r.batch and l.k=r.k group by l.batch,l.k")}
         actual = dict(zip(data, left_join_rows(groups, batch_size=127), strict=True))
-        self.assertEqual(oracle, actual)
+        self.assertEqual({k: value[0] for k, value in oracle.items()}, actual)
+        self.assertEqual(oracle, dict(zip(data, audit_join(groups, batch_size=127), strict=True)))
+
+    def test_missing(self):
+        limit = 2**32 - 1
+        self.assertEqual(audit_join([(limit, 0), (0, 0), (limit, limit), (1, 1)]),
+                         [JoinAudit(limit, limit), (0, 0), (limit*limit, 0), (1, 0)])
+        self.assertEqual(audit_join([]), [])
+        with patch("brdocs.guard.subprocess.run") as call:
+            for line in (b"2", b"1|0|0", b"2|4294967296", b"-2|1", b"18446744073709551616|1"):
+                call.return_value.stdout = line + b"\n"
+                with self.assertRaises(RuntimeError):
+                    audit_join([(1, 2)])
 
     def test_boundaries(self):
         limit = 2**32 - 1

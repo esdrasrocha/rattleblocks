@@ -1,7 +1,7 @@
 """Run the release with generated values. No network, no customer data."""
-from brdocs import catalog, validate_many
-from brdocs.bank import assess_many, Finding
-from brdocs.mega import score_many, Score
+from rattleblocks import catalog, validate_many
+from rattleblocks import assess_many, Finding
+from rattleblocks import score_many, Score
 
 def cnab_demo():
     def line(lot, kind, summary=""):
@@ -26,12 +26,12 @@ if __name__ == "__main__":
     assert assess_many([("10000098744", "Demo", "Demo Person", "41:4106902", True)]) == [Finding.NAME_DIFFERS]
     assert score_many([1, 2, 3, 4, 5, 6], [[7, 6, 5, 4, 3, 2, 1]]) == [Score(True, 6, 0, 6, 1)]
     print("bank_pf and mega_sena passed")
-    from brdocs.finance import allocate_many
+    from rattleblocks import allocate_many
     sac, asset = allocate_many([(10000, 0, 3), (10000, 1000, 7)])
     assert list(sac.amounts()) == [3334, 3333, 3333]
     assert sum(asset.amounts()) == 9000
     print("allocation passed")
-    from brdocs.guard import Blocklist, left_join_rows, password_policy
+    from rattleblocks import Blocklist, left_join_rows, password_policy
     assert left_join_rows([(2, 2), (1, 0)]) == [4, 1]
     assert password_policy([(15, False, Blocklist.CLEAR), (16, True, Blocklist.BLOCKED)]) == [True, False]
     print("left_join and password_policy passed")

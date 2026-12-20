@@ -20,7 +20,7 @@ For a rule outside these shapes, describe the missing semantics and propose a ha
 
 ## Check the result
 
-1. Use a trusted workspace built from the Rattle revision pinned in the script. If working in rattle-br-docs, use the project's documented setup. Set `RATTLE_WORKSPACE` to the pinned checkout’s rattle/ directory containing build/rattle. Loading `out-env.sh` from the project root does this for the community setup. Observe the build's trust assumptions.
+1. Use a trusted workspace built from the Rattle revision pinned in the script. If working in rattleblocks, use the project's documented setup. Set `RATTLE_WORKSPACE` to the pinned checkout’s rattle/ directory containing build/rattle. Loading `out-env.sh` from the project root does this for the community setup. Observe the build's trust assumptions.
 2. Generate into a fresh directory with `--verify`. The script runs a full Bazel build and the agreed examples in a temporary package. It flips the decision in a separate build and checks the diagnostic. Leave the requested output intact.
 3. Read `specs/Lib.antt`, `src/lib.rt`, and `proofs/Lib.antt`. Compare the mathematical rule to the user's intended policy and independently check edge cases. Specification and implementation share a generator, so correlated errors remain possible.
 4. Report source generation, proof checking, examples and negative build separately. Never describe a preview or a failed build as verified. Do not weaken the contract, add axioms, skip checks or change expected results to force a pass. Report any open proof goal.

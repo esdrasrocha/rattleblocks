@@ -1,12 +1,20 @@
 # Release history
 
-## [0.6.0](https://github.com/esdrasrocha/rattle-br-docs/releases/tag/v0.6.0) · Experimental
+## [0.7.0](https://github.com/esdrasrocha/rattleblocks/releases/tag/v0.7.0) · RattleBlocks
+
+- Use `rattleblocks` or `rattleblocks.spark` in new projects. The same wheel provides the earlier `brdocs` imports. The pip distribution and existing business policy IDs retain their original names. Use the [pinned release URL](requirements-demo.txt) to upgrade.
+- [Compare mandatory and optional joins](docs/review.md) with `audit_join` and the opt-in `coverage=True` flag. The default Spark schema and `left_join_rows` return values are unchanged. The extended output adds `unmatched_rows` and `coverage_policy`.
+- [Stream results](docs/streaming.md) from seven validators. Check the environment with `python -m rattleblocks doctor` and browse with `python -m rattleblocks list`.
+- The manifest now names the new Python and PySpark entry points. Code comparing fully qualified names should update those strings. Release 0.7.0 changes software identifiers and the guard executable. Reevaluate old decisions under the new build. [Sample comparisons](tests/compatibility.py) cover 1,260 old fixtures and do not authorize reuse of stored rows.
+- The [marketplace](https://esdrasrocha.github.io/rattleblocks/) moved. Update bookmarks and set the Git remote with `git remote set-url origin https://github.com/esdrasrocha/rattleblocks.git` for clones of this repository.
+
+## [0.6.0](https://github.com/esdrasrocha/rattleblocks/releases/tag/v0.6.0) · Experimental
 
 - Add a [left join cardinality contract](docs/join.md), a proof across finite groups, a PySpark adapter and five recorded SQLite comparisons.
 - Add a [policy simulation](docs/password-policy.md) using synthetic facts only.
 - Ship [generators and replay](docs/reproduce.md) for all twelve components, a pinned demo install, and two additional negative builds.
 - Keep the ten previous business policy IDs unchanged. The package version changes the software identifiers. Existing history remains readable. Follow the [reuse guide](docs/pyspark.md) to reevaluate stale builds instead of relabeling stored decisions.
 
-## [0.5.0](https://github.com/esdrasrocha/rattle-br-docs/releases/tag/v0.5.0)
+## [0.5.0](https://github.com/esdrasrocha/rattleblocks/releases/tag/v0.5.0)
 
-The first ten-component marketplace with Brazilian and global profiles, synthetic bank screening and integer allocation. The [prior manifest](https://github.com/esdrasrocha/rattle-br-docs/blob/v0.5.0/python/brdocs/catalog.json) remains available.
+The first ten-component marketplace with Brazilian and global profiles, synthetic bank screening and integer allocation. The [prior manifest](https://github.com/esdrasrocha/rattleblocks/blob/v0.5.0/python/brdocs/catalog.json) remains available.

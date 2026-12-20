@@ -18,17 +18,17 @@ Then I changed the implementation to let a second match slip through. The build 
 
 ## An invitation to review
 
-The [marketplace](https://esdrasrocha.github.io/rattle-br-docs/#join) has twelve experimental rules. You can run the synthetic fixtures with a small Python wheel, inspect the contracts, or rebuild them under the [documented trust assumptions](verification.md#build-from-source).
+The [RattleBlocks marketplace](https://esdrasrocha.github.io/rattleblocks/#join) has twelve experimental rules. You can run the synthetic fixtures with a small Python wheel, inspect the contracts, or rebuild them under the [documented trust assumptions](verification.md#build-from-source).
 
-The counterexample I most want is one that **passes the written contract but violates the business rule**. If you have one, [send a minimal synthetic example](https://github.com/esdrasrocha/rattle-br-docs/issues/new/choose). Include the expected answer, the reason and the policy version. That helps everyone who reuses the component.
+The counterexample I most want is one that **passes the written contract but violates the business rule**. If you have one, [send a minimal synthetic example](https://github.com/esdrasrocha/rattleblocks/issues/new/choose). Include the expected answer, the reason and the policy version. That helps everyone who reuses the component.
 
 ## Short introduction for a technical community
 
-> I made R$150 appear in a three-order sales report by duplicating one customer. Then I used Rattle and AnTT to prove when a left join preserves row count, and checked the model against SQLite and local PySpark. This grew out of my work as a data engineer in Brazil, where the same validation rule often lives in several pipelines. Try the [five-case demo](https://esdrasrocha.github.io/rattle-br-docs/#join) and inspect the [proof](https://github.com/esdrasrocha/rattle-br-docs/blob/v0.6.0/guard/proofs/Lib.antt). What assumption would you challenge first? Independent, experimental and fully synthetic.
+> I made R$150 appear in a three-order sales report by duplicating one customer. Then I used Rattle and AnTT to prove when a left join preserves row count, and checked the model against SQLite and local PySpark. This grew out of my work as a data engineer in Brazil, where the same validation rule often lives in several pipelines. Try the [ten-case demo](https://esdrasrocha.github.io/rattleblocks/#join) and inspect the [proof](https://github.com/esdrasrocha/rattleblocks/blob/v0.7.0/guard/proofs/Lib.antt). What assumption would you challenge first? Independent, experimental and fully synthetic.
 
 ## A one-minute demo
 
 1. Open the demo and choose **1**. Three orders, three output rows, R$230.
 2. Choose **2**. Point out the two extra rows and R$150 in the report.
 3. Choose **0**. The original total returns, yet no customer matched. A preserved count cannot prove customer coverage.
-4. Select **Inspect the rule**. Show its version, code, scope and tests. Invite a reviewer to propose the missing coverage check.
+4. Choose **1** and include B. Now no order repeats and every order has a customer. Open **Inspect the rule** and show [the second proof](review.md). Ask how to detect a unique but incorrect match.

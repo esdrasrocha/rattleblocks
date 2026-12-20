@@ -1,6 +1,6 @@
 # Component marketplace
 
-Use [one versioned wheel](../README.md#try-it-in-python) for all twelve first-party components. [Browse the manifest](../python/brdocs/catalog.json) or call `brdocs.catalog()` to inspect policy IDs, SHA-256 digests, proof scope, source contracts and test paths. This is an independent, curated prototype. It has no automated third-party installs.
+Use [one versioned wheel](../README.md#try-it-in-python) for all twelve first-party components. [Browse the manifest](../python/brdocs/catalog.json) or call `rattleblocks.catalog()` to inspect policy IDs, SHA-256 digests, proof scope, source contracts and test paths. This is an independent, curated prototype. It has no automated third-party installs.
 
 ## Brazil
 
@@ -31,7 +31,7 @@ These seven profiles target Brazilian identifiers, domestic institutions and loc
 | `gtin` | `4006381333931` | Compact GTIN-8, GTIN-12, GTIN-13 or GTIN-14 aligned to fourteen digits |
 | `isbn13` | `9780306406157` | Compact thirteen-digit ISBN prefix 978/979 and shared checksum |
 | [`allocation`](finance.md) | `(10000, 0, 3)` | Exact integer allocation with residual for principal or depreciation |
-| [`left_join`](join.md) | `(2, 2)` | Project rows from counts and prove total preservation for at most one match per group |
+| [`left_join`](join.md) | `(2, 2)` | Project output and missing matches. [Compare two contracts](review.md) for a customer lookup. |
 | [`password_policy`](password-policy.md) | `(15, False, Blocklist.CLEAR)` | Decision from a synthetic length, MFA context and blocklist status. Python only. |
 
 [GS1 specifications](https://www.gs1.org/docs/barcodes/GS1_General_Specifications.pdf) and the [International ISBN Agency](https://www.isbn-international.org/content/what-isbn/10) describe the formats. These checks cover digit patterns and arithmetic only. They do not prove assignment, publisher ranges or product existence.
@@ -39,7 +39,7 @@ These seven profiles target Brazilian identifiers, domestic institutions and loc
 ## Use a component
 
 ```python
-from brdocs import validate_many
+from rattleblocks import validate_many
 
 assert validate_many("gtin", ["4006381333931", "4006381333932"]) == [True, False]
 ```

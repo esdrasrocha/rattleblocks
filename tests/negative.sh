@@ -74,3 +74,5 @@ sed -i 's/right < 2/right < 3/' "$work/guard/src/lib.rt"
 reject guard:guard 'goal .*specs.outputRows' missed-duplicate
 sed 's/status != 1/status == 2/' "$root/guard/src/lib.rt" > "$work/guard/src/lib.rt"
 reject guard:guard 'goal .*specs.permitted' unchecked-blocklist
+sed 's/if right > 0 { 0 } else { left }/if right > 0 { 0 } else { 0 }/' "$root/guard/src/lib.rt" > "$work/guard/src/lib.rt"
+reject guard:guard 'goal .*specs.missingRows' silent-missing-reference

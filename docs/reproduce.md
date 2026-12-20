@@ -1,6 +1,6 @@
-# Reproduce v0.6.0
+# Reproduce v0.7.0
 
-Use the main branch for the latest local PySpark example. The wheel stays pinned to v0.6.0. The data generator needs only Python 3.10+ and the [tagged source](https://github.com/esdrasrocha/rattle-br-docs/tree/v0.6.0). Running the native code requires Linux x86-64 with AVX2, an executable filesystem and subprocess permission. Windows users can try a compatible x86-64 Linux installation under WSL. The [interactive demo](https://esdrasrocha.github.io/rattle-br-docs/#join) runs offline after downloading the release HTML.
+Use the matching v0.7.0 checkout and wheel. The data generator needs only Python 3.10+ and the [tagged source](https://github.com/esdrasrocha/rattleblocks/tree/v0.7.0). Running the native code requires Linux x86-64 with AVX2, an executable filesystem and subprocess permission. Windows users can try a compatible x86-64 Linux installation under WSL. The [interactive demo](https://esdrasrocha.github.io/rattleblocks/#join) runs offline after downloading the release HTML.
 
 ## 1. Generate a dataset
 
@@ -31,10 +31,10 @@ python tools/reproduce.py --rows 2500
 
 The last command ran here with Python 3.12. All 30,000 synthetic rows matched. Replay checks output length, order, values and file digests in batches. A checksum can reveal an accidental edit relative to a trusted manifest. It cannot authenticate the manifest itself. The generator and implementation may share a mistaken assumption. Read the [independent SQL check](../tests/guards.py) and [document reference](../tests/check.py) alongside the examples.
 
-**Prefer a download?** Get [fixtures-v0.6.0.zip](https://github.com/esdrasrocha/rattle-br-docs/releases/download/v0.6.0/fixtures-v0.6.0.zip) from the release. Compare its digest to [SHA256SUMS](https://github.com/esdrasrocha/rattle-br-docs/releases/download/v0.6.0/SHA256SUMS) and extract into a fresh folder.
+**Prefer a download?** Get [fixtures-v0.7.0.zip](https://github.com/esdrasrocha/rattleblocks/releases/download/v0.7.0/fixtures-v0.7.0.zip) from the release. Compare its digest to [SHA256SUMS](https://github.com/esdrasrocha/rattleblocks/releases/download/v0.7.0/SHA256SUMS) and extract into a fresh folder.
 
 ```bash
-python -m zipfile -e fixtures-v0.6.0.zip out/download
+python -m zipfile -e fixtures-v0.7.0.zip out/download
 python tools/fixtures.py replay out/download
 ```
 
@@ -44,7 +44,7 @@ python tools/fixtures.py replay out/download
 | --- | --- | --- |
 | Run local PySpark | [Spark guide](pyspark.md#reproduce-locally) and `python tools/reproduce.py --spark --rows 2500` | Java 21, PySpark, pandas, PyArrow |
 | See exactly what the compiler checks | [Verification guide](verification.md) and `./lab test` | Pinned compiler and Bazel |
-| Watch a change fail | [Negative experiments](verification.md#break-it-on-purpose) and `./lab negative` | Same setup, 17 isolated mutations |
+| Watch a change fail | [Negative experiments](verification.md#break-it-on-purpose) and `./lab negative` | Same setup, 18 isolated mutations |
 | Add a new rule | [Templates](catalog.md#design-a-new-component) and [review checklist](../CONTRIBUTING.md) | Python for generation, compiler for verification |
 
 ## 4. Scale up deliberately

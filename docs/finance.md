@@ -3,7 +3,7 @@
 Divide 10,000 cents across three periods and round each share down. The total is 9,999. This component carries the remaining cent explicitly. It is a building block for two examples, principal amortization and straight-line depreciation.
 
 ```python
-from brdocs.finance import allocate_many
+from rattleblocks import allocate_many
 
 sac, asset = allocate_many([(10_000, 0, 3), (10_000, 1_000, 7)])
 assert list(sac.amounts()) == [3334, 3333, 3333]
@@ -21,7 +21,7 @@ For opening `P`, residual `F` and periods `n`, the [Rattle function](../finance/
 This compact representation avoids an exploded table. A change that drops the remainder fails the conservation proof. The [Python iterator](../python/brdocs/finance.py) expands only when requested. Integration tests independently compare with `divmod`, sum the schedules and exercise values at the unsigned 64-bit limit.
 
 ```python
-from brdocs.spark import add_allocation
+from rattleblocks.spark import add_allocation
 
 # Three integer columns named opening, residual and periods
 plans = add_allocation(df)

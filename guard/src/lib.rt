@@ -19,3 +19,11 @@ pub fn permitted(size: u32, mfa_only: bool, status: u8) -> bool
     if status != 1 { return false; }
     if mfa_only { size >= 8 } else { size >= 15 }
 }
+
+/// Count original left rows without a reference record for this key.
+pub fn unmatched(left: u32, right: u32) -> u32
+    ensures exact { result ≡ specs.missingRows left right }
+    ensures covered { right ≡ 1 → result ≡ 0 }
+{
+    if right > 0 { 0 } else { left }
+}

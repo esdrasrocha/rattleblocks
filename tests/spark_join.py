@@ -1,5 +1,5 @@
 """Run this on an isolated local Spark session or import main into tests/spark_local.py."""
-from brdocs.spark import left_join_impact
+from rattleblocks.spark import left_join_impact
 
 
 def main(spark):
@@ -12,6 +12,11 @@ def main(spark):
     assert summary == {1: (2, 2, 4, 2), 2: (1, 0, 1, 0), 3: (1, 1, 1, 0), None: (1, 0, 1, 0)}
     assert sum(r.projected_rows for r in impact) == left.join(right, "k", "left").count() == 7
     assert all(r.join_policy == "brdocs/left_join/v1" for r in impact)
+    assert "unmatched_rows" not in impact[0].asDict()
+    audited = left_join_impact(left, right, "k", coverage=True).collect()
+    assert {r.join_key: r.unmatched_rows for r in audited} == {1: 0, 2: 1, 3: 0, None: 1}
+    assert all(r.coverage_policy == "brdocs/left_join/coverage/v1" for r in audited)
+    assert sum(r.unmatched_rows for r in audited) == left.join(right, "k", "left_anti").count()
     assert not left_join_impact(left.limit(0), right, "k").collect()
     safe = left_join_impact(left, right.dropDuplicates(["k"]), "k").collect()
     assert sum(r.extra_rows for r in safe) == 0

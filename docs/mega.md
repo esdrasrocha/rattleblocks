@@ -3,7 +3,7 @@
 A ticket is an unordered set of 6–20 distinct numbers between 1 and 60. A draw contains exactly six distinct numbers in the same range. See the official [CAIXA rules and prize counts](https://loterias.caixa.gov.br/Paginas/Mega-Sena.aspx) and [draw procedure](https://loterias.caixa.gov.br/Paginas/regras-sorteios.aspx). No ticket purchase, prediction, official validation or payout is involved.
 
 ```python
-from brdocs.mega import score_many
+from rattleblocks import score_many
 
 draw = [1, 2, 3, 4, 5, 6]
 tickets = [[1, 2, 3, 4, 5, 6, 7], [1, 1, 2, 3, 4, 5], None]
@@ -15,7 +15,7 @@ A ticket with seven numbers and six hits contains one six-hit subset and six fiv
 For a ticket with `n` numbers and `h` hits, the number of six-number subsets containing exactly `k` hits is `C(h,k) × C(n−h,6−k)`. The program evaluates the three closed forms directly. A ticket with twenty numbers would otherwise require enumerating 38,760 subsets.
 
 ```python
-from brdocs.spark import add_mega
+from rattleblocks.spark import add_mega
 
 scored = add_mega(df, "numbers", draw, draw_id="synthetic-001")
 winning_tickets = scored.filter("mega.valid AND mega.hits >= 4")

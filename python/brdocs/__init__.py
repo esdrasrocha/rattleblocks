@@ -3,12 +3,12 @@ import hashlib
 import json
 import os
 import subprocess
-from collections.abc import Iterable
+from collections.abc import Iterable, Iterator
 from itertools import islice
 from functools import lru_cache
 from pathlib import Path
 
-__version__ = "0.6.0"
+__version__ = "0.7.0"
 # Bump a policy only when accepted inputs or decisions change.
 RELEASE_SHA256 = "d04a9d9ef5db64657ce617cce4b2264b2456d7212afda88cd09c4fd4fac491d8"
 
@@ -19,7 +19,7 @@ def catalog():
 
 
 RULES = catalog()["rules"]
-POLICY = {key: item["policy"] for key, item in RULES.items() if item["python"] == "brdocs.validate_many"}
+POLICY = {key: item["policy"] for key, item in RULES.items() if item["python"] == "rattleblocks.validate_many"}
 
 
 @lru_cache(maxsize=1)
@@ -81,10 +81,10 @@ def _batch(binary, kind, rows):
     return result
 
 
-def validate_many(kind: str, values: Iterable[str | None], *,
+def iter_validate(kind: str, values: Iterable[str | None], *,
                   binary: str | os.PathLike | None = None,
-                  batch_size: int = 10_000) -> list[bool | None]:
-    """Return one decision per input. None stays missing. CR/LF records fail closed."""
+                  batch_size: int = 10_000) -> Iterator[bool | None]:
+    """Yield decisions in order, retaining one batch at a time. Later batches can fail."""
     _check_kind(kind)
     if isinstance(values, (str, bytes)):
         raise TypeError("Pass an iterable of records, e.g. [one_id]")
@@ -93,7 +93,12 @@ def validate_many(kind: str, values: Iterable[str | None], *,
     rule = RULES[kind]
     path = _bundled(rule["executable"], rule["sha256"]) if binary is None else Path(binary).resolve(strict=True)
     it = iter(values)
-    result = []
     while rows := list(islice(it, batch_size)):
-        result.extend(_batch(path, kind, rows))
-    return result
+        yield from _batch(path, kind, rows)
+
+
+def validate_many(kind: str, values: Iterable[str | None], *,
+                  binary: str | os.PathLike | None = None,
+                  batch_size: int = 10_000) -> list[bool | None]:
+    """Return one decision per input. None stays missing. CR/LF records fail closed."""
+    return list(iter_validate(kind, values, binary=binary, batch_size=batch_size))

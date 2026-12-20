@@ -7,8 +7,8 @@ Use Bash on x86-64 Linux with AVX2. Plan for 16 GiB of memory, about 20 GB of fr
 The quick path trusts a **third-party compiler and precomputed upstream proof results** from [rattleup](https://github.com/mikamika06/rattleup/releases/tag/rattle-3237c1496). Review [setup-community](../setup-community) before opting in. The archive alone is about 882 MiB. The script pins the source revision and checks SHA-256 hashes. These identify the expected files and do not authenticate their publisher. A [source build](#build-from-source) is also available.
 
 ```bash
-git clone --branch v0.6.0 https://github.com/esdrasrocha/rattle-br-docs.git
-cd rattle-br-docs
+git clone --branch v0.7.0 https://github.com/esdrasrocha/rattleblocks.git
+cd rattleblocks
 ./setup-community --trust-community-build
 source ./out-env.sh
 ./lab test
@@ -103,9 +103,9 @@ The specification lists both weight rows explicitly. The implementation computes
 
 `./lab test` checks **4,389 CPF rows and 4,638 CNPJ rows**. It tries all 100 possible suffixes for each of five fixed bases, malformed masks, invalid character boundaries, leading zeros and 1,000 seeded examples per type with both masked and compact forms and two altered suffixes. The [reference calculation](../tests/check.py) walks right to left and uses `(10 * total % 11) % 10`. Proof checking happens at build time. A running program only evaluates the validation logic for the current input.
 
-### Eleven more rejected changes
+### Twelve more rejected changes
 
-The original six document checks are joined by eleven additional temporary mutations. The negative harness also rejects a wrong quadra multiplier, allowing 61 on a ticket, excluding the CNAB header, allowing a thirteenth month on an invoice, reversing IBGE equality, changing a GTIN weight, allowing a different ISBN prefix, colliding bank issue bits and discarding the allocation remainder. Two [guard](../guard/src/lib.rt) mutations skip a second matching row or accept an unavailable blocklist result. See `missed-duplicate.log` and `unchecked-blocklist.log`. Each requires a named failure. These checks challenge the implementation while holding the specifications fixed.
+The original six document checks are joined by twelve additional temporary mutations. The negative harness also rejects a wrong quadra multiplier, allowing 61 on a ticket, excluding the CNAB header, allowing a thirteenth month on an invoice, reversing IBGE equality, changing a GTIN weight, allowing a different ISBN prefix, colliding bank issue bits and discarding the allocation remainder. Three [guard](../guard/src/lib.rt) mutations skip a second matching row, accept an unavailable blocklist result or count missing references as zero. See `missed-duplicate.log`, `unchecked-blocklist.log` and `silent-missing-reference.log`. Each requires a named failure. These checks challenge the implementation while holding the specifications fixed.
 
 To check the packaged release, install the [matching wheel](../README.md#try-it-in-python) in a clean environment and run `python tools/reproduce.py`. This replays integration checks without rebuilding proofs.
 

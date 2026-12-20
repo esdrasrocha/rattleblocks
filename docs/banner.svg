@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 230" role="img" aria-label="Rattle BR Docs. One rule, many pipelines.">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 230" role="img" aria-label="RattleBlocks. One rule, many pipelines.">
 <rect width="1120" height="230" rx="19" fill="#092f37"/>
-<g font-family="Arial, sans-serif" fill="#f4fffc"><text x="48" y="57" font-size="18" letter-spacing="3" fill="#95e6cb">RATTLE BR DOCS  /  EXPERIMENTAL  0.6.0</text>
+<g font-family="Arial, sans-serif" fill="#f4fffc"><text x="48" y="57" font-size="18" letter-spacing="3" fill="#95e6cb">RATTLEBLOCKS  /  EXPERIMENTAL  0.7.0</text>
 <text x="44" y="129" font-size="56" font-weight="bold" letter-spacing="-2">One rule. <tspan fill="#99eed0">Many pipelines.</tspan></text>
 <text x="48" y="182" font-size="21" fill="#cde5df">12 components   ·   Rattle + AnTT   ·   Python   ·   PySpark</text></g>
 <defs><g id="tile" stroke="#0a333b" stroke-width="3" stroke-linejoin="round"><path fill="#408c80" d="M0 0L53 28V88L0 60Z"/><path fill="#6fc1a7" d="M53 28L106 0V60L53 88Z"/><path fill="currentColor" d="M0 0L53 -28L106 0L53 88Z"/></g></defs>

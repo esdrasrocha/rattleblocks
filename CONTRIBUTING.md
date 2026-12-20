@@ -1,6 +1,6 @@
 # Build a reusable validation component
 
-**A small contribution is enough.** [Describe a rule or submit a counterexample](https://github.com/esdrasrocha/rattle-br-docs/issues/new/choose) with the expected answer. Try the [synthetic data generator](docs/reproduce.md) without a compiler. A useful first review is to find a case the specification missed.
+**A small contribution is enough.** [Describe a rule or submit a counterexample](https://github.com/esdrasrocha/rattleblocks/issues/new/choose) with the expected answer. Try the [synthetic data generator](docs/reproduce.md) without a compiler. A useful first review is to find a case the specification missed.
 
 ## Implement a rule
 

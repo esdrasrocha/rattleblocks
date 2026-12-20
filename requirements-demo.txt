@@ -1,1 +1,1 @@
-https://github.com/esdrasrocha/rattle-br-docs/releases/download/v0.6.0/rattle_br_docs-0.6.0-py3-none-linux_x86_64.whl#sha256=0cb548738a5d0802541a84b326b9591b3727295e51d88fc7a206dcfb02a8fbbd
+https://github.com/esdrasrocha/rattleblocks/releases/download/v0.7.0/rattle_br_docs-0.7.0-py3-none-linux_x86_64.whl#sha256=17985f8300f9d742851e3c4d5cb36b0d5b56855742d82217b98f0ff88157c454

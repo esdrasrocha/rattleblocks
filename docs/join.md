@@ -1,6 +1,6 @@
 # Predict a left join before materializing it
 
-[Change the match count](https://esdrasrocha.github.io/rattle-br-docs/#join) · [Run the example](../examples/join.py) · [Inspect the proof](../guard/proofs/Lib.antt) · [Policy manifest](../python/brdocs/catalog.json)
+[Change the match count](https://esdrasrocha.github.io/rattleblocks/#join) · [Run the example](../examples/join.py) · [Inspect the proof](../guard/proofs/Lib.antt) · [Policy manifest](../python/brdocs/catalog.json)
 
 A daily sales report expects one row per order. The customer table has two versions of customer A. Joining on the customer ID alone repeats both orders for A. No SQL error occurs. To protect this report, a data engineer can make the expected relationship explicit and stop the write if any order would be repeated.
 
@@ -24,13 +24,18 @@ The two groups in the opening example are A with `(2, 2)` and B with `(1, 0)`. T
 
 The site replays [recorded observations](join-demo.json). Run `python tools/join_demo.py --check` after installing the wheel to compare every displayed value with a fresh execution.
 
+B has no customer match in this table. Select **Include one match for B** for the other five cases. [Why a correct total can conceal missing customers](review.md).
+
 ## Use the counts in Python
 
 ```python
-from brdocs.guard import left_join_rows
+from rattleblocks import audit_join, left_join_rows
 
 projected = left_join_rows([(2, 2), (1, 0)])
 assert sum(projected) == 5
+audit = audit_join([(2, 2), (1, 0)])
+assert sum(row.projected_rows for row in audit) == 5
+assert sum(row.unmatched_rows for row in audit) == 1
 ```
 
 The native program receives counts only. The caller owns key normalization and grouping. Counts per group must fit unsigned 32-bit integers. Each product fits an unsigned 64-bit integer. Sum in a type with enough room for the whole dataset.
@@ -40,7 +45,7 @@ The native program receives counts only. The caller owns key normalization and g
 With an existing [Spark session](pyspark.md#reproduce-locally), try the following on synthetic data.
 
 ```python
-from brdocs.spark import left_join_impact
+from rattleblocks.spark import left_join_impact
 
 orders = spark.createDataFrame([("A", 10000), ("A", 5000), ("B", 8000)],
                                "customer_id string, cents long")
@@ -58,16 +63,24 @@ if impact.where("extra_rows > 0").limit(1).count():
 report = orders.join(customers, "customer_id", "left")
 ```
 
-Keep the input snapshot IDs, `join_policy` and `join_rule` if you store the decision. A change on either side can invalidate it. A duplicate may represent legitimate history. Choose the applicable version using the business effective date before joining. Arbitrarily dropping one row can hide a defect.
+For a **mandatory** reference lookup, request the additional count. One order lacks a match even though two extra rows appear elsewhere. The adapter reports both independently.
+
+```python
+audit = left_join_impact(orders, customers, "customer_id", coverage=True)
+assert audit.where("unmatched_rows > 0").count() == 1
+violations = audit.where("extra_rows > 0 OR unmatched_rows > 0")
+```
+
+With `coverage=True`, retain `coverage_policy` alongside the other identifiers. The default output schema remains unchanged. Keep the input snapshot IDs, `join_policy` and `join_rule` if you store the decision. A change on either side can invalidate it. A duplicate may represent legitimate history. Choose the applicable version using the business effective date before joining. Arbitrarily dropping one row can hide a defect.
 
 ## Where the proof ends
 
 | Layer | Evidence |
 | --- | --- |
 | Per key | [Rattle](../guard/src/lib.rt) checks the exact [formula](../guard/specs/Lib.antt), preservation for zero or one match, and growth when a positive group has multiple matches. |
-| All groups | [AnTT](../guard/proofs/Lib.antt) proves by induction over any finite list of count pairs that at most one match per group preserves the total. The theorem uses mathematical natural numbers. |
+| All groups | [AnTT](../guard/proofs/Lib.antt) proves by induction over any finite list of count pairs that at most one match per group preserves the total. Exactly one match per group also implies zero unmatched rows. The theorems use natural numbers. |
 | Grouping and execution | [256 seeded SQLite comparisons](../tests/guards.py) and [local Spark tests](../tests/spark_join.py) exercise actual joins, null keys, empty input and keys present only on the right. |
-| Business meaning | A unique but incorrect customer still passes. Missing customers also pass. Revenue, correct key selection and version history require their own checks. |
+| Business meaning | A unique but incorrect customer still passes. Missing customers pass the repetition-only check and fail the mandatory lookup check. Revenue, correct key selection and version history require their own checks. |
 
 The Spark adapter covers one top-level key with matching integer or string types and ordinary [SQL equality](https://spark.apache.org/docs/latest/sql-ref-null-semantics.html). Nulls have zero matches. A right-only duplicate has no effect. Null-safe equality, composite keys, range joins and post-join filters are outside this profile. The adapter groups both inputs and joins the counts. This can add significant shuffle work. A plain SQL check for duplicate keys may be cheaper. Measure both on the intended workload.
 

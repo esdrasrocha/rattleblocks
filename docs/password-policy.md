@@ -13,7 +13,7 @@ The question is narrow. If a verifier supplies a length, a usage context and a c
 The profile draws on [NIST SP 800-63B-4, section 3.1.1.2](https://pages.nist.gov/800-63-4/sp800-63b.html#passwords). We choose the permitted minimum of eight for MFA-only use and fifteen otherwise. Both require a clear result. Rejecting an unavailable lookup is a local design decision. The example omits character-mix requirements and covers only a subset of the guidance.
 
 ```python
-from brdocs.guard import Blocklist, password_policy
+from rattleblocks import Blocklist, password_policy
 
 assert password_policy([
     (14, False, Blocklist.CLEAR),

@@ -1,0 +1,55 @@
+{
+  "version": "0.6.0",
+  "seed": 20261220,
+  "rows_per_rule": 105,
+  "files": {
+    "cpf": {
+      "sha256": "f9820c8d6d19fbfb8850d8a3c877fa47b5fc464e9869176cb58601eb47a4c389",
+      "policy": "brdocs/cpf/v1"
+    },
+    "cnpj": {
+      "sha256": "13b9830c5626c6a052cea614e0643420eb2ea7b684ae8fa7201c2c1981640b12",
+      "policy": "brdocs/cnpj/v1"
+    },
+    "mega_sena": {
+      "sha256": "7d72b8609eb096afd3b402425c0a90d928aae7653c45a685905d5f14e2597131",
+      "policy": "brdocs/mega_sena/v1"
+    },
+    "nfe": {
+      "sha256": "e1a28dbc54b2f8b665fdff2ffc8866ce33a6081add4917e736af7c2ab205e089",
+      "policy": "brdocs/nfe/v1"
+    },
+    "ibge": {
+      "sha256": "1c720ef456d459b1224985499b9c8a3719a7c3157c8efb29d17ab92cfbbbe91c",
+      "policy": "brdocs/ibge/v1"
+    },
+    "cnab240": {
+      "sha256": "2a7f94b1e7cff1889164f5758ac0a97de0217584486b1a5c5f7e54b757693600",
+      "policy": "brdocs/cnab240/v1"
+    },
+    "gtin": {
+      "sha256": "d352c42719ee697a2ffff5b518adc942e76cd794d8d73b400f74126ca8ca6430",
+      "policy": "brdocs/gtin/v1"
+    },
+    "isbn13": {
+      "sha256": "945951c110d734acc96a086384515908fffd9cc33d355a00dde1c01e4b357e93",
+      "policy": "brdocs/isbn13/v1"
+    },
+    "bank_pf": {
+      "sha256": "db8391071499e1b2c3a05e6bf4b9e27237268797d6cd9b007b6396621cd63ff8",
+      "policy": "brdocs/bank_pf/v1"
+    },
+    "allocation": {
+      "sha256": "4004c8518c37666b49df50dd878436bfbd60cb45941d9ddb19f233b7b9f302b3",
+      "policy": "brdocs/allocation/v1"
+    },
+    "left_join": {
+      "sha256": "9baa083b5506dc90bc2b867631f9621c3467ccf98c50a9cc5aa24d921d7ebbc0",
+      "policy": "brdocs/left_join/v1"
+    },
+    "password_policy": {
+      "sha256": "0a901492110f4ac4bc3860b023dbd2fe8e6a1b80cb9a8dbcffdf22a8deb52af2",
+      "policy": "brdocs/password_policy/v1"
+    }
+  }
+}

@@ -5,7 +5,7 @@ A data team receives an individual customer snapshot. Which records need another
 ## Run a batch
 
 ```python
-from brdocs.bank import assess_many, Finding
+from rattleblocks import assess_many, Finding
 
 rows = [
     ("10000098744", "Demo Person", "Demo Person", "41:4106902", True),
@@ -32,7 +32,7 @@ Use a trusted one-to-one reference join before the call. The columns are CPF, re
 A zero mask means no listed findings. Truthful evidence, actual residence, CPF ownership and registry status are outside the model.
 
 ```python
-from brdocs.spark import add_bank
+from rattleblocks.spark import add_bank
 
 screened = add_bank(joined, reference_version="synthetic-v1")
 review = screened.filter("bank_findings <> 0")

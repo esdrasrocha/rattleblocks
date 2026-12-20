@@ -29,7 +29,7 @@ For an immutable, trusted snapshot, readers can filter on `cpf_valid` under the 
 
 ```python
 from pyspark.sql import functions as F
-from brdocs.spark import can_reuse
+from rattleblocks.spark import can_reuse
 
 eligible = can_reuse("cpf", F.col("new_cpf"), F.col("cpf"),
                      F.col("cpf_valid"), F.col("cpf_rule"), F.col("cpf_policy"))
@@ -47,7 +47,7 @@ For production, choose a unique, increasing evaluation version per key and docum
 
 ## Reproduce locally
 
-Use the current main branch, Python 3.12 and Java 21. The example runs on two local Spark threads. Start in the repository root with a new virtual environment.
+Use the v0.7.0 release, Python 3.12 and Java 21. The example runs on two local Spark threads. Start in the repository root with a new virtual environment.
 
 ```bash
 python -m pip install -r requirements-demo.txt

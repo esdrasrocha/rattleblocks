@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "package": "0.6.0",
+  "package": "0.7.0",
   "rattle_commit": "3237c1496bb7566637d2bacf51c67d8c984d4e56",
   "rules": {
     "cpf": {
@@ -13,8 +13,8 @@
       ],
       "verified_scope": "Parser, check digits, type invariant, formatting and returned verdict",
       "tests": "tests/check.py",
-      "python": "brdocs.validate_many",
-      "spark": "brdocs.spark.add_validation",
+      "python": "rattleblocks.validate_many",
+      "spark": "rattleblocks.spark.add_validation",
       "region": "Brazil",
       "title": "CPF",
       "use_case": "Personal identifiers"
@@ -29,8 +29,8 @@
       ],
       "verified_scope": "Parser, check digits, type invariant, formatting and returned verdict",
       "tests": "tests/check.py",
-      "python": "brdocs.validate_many",
-      "spark": "brdocs.spark.add_validation",
+      "python": "rattleblocks.validate_many",
+      "spark": "rattleblocks.spark.add_validation",
       "region": "Brazil",
       "title": "CNPJ",
       "use_case": "Company identifiers"
@@ -44,8 +44,8 @@
       ],
       "verified_scope": "Canonical arrays, hit count and six-number subset counts",
       "tests": "tests/mega.py",
-      "python": "brdocs.mega.score_many",
-      "spark": "brdocs.spark.add_mega",
+      "python": "rattleblocks.score_many",
+      "spark": "rattleblocks.spark.add_mega",
       "region": "Brazil",
       "title": "Mega-Sena",
       "use_case": "Ticket scoring"
@@ -61,8 +61,8 @@
       ],
       "verified_scope": "Weighted sum, UF, month, model 55, typed CNPJ binding and check digit",
       "tests": "tests/quality.py",
-      "python": "brdocs.validate_many",
-      "spark": "brdocs.spark.add_validation",
+      "python": "rattleblocks.validate_many",
+      "spark": "rattleblocks.spark.add_validation",
       "region": "Brazil",
       "title": "NF-e",
       "use_case": "Invoice keys"
@@ -76,8 +76,8 @@
       ],
       "verified_scope": "UF code, prefix and equality with the lookup result",
       "tests": "tests/quality.py",
-      "python": "brdocs.validate_many",
-      "spark": "brdocs.spark.add_validation",
+      "python": "rattleblocks.validate_many",
+      "spark": "rattleblocks.spark.add_validation",
       "snapshot_sha256": "b78ffeb04d52fcf7bd7e5272ec70e9de6b80f01a2466d65d15b8503b40478aec",
       "snapshot_date": "2026-12-20",
       "region": "Brazil",
@@ -93,8 +93,8 @@
       ],
       "verified_scope": "Batch and record count reconciliation on normalized counts",
       "tests": "tests/quality.py",
-      "python": "brdocs.validate_many",
-      "spark": "brdocs.spark.add_validation",
+      "python": "rattleblocks.validate_many",
+      "spark": "rattleblocks.spark.add_validation",
       "region": "Brazil",
       "title": "CNAB 240",
       "use_case": "Bank file reconciliation"
@@ -108,8 +108,8 @@
       ],
       "verified_scope": "Modulo-10 check on 14 normalized digits",
       "tests": "tests/quality.py",
-      "python": "brdocs.validate_many",
-      "spark": "brdocs.spark.add_validation",
+      "python": "rattleblocks.validate_many",
+      "spark": "rattleblocks.spark.add_validation",
       "region": "Global",
       "title": "GTIN",
       "use_case": "Retail barcodes"
@@ -123,8 +123,8 @@
       ],
       "verified_scope": "978/979 prefix and GTIN checksum on normalized digits",
       "tests": "tests/quality.py",
-      "python": "brdocs.validate_many",
-      "spark": "brdocs.spark.add_validation",
+      "python": "rattleblocks.validate_many",
+      "spark": "rattleblocks.spark.add_validation",
       "region": "Global",
       "title": "ISBN-13",
       "use_case": "Book identifiers"
@@ -140,8 +140,8 @@
       ],
       "verified_scope": "CPF constructor, UF/city comparison and issue flags from supplied evidence",
       "tests": "tests/quality.py",
-      "python": "brdocs.bank.assess_many",
-      "spark": "brdocs.spark.add_bank",
+      "python": "rattleblocks.assess_many",
+      "spark": "rattleblocks.spark.add_bank",
       "snapshot_sha256": "b78ffeb04d52fcf7bd7e5272ec70e9de6b80f01a2466d65d15b8503b40478aec",
       "snapshot_date": "2026-12-20",
       "region": "Brazil",
@@ -157,8 +157,8 @@
       ],
       "verified_scope": "Exact quotient, remainder bound and conservation of minor units including the residual",
       "tests": "tests/finance.py",
-      "python": "brdocs.finance.allocate_many",
-      "spark": "brdocs.spark.add_allocation",
+      "python": "rattleblocks.allocate_many",
+      "spark": "rattleblocks.spark.add_allocation",
       "region": "Global",
       "title": "Cent allocation",
       "use_case": "SAC principal and depreciation"
@@ -166,28 +166,30 @@
     "left_join": {
       "policy": "brdocs/left_join/v1",
       "executable": "brguard",
-      "sha256": "8e774c7905f130ed6940e4e7b5d2d7af664bd7fad7324bba452bb405e0c04e96",
+      "sha256": "d778fc17bd2d31ad38e292bb5b7522ef099ca9cdeac834ebf345ac8917be32ce",
       "contract_files": [
         "guard/specs/Lib.antt"
       ],
-      "verified_scope": "Output per key and preservation of total rows under unique matching right keys",
+      "verified_scope": "Output and unmatched counts per key. Exactly one match per key preserves total rows and gives full coverage.",
       "tests": "tests/guards.py",
-      "python": "brdocs.guard.left_join_rows",
-      "spark": "brdocs.spark.left_join_impact",
+      "python": "rattleblocks.left_join_rows",
+      "spark": "rattleblocks.spark.left_join_impact",
       "region": "Global",
       "title": "Left join",
-      "use_case": "Row multiplication"
+      "use_case": "Duplicate and missing matches",
+      "coverage_policy": "brdocs/left_join/coverage/v1",
+      "coverage_python": "rattleblocks.audit_join"
     },
     "password_policy": {
       "policy": "brdocs/password_policy/v1",
       "executable": "brguard",
-      "sha256": "8e774c7905f130ed6940e4e7b5d2d7af664bd7fad7324bba452bb405e0c04e96",
+      "sha256": "d778fc17bd2d31ad38e292bb5b7522ef099ca9cdeac834ebf345ac8917be32ce",
       "contract_files": [
         "guard/specs/Lib.antt"
       ],
       "verified_scope": "Length thresholds and fail-closed decision from supplied blocklist status and MFA context",
       "tests": "tests/guards.py",
-      "python": "brdocs.guard.password_policy",
+      "python": "rattleblocks.password_policy",
       "spark": null,
       "region": "Global",
       "title": "Password policy",

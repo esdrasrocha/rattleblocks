@@ -210,7 +210,7 @@ def add_allocation(df, opening="opening", residual="residual", periods="periods"
             .withColumn("allocation_rule", F.lit(f"brdocs/{__version__}/allocation/{digest}")))
 
 
-def left_join_impact(left, right, key):
+def left_join_impact(left, right, key, *, coverage=False):
     """Return one projection per distinct left key under ordinary SQL equality."""
     from decimal import Decimal
     import pandas as pd
@@ -218,6 +218,8 @@ def left_join_impact(left, right, key):
     from pyspark.sql.types import ByteType, ShortType, IntegerType, LongType, StringType
     from .guard import RULE, _compute
 
+    if type(coverage) is not bool:
+        raise TypeError("coverage must be a boolean")
     if not isinstance(key, str) or not key or "." in key or "`" in key:
         raise ValueError("Expected one top-level key")
     for frame in (left, right):
@@ -237,8 +239,8 @@ def left_join_impact(left, right, key):
     digest = RULE["sha256"]
     image = _verified_image(_bundled("brguard", digest), digest)
 
-    @F.pandas_udf("decimal(20,0)")
-    def project(batches: Iterator[tuple[pd.Series, pd.Series]]) -> Iterator[pd.Series]:
+    @F.pandas_udf("projected_rows decimal(20,0), unmatched_rows long")
+    def project(batches: Iterator[tuple[pd.Series, pd.Series]]) -> Iterator[pd.DataFrame]:
         if hashlib.sha256(image).hexdigest() != digest:
             raise RuntimeError("brguard worker digest mismatch")
         with tempfile.TemporaryDirectory(prefix="brguard-") as work:
@@ -247,10 +249,18 @@ def left_join_impact(left, right, key):
             exe.chmod(0o700)
             for a, b in batches:
                 groups = zip(a.tolist(), b.tolist(), strict=True)
-                values = _compute(groups, "join", 10000, exe)
-                yield pd.Series([Decimal(v) for v in values], dtype=object, index=a.index)
+                values = list(_compute(groups, "audit", 10000, exe))
+                yield pd.DataFrame({
+                    "projected_rows": [Decimal(row.projected_rows) for row in values],
+                    "unmatched_rows": [row.unmatched_rows for row in values],
+                }, index=a.index)
 
-    return (counts.withColumn("projected_rows", project("left_rows", "right_matches"))
-            .withColumn("extra_rows", F.col("projected_rows") - F.col("left_rows"))
-            .withColumn("join_policy", F.lit(RULE["policy"]))
-            .withColumn("join_rule", F.lit(f"brdocs/{__version__}/left_join/{digest}")))
+    result = (counts.withColumn("_audit", project("left_rows", "right_matches"))
+              .withColumn("projected_rows", F.col("_audit.projected_rows"))
+              .withColumn("extra_rows", F.col("projected_rows") - F.col("left_rows"))
+              .withColumn("join_policy", F.lit(RULE["policy"]))
+              .withColumn("join_rule", F.lit(f"brdocs/{__version__}/left_join/{digest}")))
+    if coverage:
+        result = (result.withColumn("unmatched_rows", F.col("_audit.unmatched_rows"))
+                  .withColumn("coverage_policy", F.lit(RULE["coverage_policy"])))
+    return result.drop("_audit")
