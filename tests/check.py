@@ -5,7 +5,6 @@ import string
 import subprocess
 import sys
 
-BINARY = Path(sys.argv[1]).resolve()
 RNG = random.Random(20261220)
 N = 1_000
 
@@ -127,4 +126,5 @@ def main():
 
 
 if __name__ == '__main__':
+    BINARY = Path(sys.argv[1]).resolve()
     main()

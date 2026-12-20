@@ -2,3 +2,6 @@
 __pycache__/
 *.pyc
 /out-env.sh
+/build/
+/dist/
+*.egg-info/
