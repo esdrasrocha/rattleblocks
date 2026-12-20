@@ -1,6 +1,10 @@
 # Component marketplace
 
-Use [one versioned wheel](../README.md#try-it-in-python) for all thirteen first-party components. [Browse the manifest](../python/brdocs/catalog.json) or call `rattleblocks.catalog()` to inspect policy IDs, SHA-256 digests, proof scope, source contracts and test paths. This is an independent, curated prototype. It has no automated third-party installs.
+[Quick start](../README.md#start-from-a-zip) · [Test report](release-review.md)
+
+Use [one versioned wheel](../README.md#start-from-a-zip) for all thirteen first-party components. [Browse the manifest](../python/brdocs/catalog.json) or call `rattleblocks.catalog()` to inspect policy IDs, SHA-256 digests, proof scope, source contracts and test paths. This is an independent, curated prototype. It has no automated third-party installs.
+
+Run `python -m rattleblocks list` for the installed policy IDs. Run `python examples/cases.py` from the extracted ZIP for one example per rule.
 
 ## Brazil
 

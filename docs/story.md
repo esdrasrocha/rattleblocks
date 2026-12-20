@@ -1,5 +1,7 @@
 # The extra R$150
 
+[Quick start](../README.md#start-from-a-zip) · [Test report](release-review.md) · [All rules](catalog.md)
+
 *Esdras Rocha · A data engineer's experiment with Rattle*
 
 Three orders worth R$100, R$50 and R$80 went into a query. The sales report came back with R$380. Every order had a valid amount. Every line of SQL ran successfully.
@@ -31,4 +33,5 @@ The counterexample I most want is one that **passes the written contract but vio
 1. Open the demo and choose **1**. Three orders, three output rows, R$230.
 2. Choose **2**. Point out the two extra rows and R$150 in the report.
 3. Choose **0**. The original total returns, yet no customer matched. A preserved count cannot prove customer coverage.
-4. Choose **1** and include B. Now no order repeats and every order has a customer. Open **Inspect the rule** and show [the second proof](review.md). Ask how to detect a unique but incorrect match.
+4. Choose **1** and include B. Now no order repeats and every order has a customer. Open **Inspect the rule** and show [the coverage proof](review.md). Ask how to detect a unique but incorrect match.
+5. [Build a pipeline](https://esdrasrocha.github.io/rattleblocks/#builder). Show why moving one cent between days changes the decision while total revenue stays the same.

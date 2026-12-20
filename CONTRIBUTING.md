@@ -2,6 +2,10 @@
 
 **A small contribution is enough.** [Describe a rule or submit a counterexample](https://github.com/esdrasrocha/rattleblocks/issues/new/choose) with the expected answer. Try the [synthetic data generator](docs/reproduce.md) without a compiler. A useful first review is to find a case the specification missed.
 
+## Check the reader experience
+
+Run [the archive and guide checks](docs/reproduce.md#5-repeat-the-installation-audit) for changes to installation instructions or examples. For a new release, review and store its asset digests before running the archive test. Keep published archives unchanged. For a correction, link the updated guide from the release notes.
+
 ## Implement a rule
 
 Start by reading [the CPF constructor](documents/src/lib.rt), its [specification](documents/specs/Lib.antt) and the [proofs](documents/proofs/Lib.antt). Anyone can reproduce the project with the compiler and test tools alone.

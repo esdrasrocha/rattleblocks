@@ -1,6 +1,16 @@
 # Research notes · December 20, 2026
 
-This is a curated marketplace of first-party examples. The [release manifest](../python/brdocs/catalog.json) records each policy, platform artifact digest, proof scope and entry point. Opening the marketplace never submits a record. Review the specification before running a package with real data.
+[Quick start](../README.md#start-from-a-zip) · [Test report](release-review.md) · [All rules](catalog.md)
+
+This is a curated marketplace of first-party examples. The [release manifest](../python/brdocs/catalog.json) records each policy, platform artifact digest, proof scope and entry point. Opening the marketplace never submits a record. Use synthetic records for this experiment.
+
+## Priorities after the ZIP review
+
+1. Automate a fresh installation on a second compatible machine. Record the toolchain, sample outputs and failure logs for each release.
+2. Extend the [cent-shift example](pipeline.md) to stable row keys. Catch offsetting edits inside the same partition and define how to handle duplicate keys.
+3. Compare Spark paths over multiple runs with controlled resources and more diverse keys. Include input and output costs before discussing deployment.
+
+The [release audit](release-review.md) explains these priorities. The links below reflect a point-in-time review.
 
 ## Rattle ecosystem review
 

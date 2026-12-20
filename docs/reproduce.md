@@ -1,18 +1,24 @@
 # Reproduce v0.8.0
 
+[Quick start](../README.md#start-from-a-zip) · [Test report](release-review.md) · [All rules](catalog.md)
+
 Use the matching v0.8.0 checkout and wheel. The data generator needs only Python 3.10+ and the [tagged source](https://github.com/esdrasrocha/rattleblocks/tree/v0.8.0). Running the native code requires Linux x86-64 with AVX2, an executable filesystem and subprocess permission. Windows users can try a compatible x86-64 Linux installation under WSL. The [interactive demo](https://esdrasrocha.github.io/rattleblocks/#join) runs offline after downloading the release HTML.
 
-For the short demo, install the release wheel and run `python examples/pipeline.py`. Try the [interactive builder](https://esdrasrocha.github.io/rattleblocks/#builder) with the same sample.
+For the short demo, use the [five quick-start commands](../README.md#start-from-a-zip). The release ZIP keeps its original README. This guide includes the follow-up [test report](release-review.md) and revised instructions.
 
 ## From a ZIP
 
 | Download | Contents | Install command from the extracted folder |
 | --- | --- | --- |
-| [Demo ZIP](https://github.com/esdrasrocha/rattleblocks/releases/download/v0.8.0/rattleblocks-0.8.0-demo.zip) | Source, offline catalog, tests, generator and pinned Linux wheel | `python -m pip install -r requirements-offline.txt` |
+| [Demo ZIP](https://github.com/esdrasrocha/rattleblocks/releases/download/v0.8.0/rattleblocks-0.8.0-demo.zip) | Source, offline catalog, tests, generator and pinned Linux wheel | `python -m pip install --no-index -r requirements-offline.txt` |
 | [Source code ZIP](https://github.com/esdrasrocha/rattleblocks/archive/refs/tags/v0.8.0.zip) | Tagged source, examples and tests | `python -m pip install -r requirements-demo.txt` with internet access |
 | [Fixtures ZIP](https://github.com/esdrasrocha/rattleblocks/releases/download/v0.8.0/fixtures-v0.8.0.zip) | 1,365 synthetic rows and answers only | Extract separately and replay with either installation |
 
-Extract the entire archive. Use the directory containing `README.md` and `tools/` as your working directory. Create and activate a virtual environment as shown in the [quick start](../README.md#start-from-a-zip). Keep the source folder and the downloaded wheel together in the demo. Only the optional proof build needs a Rattle compiler.
+For the release assets, put [SHA256SUMS](https://github.com/esdrasrocha/rattleblocks/releases/download/v0.8.0/SHA256SUMS) next to the downloaded files and run `sha256sum --check --ignore-missing SHA256SUMS` on Linux. Confirm an `OK` line for each file you plan to use. GitHub generates the source ZIP separately. It has no entry in this manifest.
+
+Extract the entire archive. Use the directory containing `README.md` and `tools/` as your working directory. Create and activate a virtual environment as shown in the [quick start](../README.md#start-from-a-zip). Keep the source folder and the downloaded wheel together in the demo. Only the optional proof build needs a Rattle compiler. If you prefer Git, use `git clone --depth 1 --branch v0.8.0 https://github.com/esdrasrocha/rattleblocks.git`, enter `rattleblocks` and follow the source ZIP instructions.
+
+The offline installation covers the core Python demo. Use the following checklist in order. The last command needs extra software.
 
 | Command | Expected observation |
 | --- | --- |
@@ -21,7 +27,7 @@ Extract the entire archive. Use the directory containing `README.md` and `tools/
 | `python examples/cases.py` | 13 working examples |
 | `python examples/join.py` | Ten Rattle projections agree with SQLite |
 | `python examples/pipeline.py` | Two discrepancies, then a successful corrected delivery |
-| `python tools/reproduce.py` | All suites and 105 generated rows per rule pass |
+| `python tools/reproduce.py` | Core suites and 105 generated rows per rule pass |
 | `python tools/reproduce.py --rows 2500` | 32,500 synthetic outputs agree |
 | `python tools/reproduce.py --spark` | After [installing optional Spark dependencies](pyspark.md#reproduce-locally), local integration and decision reuse also pass |
 
@@ -48,7 +54,7 @@ Use the same tag, interpreter version, seed and row count for repeatable files. 
 
 ## 2. Check the answers
 
-Install the wheel with the [README commands](../README.md#run-the-experiment-yourself). The default runner checks package identity, every native executable digest, the offline catalog, examples, adapter tests, recorded SQL runs and temporary fixtures. It leaves your generated files intact.
+Use the [installation for your ZIP](#from-a-zip). The default runner checks package identity, every native executable digest, the offline catalog, examples, adapter tests, recorded SQL runs and temporary fixtures. It leaves your generated files intact.
 
 ```bash
 python tools/fixtures.py replay out/sample
@@ -76,14 +82,44 @@ python tools/fixtures.py replay out/download
 
 ## 4. Scale up deliberately
 
-The default suite never starts a database server or a 100-million-row job. Larger runs have their own generators. Use a scratch checkout and keep new measurements separate from historical files.
+The default suite never starts a database server or a 100-million-row job. Use a scratch directory and run large jobs sequentially. The scripts below expect executables under `out/`. Either run `./lab build` with the pinned toolchain or use the installed v0.8.0 wheel as follows. This benchmark-only recipe uses internal helpers and refuses to replace a different build.
+
+```bash
+python - <<'PYTHON'
+from pathlib import Path
+from shutil import copy2
+from brdocs import RULES, _bundled
+
+folder = Path("out")
+folder.mkdir(exist_ok=True)
+for name, digest in {(r["executable"], r["sha256"]) for r in RULES.values()}:
+    src = _bundled(name, digest)
+    dst = folder / name
+    if dst.exists():
+        if dst.read_bytes() != src.read_bytes():
+            raise SystemExit(f"Different build at {dst}")
+    else:
+        copy2(src, dst)
+    print(dst)
+PYTHON
+```
 
 | Scenario | Input generator and command |
 | --- | --- |
-| Native bank screening | [C stream and checker](../benchmarks/bank_stream.c) called by [bank.py](../benchmarks/bank.py). Run `python3 benchmarks/bank.py` after a native build with GCC available. |
-| Mega-Sena | [mega.py](../benchmarks/mega.py) builds a balanced pool of ticket sizes and hit counts. Run `python3 benchmarks/mega.py` after a native build. |
+| Native bank screening | [C stream and checker](../benchmarks/bank_stream.c) called by [bank.py](../benchmarks/bank.py). Run `python3 benchmarks/bank.py` with GCC available. |
+| Mega-Sena | [mega.py](../benchmarks/mega.py) builds a balanced pool of ticket sizes and hit counts. Run `python3 benchmarks/mega.py` after preparing the executables. |
 | CPF and CNPJ | [Native and Python recipes](../benchmarks/README.md) give the seeds, batch sizes and repetition counts. |
 | Local Spark, pandas, PostgreSQL, Python libraries and HTTP | [Pipeline recipes](../benchmarks/pipeline.md#reproduce) include dependencies, smaller runs, local services and larger repeated pools. |
+
+## 5. Repeat the installation audit
+
+The following two test scripts were added to [main](https://github.com/esdrasrocha/rattleblocks) after the release. Run these commands from a reviewed copy of main. The archive check needs only Python with venv and pip on a supported host. It verifies the demo ZIP digest, creates a temporary directory with spaces in its name and performs nine checks in a fresh environment with pip indexes and cache disabled.
+
+```bash
+python3 tests/archive.py /path/to/rattleblocks-0.8.0-demo.zip
+```
+
+Compare the output to the [recorded report](../benchmarks/v0.8.0/archive.json). With the wheel installed in your active environment, run `python tests/guides.py` to execute the Python examples in the README and Markdown guides. Add `--spark` after [installing the optional dependencies](pyspark.md#reproduce-locally). Review the code blocks before running them.
 
 ## Troubleshooting
 

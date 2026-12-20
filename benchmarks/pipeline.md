@@ -1,5 +1,7 @@
 # How much time does validation take in a pipeline?
 
+The tables on this page preserve earlier experiments. The [v0.8.0 replay](../docs/release-review.md#local-spark-replay) includes a failed first attempt and the completed run. [Spark observations](v0.8.0/pipeline.json) · [Python libraries](v0.8.0/libraries.json) · [SQL and HTTP](v0.8.0/boundaries.json).
+
 These measurements use generated inputs and local services. No production data, registry checks, external API or remote cluster participated. Compare paths within each experiment. The host was shared, and timings depend on CPU scheduling, serialization, data shape, runtime and batch size. Formal verification supplies a correctness argument against a specification. It cannot predict execution time.
 
 ## 1. Spark SQL or a UDF?
@@ -54,12 +56,10 @@ PostgreSQL executes a PL/pgSQL function through a temporary procedure on a persi
 
 ## Reproduce
 
-Start with the [release wheel](../README.md#try-it-in-python), a checkout of this release, Python 3.12 and Java 21 on compatible Linux. Run as a regular user. The boundary test starts disposable services on loopback only. The Spark runner accepts a local executable so contributors can test other builds. Check its digest in the results.
+Start with the [release wheel](../README.md#start-from-a-zip), a checkout of this release, Python 3.12 and Java 21 on compatible Linux. Run as a regular user. The boundary test starts disposable services on loopback only. The Spark runner accepts a local executable so contributors can test other builds. Check its digest in the results. [Prepare the executables](../docs/reproduce.md#4-scale-up-deliberately) first. Allow each job to finish before starting the next.
 
 ```bash
 python -m pip install -r benchmarks/requirements.txt
-mkdir -p out
-test -e out/brcheck || cp "$(python -c 'from brdocs import _bundled; print(_bundled())')" out/brcheck
 python benchmarks/pipeline.py --sizes 1000000 --output out/small.json
 python benchmarks/pipeline.py --sizes 1000000 10000000 100000000 --repeats 1
 python benchmarks/libraries.py > out/libraries.json

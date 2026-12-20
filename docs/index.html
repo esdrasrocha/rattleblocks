@@ -39,8 +39,8 @@
 <body><header><nav><b class="logo"><i>✓</i> RattleBlocks</b><a href="https://github.com/esdrasrocha/rattleblocks">GitHub ↗</a></nav>
 <div class="hero"><div><small>Experimental rule marketplace · v0.8.0</small>
 <h1>One rule.<br><em>Many pipelines.</em></h1>
-<p>Explore 13 versioned rules for data engineering. Inspect the Rattle contracts, replay synthetic tests and reuse the rules in Python. Twelve also support PySpark.</p>
-<div class="actions"><button class="cta" id="install">Install v0.8.0 ↓</button><a href="#builder">Build a pipeline ↓</a><a href="https://github.com/esdrasrocha/rattleblocks/blob/main/docs/verification.md">How verification works ↗</a></div></div>
+<p>Explore 13 versioned rules for data engineering. Inspect the Rattle contracts, replay synthetic tests and reuse the rules in Python. Twelve also support PySpark. The ZIP requires Linux x86-64 with AVX2. Try the browser demo on any platform.</p>
+<div class="actions"><a class="cta" href="https://github.com/esdrasrocha/rattleblocks/releases/download/v0.8.0/rattleblocks-0.8.0-demo.zip">Download demo ZIP ↓</a><button id="install">Install wheel</button><a href="#builder">Build a pipeline ↓</a><a href="https://github.com/esdrasrocha/rattleblocks/blob/main/docs/release-review.md">Test report ↗</a></div></div>
 <svg viewBox="0 0 320 255" aria-hidden="true"><defs><g id="tile" stroke="#0a333b" stroke-width="3" stroke-linejoin="round"><path fill="#408c80" d="M0 0L53 28V88L0 60Z"/><path fill="#6fc1a7" d="M53 28L106 0V60L53 88Z"/><path fill="currentColor" d="M0 0L53 -28L106 0L53 28Z"/></g></defs>
 <use href="#tile" x="103" y="64" color="#b8fce2"/><use href="#tile" x="45" y="95" color="#a3efca"/><use href="#tile" x="161" y="95" color="#a3efca"/><use href="#tile" x="103" y="126" color="#d0ffe8"/><use href="#tile" x="103" y="36" color="#fcd679"/><path fill="none" stroke="#082c35" stroke-width="6" stroke-linecap="round" d="M139 36l13 8 23-15"/></svg></div></header>
 <main>
@@ -61,18 +61,18 @@
 <section id="builder" aria-labelledby="buildtitle">
 <div><small>Compose rules · Python</small>
 <h2 id="buildtitle">Build a delivery check</h2>
-<p>Compare row counts and cents by day. Add the checks your source needs.</p>
+<p>Compare row counts and cents by day. Add the checks your source needs. Run the code from the extracted demo folder after installation. Expect <b>False</b> because one cent moved between days.</p>
 <label class="lookup"><input id="usecpf" type="checkbox" checked>CPF for each person</label>
 <label class="lookup"><input id="usecnpj" type="checkbox" checked>CNPJ for each company</label>
 <label class="lookup"><input id="usejoin" type="checkbox" checked>Exactly one customer per order</label>
-<p class="links"><a id="example08">Get sample data ↗</a> · <a id="guide08">PySpark guide ↗</a></p>
+<p class="links"><a id="example08">Sample code ↗</a> · <a id="guide08">PySpark guide ↗</a></p>
 </div>
 <div id="recipe"><div class="row"><small>Use with the sample data</small><button id="copyplan" aria-live="polite">Copy Python</button></div><pre id="codeplan"></pre></div>
 </section>
 <h2 id="rules">Browse the rules</h2><div class="filters"><div class="pills"><button aria-pressed="true">All</button><button aria-pressed="false">Brazil</button><button aria-pressed="false">Global</button></div>
 <input id="query" type="search" aria-label="Search rules" placeholder="Search by rule or use case"></div>
 <p id="results" aria-live="polite"></p><div class="grid" id="cards"></div>
-<div class="metrics"><a id="banklink"><b>100M synthetic records</b>Bank checks · 123.50 s · one run ↗</a><a id="megalink"><b>1.05M synthetic tickets</b>Mega-Sena · 0.993 s · median ↗</a></div>
+<div class="metrics"><a id="banklink"><b>100M synthetic records</b>Bank checks · 152.57 s · local run ↗</a><a id="megalink"><b>1.05M synthetic tickets</b>Mega-Sena · 1.634 s · local median ↗</a></div>
 <div class="note">Local native timings on different workloads. This independent research project performs offline checks. It cannot establish identity, regulatory compliance, issuance, registration or prize entitlement. No inputs are collected on this page.</div></main>
 <footer class="row"><span>By Esdras Rocha · MIT · Independent of Anthropic</span><a href="https://github.com/esdrasrocha/rattleblocks/blob/main/CONTRIBUTING.md">Propose a rule ↗</a></footer>
 <dialog id="panel"><div class="row"><small id="category"></small><button id="close" aria-label="Close">×</button></div><h2 id="title"></h2><code id="policy"></code><p id="about"></p><label id="samplelabel">Python</label><pre id="snippet"></pre><div class="actions"><button id="copy">Copy code</button><span id="status" role="status"></span></div><div id="details"></div><div class="actions"><a id="contract">Contract ↗</a><a id="tests">Tests ↗</a><a id="guide">Guide ↗</a><a id="share" target="_blank" rel="noopener">Rule link ↗</a></div></dialog>
@@ -84,7 +84,7 @@ const examples={cpf:'100.000.987-44',cnpj:'12.ABC.345/01DE-35',nfe:'41261212ABC3
 const custom={reconcile:'from rattleblocks import reconcile_many\nchecks = [(1, 15000, 1, 14999), (1, 8000, 1, 8001)]\nprint([r.name for r in reconcile_many(checks)])',left_join:'from rattleblocks import audit_join\nfor row in audit_join([(2, 2), (1, 0)]):\n    print(row.projected_rows, row.unmatched_rows)',password_policy:'from rattleblocks import Blocklist, password_policy\nfacts = [(15, False, Blocklist.CLEAR), (18, True, Blocklist.BLOCKED)]\nprint(password_policy(facts))  # [True, False]',allocation:'from rattleblocks import allocate_many\nsac, asset = allocate_many([(10000, 0, 3), (10000, 1000, 7)])\nprint(list(sac.amounts()), list(asset.amounts()))',mega_sena:'from rattleblocks import score_many\nprint(score_many([1,2,3,4,5,6], [[7,6,5,4,3,2,1]]))',bank_pf:'from rattleblocks import assess_many\nrows = [("10000098744", "Demo", "Demo Person", "41:4106902", True)]\nprint(assess_many(rows))  # NAME_DIFFERS',cnab240:'from rattleblocks import validate_many\ndef row(id, kind, counts=""):\n    return (f"104{id:04d}{kind}" + " "*9 + counts).ljust(240)\nrecords = [row(0,0), row(1,1), row(1,3), row(1,5,"000003"), row(9999,9,"000001000005")]\nprint(validate_many("cnab240", ["".join(records)]))'};
 const notes={reconcile:'Compare count and signed integer cents for each partition. Equal totals can hide offsetting errors within a partition. Aggregation and partition selection require separate tests.',left_join:'Ordinary SQL equality. Choose coverage=True in PySpark to detect missing matches as well as extra rows. The proof assumes exact match counts. Spark aggregation and input snapshots need separate testing.',password_policy:'Synthetic facts only. Never pass secrets. This does not perform a blocklist lookup or authenticate anyone.', allocation:'Integer cents. Includes SAC principal and straight-line depreciation examples. No interest, fees or full Price schedule.',bank_pf:'Requires a trusted reference join. A zero mask does not prove identity or regulatory compliance.',mega_sena:'Counts winning subsets on a supplied draw. No live draw or payout calculation.',cnab240:'CAIXA SIGCB structural subset only. No settlement check.',nfe:'Model 55 with CNPJ issuer only. Authorization and signature are out of scope.',ibge:'Offline snapshot of 5,571 codes. Membership lookup and snapshot provenance are tested separately.',cpf:'No Receita Federal lookup.',cnpj:'Numeric and alphanumeric. No Receita Federal lookup.',gtin:'Checksum only. No GS1 allocation lookup.',isbn13:'Compact digits only. Publisher allocation is outside scope.'};
 const paths=k=>k==='reconcile'?'docs/pipeline.md':k==='left_join'?'docs/join.md':k==='password_policy'?'docs/password-policy.md':k==='allocation'?'docs/finance.md':k==='bank_pf'?'docs/banking.md':k==='mega_sena'?'docs/mega.md':'docs/catalog.md';
-$('banklink').href=repo+paths('bank_pf');$('megalink').href=repo+paths('mega_sena');
+$('banklink').href=base+'blob/main/'+paths('bank_pf');$('megalink').href=base+'blob/main/'+paths('mega_sena');
 let region='All';
 function show(k){
  const r=m.rules[k];$('status').textContent='';$('category').textContent=r?r.region+' / '+r.use_case:'Linux x86-64 · AVX2 · Python 3.10+';
@@ -95,7 +95,7 @@ function show(k){
  $('details').textContent=''; if(r){let p=document.createElement('p');p.textContent=notes[k];let c=document.createElement('code');c.textContent=r.spark?'Spark · '+r.spark+'()':'Python only · metadata simulation';$('details').append(c,p)}
  $('contract').hidden=$('tests').hidden=!r;if(r){$('contract').href=repo+r.contract_files[0];$('tests').href=repo+r.tests}
  $('share').hidden=!r; if(r)$('share').href='https://esdrasrocha.github.io/rattleblocks/#rule/'+k;
- $('guide').href=r?repo+paths(k):base+'releases/tag/v'+m.package;$('guide').textContent=r?'Guide ↗':'Release ↗';$('panel').showModal()
+ $('guide').href=r?base+'blob/main/'+paths(k):base+'releases/tag/v'+m.package;$('guide').textContent=r?'Guide ↗':'Release ↗';$('panel').showModal()
 }
 function render(){
  const query=$('query').value.toLowerCase().trim(), items=$('cards'); items.replaceChildren();
@@ -126,12 +126,12 @@ function illustrate(i){
 }
 $('matchb').onchange=()=>illustrate(selected);
 buttons.forEach((button,i)=>button.onclick=()=>illustrate(i));
-$('replay').href=repo+'examples/join.py';$('fixtures').href=repo+'docs/reproduce.md';
+$('replay').href=repo+'examples/join.py';$('fixtures').href=base+'blob/main/docs/reproduce.md';
 $('inspect').onclick=()=>show('left_join');
 illustrate(2);
 render();
 $('example08').href=repo+'examples/pipeline.py';
-$('guide08').href=repo+'docs/pipeline.md';
+$('guide08').href=base+'blob/main/docs/pipeline.md';
 function buildPlan(){
  const fields=[];
  if($('usecpf').checked)fields.push('"person": "cpf"');

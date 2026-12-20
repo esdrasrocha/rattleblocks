@@ -1,5 +1,7 @@
 # Stream validation results from Python
 
+[Quick start](../README.md#start-from-a-zip) · [Test report](release-review.md) · [All rules](catalog.md)
+
 Use `iter_validate` for CPF, CNPJ, NF-e, IBGE, CNAB 240, GTIN and ISBN-13 when you can process results in order. The original `validate_many` returns a list. Both use the same native rules and preserve nulls and input order.
 
 ```python
@@ -38,4 +40,6 @@ python benchmarks/streaming.py --rows 2000000 --batch 10000 --repeats 3
 
 Each run uses a new Python 3.12.16 process on x86-64 Linux, alternates method order and checks every result. The input generator cycles through one accepted synthetic CPF, one rejected value and one null. The two million rows represent three repeated cases. The median peak fell by 48.9% in this setup.
 
-The [script](../benchmarks/streaming.py) reads `VmHWM` from `/proc/self/status`. The measurement includes the Python interpreter and excludes native child processes, Spark workers and external storage. It measures memory only. Hardware, allocator and batch sizes can change the result. [Raw observations](../benchmarks/streaming-local.json).
+The [script](../benchmarks/streaming.py) reads `VmHWM` from `/proc/self/status`. The measurement includes the Python interpreter and excludes native child processes, Spark workers and external storage. It measures memory only. Hardware, allocator and batch sizes can change the result. [Earlier observations](../benchmarks/streaming-local.json).
+
+During the [v0.8.0 ZIP replay](../benchmarks/v0.8.0/streaming.json), median peak Python RSS was 31.8 MiB for the list and 16.9 MiB for the iterator with the same row and batch counts. Discarding each result after use saved about 47% in that run.

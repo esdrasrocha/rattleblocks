@@ -1,5 +1,7 @@
 # Financial arithmetic · Where did the last cent go?
 
+[Quick start](../README.md#start-from-a-zip) · [Test report](release-review.md) · [All rules](catalog.md)
+
 Divide 10,000 cents across three periods and round each share down. The total is 9,999. This component carries the remaining cent explicitly. It is a building block for two examples, principal amortization and straight-line depreciation.
 
 ```python
@@ -20,12 +22,15 @@ For opening `P`, residual `F` and periods `n`, the [Rattle function](../finance/
 
 This compact representation avoids an exploded table. A change that drops the remainder fails the conservation proof. The [Python iterator](../python/brdocs/finance.py) expands only when requested. Integration tests independently compare with `divmod`, sum the schedules and exercise values at the unsigned 64-bit limit.
 
+For PySpark, run the Python example above and [create a local session](pyspark.md#interactive-session) first.
+
 ```python
 from rattleblocks.spark import add_allocation
 
-# Three integer columns named opening, residual and periods
+df = spark.createDataFrame([(10_000, 0, 3)], "opening long, residual long, periods long")
 plans = add_allocation(df)
-plans.select("allocation.base", "allocation.extra", "allocation_policy").show()
+row = plans.select("allocation.base", "allocation.extra").first()
+assert (row.base, row.extra) == (3333, 1)
 ```
 
 Spark inputs are signed integer columns. Invalid or missing inputs produce null plan fields. Store the original columns with the result. No floating-point calculations are used.

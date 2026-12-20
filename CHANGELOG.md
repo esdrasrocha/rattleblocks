@@ -1,5 +1,9 @@
 # Release history
 
+## After v0.8.0 · Documentation and tests
+
+- [Audit the public ZIPs](docs/release-review.md), rerun the [clean installation and guide checks](docs/reproduce.md#5-repeat-the-installation-audit) and inspect [raw observations](benchmarks/v0.8.0). The release files, rules and policy identifiers are unchanged.
+
 ## [0.8.0](https://github.com/esdrasrocha/rattleblocks/releases/tag/v0.8.0) · Compose a pipeline
 
 - Start without Git using the [demo ZIP](docs/reproduce.md#from-a-zip). It includes the wheel and its pinned installation command.

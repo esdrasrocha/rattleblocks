@@ -1,8 +1,12 @@
 # A policy decision using synthetic metadata
 
+[Quick start](../README.md#start-from-a-zip) · [Test report](release-review.md) · [All rules](catalog.md)
+
 **Educational experiment, Python only.** Keep real passwords, credentials, hashes and user records out of this project. The example operates on invented facts. There is no authentication service, password storage, network lookup or Spark adapter.
 
 The question is narrow. If a verifier supplies a length, a usage context and a completed blocklist result, is the decision consistent with one written policy?
+
+Run `python examples/cases.py` for the synthetic policy example alongside the other twelve rules.
 
 ## Three facts
 

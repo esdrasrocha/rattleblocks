@@ -1,5 +1,7 @@
 # Compose a delivery check
 
+[Quick start](../README.md#start-from-a-zip) · [Test report](release-review.md) · [All rules](catalog.md)
+
 [Build a plan in the browser](https://esdrasrocha.github.io/rattleblocks/#builder) · [Run the example](../examples/pipeline.py) · [Rattle functions](../guard/src/lib.rt) · [Proofs](../guard/proofs/Lib.antt)
 
 A delivery can preserve both the row count and the total while moving money between days. This synthetic example moves a cent from Monday to Tuesday.
@@ -14,7 +16,7 @@ A whole-batch comparison passes. Comparing each day catches both differences. Ch
 
 ## Python
 
-Start in the [tagged checkout with the wheel installed](../README.md#run-the-experiment-yourself). Run `python examples/pipeline.py` or paste the following into Python from that checkout. The browser builds the same example with optional checks. It uses only synthetic data and generates code locally.
+Start in the [extracted demo with the wheel installed](../README.md#start-from-a-zip). Run `python examples/pipeline.py` or paste the following into Python from that checkout. The browser builds the same example with optional checks. It uses only synthetic data and generates code locally. The first result should be `False`. The example below then repairs both differences. Other projects can supply their own input rows in place of the import from `examples.pipeline`.
 
 ```python
 from examples.pipeline import source, target, reference
@@ -45,7 +47,7 @@ The plan reads the datasets without applying a join or rewriting the target. It 
 
 ## PySpark
 
-With a [local Spark session](pyspark.md#reproduce-locally), reuse the same plan and synthetic Python inputs.
+With a [local Spark session](pyspark.md#interactive-session), reuse the same plan and synthetic Python inputs.
 
 ```python
 from rattleblocks.spark import run_pipeline, reconcile_frames

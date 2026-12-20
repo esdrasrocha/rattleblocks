@@ -1,5 +1,7 @@
 # Case study · 100 million synthetic bank records
 
+[Quick start](../README.md#start-from-a-zip) · [Test report](release-review.md) · [All rules](catalog.md)
+
 A data team receives an individual customer snapshot. Which records need another look, and why? This Brazilian example composes the existing CPF constructor with an IBGE lookup and evidence checks. Every row can carry several findings. There is no transaction, credit decision, account blocking or live registry access.
 
 ## Run a batch
@@ -31,11 +33,17 @@ Use a trusted one-to-one reference join before the call. The columns are CPF, re
 
 A zero mask means no listed findings. Truthful evidence, actual residence, CPF ownership and registry status are outside the model.
 
+For PySpark, run the Python example above and [create a local session](pyspark.md#interactive-session) first.
+
 ```python
 from rattleblocks.spark import add_bank
 
+joined = spark.createDataFrame(
+    rows, "cpf string, name string, reference_name string, location string, income_evidence boolean"
+)
 screened = add_bank(joined, reference_version="synthetic-v1")
 review = screened.filter("bank_findings <> 0")
+assert [r.bank_findings for r in review.collect()] == [57]
 ```
 
 Default columns are `cpf`, `name`, `reference_name`, `location` and `income_evidence`. Keep `bank_findings`, `bank_reference`, `bank_policy` and `bank_rule` with the controlled snapshot. Recompute if any input, reference snapshot, policy or build changes. Store evidence under access controls. Use only synthetic examples in public issues.
@@ -50,14 +58,14 @@ Exact name comparison, the municipality format, the evidence flag and the bit va
 
 The [Rattle contracts](../quality/src/lib.rt) check the findings formula, normalized UF and candidate equality, and reuse the [CPF parser](../documents/src/lib.rt). The [native CLI](../datacli/src/main.rt) performs framing, lookup and name comparison. [Tests](../tests/quality.py) cover all 64 Boolean combinations and malformed rows. Local Spark covers nulls and combined flags. No claim is made about the correctness of an upstream join.
 
-| Synthetic rows | End-to-end seconds | Mismatches |
-| ---: | ---: | ---: |
-| 1,000,000 | 1.311 | 0 |
-| 10,000,000 | 14.772 | 0 |
-| 100,000,000 | 123.504 | 0 |
+| Synthetic rows | Earlier run (s) | v0.8.0 replay (s) | Mismatches per run |
+| ---: | ---: | ---: | ---: |
+| 1,000,000 | 1.311 | 1.596 | 0 |
+| 10,000,000 | 14.772 | 13.719 | 0 |
+| 100,000,000 | 123.504 | 152.565 | 0 |
 
-[Raw run](../benchmarks/bank-local.json) · [Runner](../benchmarks/bank.py) · [Independent generator and checker](../benchmarks/bank_stream.c)
+[ZIP replay](../benchmarks/v0.8.0/bank.json) · [Earlier run](../benchmarks/bank-local.json) · [Runner](../benchmarks/bank.py) · [Independent generator and checker](../benchmarks/bank_stream.c)
 
-One timed run per size after a 10,000-row warm-up on Linux x86-64, AMD EPYC 9V74. One native Rattle process, a concurrent C generator and a C result checker communicate through pipes. The timer includes generating distinct nine-digit bases, validation and checking every mask in order, including missing or extra lines. There are eight evenly repeated synthetic scenarios. Names and municipalities have low cardinality. No registry, distributed shuffle, data lake I/O or managed cluster is measured. The large run used 100 million synthetic keys, not a population of real customers.
+Each column reports one timed run per size after a 10,000-row warm-up on Linux x86-64, AMD EPYC 9V74. One native Rattle process, a concurrent C generator and a C result checker communicate through pipes. The timer includes generating distinct nine-digit bases, validation and checking every mask in order, including missing or extra lines. There are eight evenly repeated synthetic scenarios. Names and municipalities have low cardinality. No registry, distributed shuffle, data lake I/O or managed cluster is measured. The large run used 100 million synthetic keys, not a population of real customers.
 
-Run `python3 benchmarks/bank.py` with GCC after `./lab build`. The test streams data without retaining a customer file.
+Run `python3 benchmarks/bank.py` with GCC after [preparing the executables](reproduce.md#4-scale-up-deliberately). The test streams data without retaining a customer file.

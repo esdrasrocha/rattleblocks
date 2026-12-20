@@ -1,5 +1,7 @@
 # Versioned decisions in PySpark
 
+[Quick start](../README.md#start-from-a-zip) · [Test report](release-review.md) · [All rules](catalog.md)
+
 [Run the local example](../examples/reuse_pyspark.py) to validate CPF and CNPJ in an initial delivery and reuse CPF decisions in the next one. This experiment uses PySpark 4.0.1 and two temporary Parquet snapshots. The script removes the snapshots on exit.
 
 | Event | Second delivery | CPF result | Action |
@@ -14,6 +16,19 @@ To compose these checks with a join and reconciliation, see the [PySpark deliver
 ## Environment
 
 The wheel and native executables require Linux x86-64 with AVX2, Python 3.10+ and permission to run subprocesses. The driver checks the native digest and sends the executable to workers. Each worker verifies the bytes, writes a temporary executable and processes a batch. Keep execution controls in place. All integration tests here used local Spark.
+
+## Interactive session
+
+After [installing the optional dependencies](#reproduce-locally), start Python in the extracted directory. Use this session for the examples in the guides. Stop it with `spark.stop()` when finished.
+
+```python
+from pyspark.sql import SparkSession
+
+spark = (SparkSession.builder.master("local[2]")
+         .appName("rattleblocks-demo")
+         .config("spark.sql.shuffle.partitions", "2")
+         .getOrCreate())
+```
 
 ## Three versions answer three different questions
 
@@ -49,10 +64,9 @@ For production, choose a unique, increasing evaluation version per key and docum
 
 ## Reproduce locally
 
-Use the v0.8.0 release, Python 3.12 and Java 21. The example runs on two local Spark threads. Start in the repository root with a new virtual environment.
+Use the v0.8.0 release, Python 3.12 and Java 21. The example runs on two local Spark threads. Start in the extracted project directory with [the v0.8.0 wheel installed](../README.md#start-from-a-zip) and the environment active. These optional packages require a separate download. Run the Spark tests and large benchmarks one at a time.
 
 ```bash
-python -m pip install -r requirements-demo.txt
 python -m pip install pyspark==4.0.1 pandas==2.2.3 pyarrow==18.1.0
 python examples/reuse_pyspark.py
 ```

@@ -1,5 +1,9 @@
 # Verify and build the rules
 
+[Quick start](../README.md#start-from-a-zip) · [Test report](release-review.md) · [All rules](catalog.md)
+
+To use the rules, [install the demo](../README.md#start-from-a-zip). To inspect how the proofs were checked, read the [build assumptions](#build-from-source). The following steps are for developers.
+
 ## Rebuild and check the proofs
 
 Use Bash on x86-64 Linux with AVX2. Plan for 16 GiB of memory, about 20 GB of free space and a network connection for setup and the initial build. On Debian or Ubuntu, install the prerequisites with `sudo apt install build-essential git ca-certificates curl python3 zstd`.
@@ -15,6 +19,8 @@ source ./out-env.sh
 ./out/brcheck demo
 ./lab negative
 ```
+
+If you extracted the tagged source ZIP, start with the setup command in the extracted directory. Use a separate tool directory per checkout because each toolchain links to a single project path. When the extractor drops file modes, review the scripts and restore them with `chmod +x setup-community lab tests/negative.sh`.
 
 Setup installs tools in a fresh sibling directory named `rattle-br-tools`. Set `BRDOCS_TOOLS` before setup to choose a different empty directory. In a fresh shell, run `source ./out-env.sh` again before using `./lab`. Use `./lab build` to compile without running the Python test suite.
 
@@ -109,13 +115,13 @@ The specification lists both weight rows explicitly. The implementation computes
 
 The original six document checks are joined by fourteen additional temporary mutations. The negative harness also rejects a wrong quadra multiplier, allowing 61 on a ticket, excluding the CNAB header, allowing a thirteenth month on an invoice, reversing IBGE equality, changing a GTIN weight, allowing a different ISBN prefix, colliding bank issue bits and discarding the allocation remainder. Three [guard](../guard/src/lib.rt) mutations skip a second matching row, accept an unavailable blocklist result or count missing references as zero. See `missed-duplicate.log`, `unchecked-blocklist.log` and `silent-missing-reference.log`. Two further mutations ignore a difference in cents or accept one failed partition. See `ignore-cents.log` and `one-bad-partition.log`. Each requires a named failure. These checks challenge the implementation while holding the specifications fixed.
 
-To check the packaged release, install the [matching wheel](../README.md#try-it-in-python) in a clean environment and run `python tools/reproduce.py`. This replays integration checks without rebuilding proofs.
+To check the packaged release, install the [matching wheel](../README.md#start-from-a-zip) in a clean environment and run `python tools/reproduce.py`. This replays integration checks without rebuilding proofs.
 
 To check local source after building with the pinned tools, use the following commands.
 
 ```bash
 export PYTHONPATH="$PWD/python"
-for test in python_adapter mega_adapter quality finance guards fixtures_test contracts; do
+for test in python_adapter mega_adapter quality finance guards pipeline_test public_api compatibility fixtures_test contracts; do
   python3 "tests/$test.py" || exit 1
 done
 python3 examples/cases.py

@@ -1,5 +1,7 @@
 # Predict a left join before materializing it
 
+[Quick start](../README.md#start-from-a-zip) · [Test report](release-review.md) · [All rules](catalog.md)
+
 [Change the match count](https://esdrasrocha.github.io/rattleblocks/#join) · [Run the example](../examples/join.py) · [Inspect the proof](../guard/proofs/Lib.antt) · [Policy manifest](../python/brdocs/catalog.json)
 
 A daily sales report expects one row per order. The customer table has two versions of customer A. Joining on the customer ID alone repeats both orders for A. No SQL error occurs. To protect this report, a data engineer can make the expected relationship explicit and stop the write if any order would be repeated.
@@ -42,7 +44,7 @@ The native program receives counts only. The caller owns key normalization and g
 
 ## Stop a PySpark write
 
-With an existing [Spark session](pyspark.md#reproduce-locally), try the following on synthetic data.
+With an existing [Spark session](pyspark.md#interactive-session), try the following on synthetic data.
 
 ```python
 from rattleblocks.spark import left_join_impact
@@ -55,12 +57,21 @@ impact.orderBy("join_key").show(truncate=False)
 assert impact.where("extra_rows > 0").count() == 1
 ```
 
-To enforce a many-to-one contract, check the result before joining the same frozen snapshots. This example will raise on the data above.
+To enforce a many-to-one contract, check the result before joining the same frozen snapshots. The duplicate customer should stop the write. The example catches that expected exception so you can continue to the coverage check.
 
 ```python
-if impact.where("extra_rows > 0").limit(1).count():
-    raise ValueError("Expected at most one matching customer per order")
-report = orders.join(customers, "customer_id", "left")
+def checked_join(orders, customers):
+    counts = left_join_impact(orders, customers, "customer_id")
+    if counts.where("extra_rows > 0").limit(1).count():
+        raise ValueError("Expected at most one matching customer per order")
+    return orders.join(customers, "customer_id", "left")
+
+try:
+    checked_join(orders, customers)
+except ValueError as error:
+    assert str(error) == "Expected at most one matching customer per order"
+else:
+    raise AssertionError("Duplicate customer went undetected")
 ```
 
 For a **mandatory** reference lookup, request the additional count. One order lacks a match even though two extra rows appear elsewhere. The adapter reports both independently.

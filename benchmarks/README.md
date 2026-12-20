@@ -1,5 +1,7 @@
 # Performance experiments
 
+The tables below preserve earlier measurements. For the fresh v0.8.0 ZIP run, see the [audit](../docs/release-review.md), [native samples](v0.8.0/native.json) and [adapter samples](v0.8.0/compare.json). [Prepare the executables](../docs/reproduce.md#4-scale-up-deliberately) before running the commands. Single-record latency and batch throughput answer different questions.
+
 See [Spark, Python packages, PostgreSQL and HTTP](pipeline.md) for end-to-end pipeline measurements.
 
 ## Standalone programs

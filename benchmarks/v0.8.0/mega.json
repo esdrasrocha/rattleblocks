@@ -1,0 +1,16 @@
+{
+  "rows": 1050000,
+  "seed": 20261220,
+  "pool": 10500,
+  "warmups": 1,
+  "sha256": "c41f72fc109109abfa7503d5c5bea8f8276f6f5106e6065aa9b9f057078c38fe",
+  "cpu": "AMD EPYC 9V74 80-Core Processor",
+  "machine": "x86_64",
+  "samples_seconds": [
+    1.7013000730003114,
+    1.1315831259998959,
+    1.6338467320019845
+  ],
+  "median_seconds": 1.6338467320019845,
+  "mismatches": 0
+}
