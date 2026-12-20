@@ -23,23 +23,23 @@ build() {
   "${BAZEL:-bazel}" build --jobs="${JOBS:-1}" --define "checked=${RATTLE_CHECKED:-off}" "$@"
 }
 compile() {
-  build //brdocs/digits:brdigits //brdocs/cli:brcheck //brdocs/megacli:brmega //brdocs/datacli:brdata //brdocs/fincli:brmoney //brdocs/guardcli:brguard
+  build //brdocs/digits:brdigits //brdocs/cli:brcheck
   mkdir -p "$root/out"
   install -m755 bazel-bin/brdocs/cli/brcheck "$root/out/brcheck"
-  install -m755 bazel-bin/brdocs/megacli/brmega "$root/out/brmega"
-  install -m755 bazel-bin/brdocs/datacli/brdata "$root/out/brdata"
-  install -m755 bazel-bin/brdocs/fincli/brmoney "$root/out/brmoney"
-  install -m755 bazel-bin/brdocs/guardcli/brguard "$root/out/brguard"
 }
 case "${1:-test}" in
   build) compile ;;
   test)
     compile
     python3 "$root/tests/check.py" "$root/out/brcheck"
-    python3 "$root/tests/mega.py"
-    for suite in quality finance guards fixtures_test pipeline_test; do
-      PYTHONPATH="$root/python" python3 "$root/tests/$suite.py"
-    done
+    # Compare the fresh build with the executable the Python package ships.
+    fresh=$(sha256sum "$root/out/brcheck" | cut -d' ' -f1)
+    shipped=$(sha256sum "$root/python/brdocs/native/brcheck" | cut -d' ' -f1)
+    if [[ $fresh == "$shipped" ]]; then
+      echo "Same executable as python/brdocs/native/brcheck"
+    else
+      echo "Built a different executable from python/brdocs/native/brcheck: $fresh"
+    fi
     ;;
   demo) compile; "$root/out/brcheck" demo ;;
   negative)

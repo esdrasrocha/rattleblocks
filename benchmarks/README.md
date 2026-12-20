@@ -1,8 +1,6 @@
 # Performance experiments
 
-The tables below preserve earlier measurements. For the fresh v0.8.0 ZIP run, see the [audit](../docs/release-review.md), [native samples](v0.8.0/native.json) and [adapter samples](v0.8.0/compare.json). [Prepare the executables](../docs/reproduce.md#4-scale-up-deliberately) before running the commands. Single-record latency and batch throughput answer different questions.
-
-See [Spark, Python packages, PostgreSQL and HTTP](pipeline.md) for end-to-end pipeline measurements.
+The tables below preserve earlier measurements of the same executable. A later run is recorded as [native samples](v0.8.0/native.json) and [adapter samples](v0.8.0/compare.json). Follow the [clone commands](../README.md#run-it-from-a-clone) before running the scripts. Single-record latency and batch throughput answer different questions.
 
 ## Standalone programs
 
@@ -10,7 +8,7 @@ See [Spark, Python packages, PostgreSQL and HTTP](pipeline.md) for end-to-end pi
 python3 benchmarks/native.py --rows 100000 --repeats 9 --seed 20261220
 ```
 
-Run from the project root with `out/brcheck`, Python 3.10+ and GCC available. The [runner](native.py) compiles [C](reference.c) with GCC 14.2.0 on the recorded host using `-std=c17 -O3 -Wall -Wextra -Werror`. It launches the [Rattle CLI](../cli/src/main.rt), C executable and [CPython script](reference.py) as separate processes. Each reads the same byte stream and must produce byte-for-byte identical output. The Rattle process runs directly, without the Python adapter. Python orchestrates timing for all three.
+Run from the project root with Python 3.10+ and GCC available. The [runner](native.py) compiles [C](reference.c) with GCC 14.2.0 on the recorded host using `-std=c17 -O3 -Wall -Wextra -Werror`. It launches the [Rattle CLI](../cli/src/main.rt), C executable and [CPython script](reference.py) as separate processes. Each reads the same byte stream and must produce byte-for-byte identical output. The Rattle process runs directly, without the Python adapter. Python orchestrates timing for all three.
 
 | Program | 100,000 CPFs | 100,000 CNPJs |
 | --- | ---: | ---: |
@@ -37,7 +35,7 @@ For each 100,000-row dataset, 50% of rows have the final check digit changed and
 
 ### Reproduce the adapter comparison
 
-Run from the repository root with the Python adapter installed and `out/brcheck` available.
+Run from the repository root with the package installed.
 
 ```bash
 python tests/python_adapter.py

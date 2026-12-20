@@ -1,8 +1,0 @@
-{
-  "name": "parcel_code",
-  "kind": "mod11",
-  "weights": [5, 4, 3, 2],
-  "reject_repeated": true,
-  "accept": ["12343", "00019"],
-  "reject": ["00000", "12344"]
-}

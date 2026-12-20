@@ -5,29 +5,20 @@ import os
 import subprocess
 from collections.abc import Iterable, Iterator
 from itertools import islice
-from functools import lru_cache
 from pathlib import Path
 
-__version__ = "0.8.0"
+__version__ = "0.9.0"
 # Bump a policy only when accepted inputs or decisions change.
 RELEASE_SHA256 = "d04a9d9ef5db64657ce617cce4b2264b2456d7212afda88cd09c4fd4fac491d8"
 
 
 def catalog():
-    """Return a fresh copy of this wheel's rule and build manifest."""
+    """Return a fresh copy of this package's rule and build manifest."""
     return json.loads(Path(__file__).with_name("catalog.json").read_bytes())
 
 
 RULES = catalog()["rules"]
 POLICY = {key: item["policy"] for key, item in RULES.items() if item["python"] == "rattleblocks.validate_many"}
-
-
-@lru_cache(maxsize=1)
-def _snapshot():
-    data = Path(__file__).with_name("municipalities.txt").read_bytes()
-    if hashlib.sha256(data).hexdigest() != RULES["ibge"]["snapshot_sha256"]:
-        raise ValueError("IBGE snapshot digest mismatch")
-    return data.replace(b"\n", b"") + b"\n"
 
 
 def _bundled(name="brcheck", digest=RELEASE_SHA256):
@@ -38,7 +29,7 @@ def _bundled(name="brcheck", digest=RELEASE_SHA256):
         root = package.parents[1]
         if package.parent.name == "python" and (root / "lab").is_file():
             return (root / "out" / name).resolve(strict=True)
-        raise FileNotFoundError("Install the Linux wheel or specify binary= for a local build")
+        raise FileNotFoundError("Install from a clone with pip install . or specify binary= for a local build")
     if hashlib.sha256(path.read_bytes()).hexdigest() != digest:
         raise ValueError(f"Bundled {name} does not match the pinned release")
     return path
@@ -53,7 +44,7 @@ def _batch(binary, kind, rows):
     # Each non-null record must occupy exactly one line of the wire format.
     result = []
     positions = []
-    data = bytearray(_snapshot() if kind == "ibge" else b"")
+    data = bytearray()
     for i, value in enumerate(rows):
         if value is None:
             result.append(None)

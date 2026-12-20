@@ -67,7 +67,7 @@ def measure(kind, size, args):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--binary", type=Path, default=Path("out/brcheck"))
+    p.add_argument("--binary", type=Path, default=Path("python/brdocs/native/brcheck"))
     p.add_argument("--rows", type=int, default=100_000)
     p.add_argument("--batch", type=int, default=10_000)
     p.add_argument("--repeats", type=int, default=9)

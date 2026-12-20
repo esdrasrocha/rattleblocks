@@ -1,6 +1,6 @@
 # Versioned decisions in PySpark
 
-[Quick start](../README.md#run-it-from-a-clone) · [Test report](release-review.md) · [All rules](catalog.md)
+[Quick start](../README.md#run-it-from-a-clone) · [Proofs](verification.md) · [Reuse experiment](../experiments/README.md)
 
 [Run the local example](../examples/reuse_pyspark.py) to validate CPF and CNPJ in an initial delivery and reuse CPF decisions in the next one. This experiment uses PySpark 4.0.1 and two temporary Parquet snapshots. The script removes the snapshots on exit.
 
@@ -11,15 +11,13 @@
 | 3 | Null replaced by a value | Pass | Evaluate |
 | 4 | New event | Fail | Evaluate |
 
-To compose these checks with a join and reconciliation, see the [PySpark delivery example](pipeline.md#pyspark).
-
 ## Environment
 
-The wheel and native executables require Linux x86-64 with AVX2, Python 3.10+ and permission to run subprocesses. The driver checks the native digest and sends the executable to workers. Each worker verifies the bytes, writes a temporary executable and processes a batch. Keep execution controls in place. All integration tests here used local Spark.
+The package and its native executable require Linux x86-64 with AVX2, Python 3.10+ and permission to run subprocesses. The driver checks the native digest and sends the executable to workers. Each worker verifies the bytes, writes a temporary executable and processes a batch. Keep execution controls in place. All integration tests here used local Spark.
 
 ## Interactive session
 
-After [installing the optional dependencies](#reproduce-locally), start Python in the extracted directory. Use this session for the examples in the guides. Stop it with `spark.stop()` when finished.
+After [installing the optional dependencies](#reproduce-locally), start Python in the project directory. Use this session for the examples in the guides. Stop it with `spark.stop()` when finished.
 
 ```python
 from pyspark.sql import SparkSession
@@ -64,7 +62,7 @@ For production, choose a unique, increasing evaluation version per key and docum
 
 ## Reproduce locally
 
-Use the v0.8.0 release, Python 3.12 and Java 21. The example runs on two local Spark threads. Start in the extracted project directory with [the v0.8.0 wheel installed](../README.md#start-from-a-zip) and the environment active. These optional packages require a separate download. Run the Spark tests and large benchmarks one at a time.
+Use Python 3.12 and Java 21. The example runs on two local Spark threads. Start in the project directory with [the package installed](../README.md#run-it-from-a-clone) and the environment active. These optional packages require a separate download. Run the Spark tests and large benchmarks one at a time.
 
 ```bash
 python -m pip install pyspark==4.0.1 pandas==2.2.3 pyarrow==18.1.0
@@ -73,4 +71,4 @@ python examples/reuse_pyspark.py
 
 The final line should read `Reused 2 decisions, evaluated 2 inputs, kept 5 history entries.`
 
-Run `python tools/reproduce.py --spark` for the full local suite, including this example. Tests cover two partitions, small Arrow batches, a Parquet round trip, incorrect digests, invalid column types, 16 reuse cases and a [join projection](join.md) with duplicates, nulls and an empty input. Check join cardinality before joining against decision history when the lookup should have at most one match per key.
+Run `python tools/reproduce.py --spark` for the full local suite, including this example. Tests cover two partitions, small Arrow batches, a Parquet round trip, incorrect digests, invalid column types and 16 reuse cases. Check join cardinality before joining against decision history when the lookup should have at most one match per key.

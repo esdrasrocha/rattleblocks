@@ -1,7 +1,0 @@
-load("//bazel:rules.bzl", "rattle_library")
-
-rattle_library(
-    name = "guard",
-    deps = ["//library/std"],
-    visibility = ["//visibility:public"],
-)

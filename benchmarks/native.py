@@ -46,8 +46,9 @@ def main():
     args = parser.parse_args()
     if min(args.rows, args.repeats) < 1:
         parser.error("rows and repeats must be positive")
-    binary = ROOT / "out/brcheck"
+    binary = ROOT / "python/brdocs/native/brcheck"
     c_binary = ROOT / "out/brcheck-c"
+    c_binary.parent.mkdir(exist_ok=True)
     subprocess.run(["gcc", *FLAGS, ROOT / "benchmarks/reference.c", "-o", c_binary], check=True)
     commands = {"rattle": [binary], "c": [c_binary],
                 "python": [sys.executable, ROOT / "benchmarks/reference.py"]}

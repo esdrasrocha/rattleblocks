@@ -1,6 +1,6 @@
 # Reuse experiment · the day CNPJ began to accept letters
 
-[Quick start](../README.md#run-it-from-a-clone) · [All rules](../docs/catalog.md) · [Stored decisions in PySpark](../docs/pyspark.md)
+[Quick start](../README.md#run-it-from-a-clone) · [Proofs](../docs/verification.md) · [Stored decisions in PySpark](../docs/pyspark.md)
 
 **Question.** A table holds one million CNPJ decisions made under the digits-only rule. The rule now accepts letters in the first twelve positions. Which rows have to be checked again?
 

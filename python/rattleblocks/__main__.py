@@ -5,8 +5,8 @@ from pathlib import Path
 import sys
 import subprocess
 
-from . import __version__, catalog, left_join_rows, validate_many
-from brdocs import _bundled, _snapshot
+from . import __version__, catalog, validate_many
+from brdocs import _bundled
 
 
 def doctor():
@@ -19,12 +19,11 @@ def doctor():
         path = _bundled(name, digest)
         if not path.stat().st_mode & 0o111:
             raise RuntimeError(f"Missing execute permission for {name}")
-    _snapshot()
     if validate_many("cpf", ["10000098744", "10000098745", None]) != [True, False, None]:
         raise RuntimeError("CPF smoke test failed")
-    if left_join_rows([(2, 2), (1, 0)]) != [4, 1]:
-        raise RuntimeError("Left join smoke test failed")
-    print(f"OK · {len(artifacts)} native files · IBGE snapshot · CPF and left join examples")
+    if validate_many("cnpj", ["12.ABC.345/01DE-35", "12ABC34501DE36"]) != [True, False]:
+        raise RuntimeError("CNPJ smoke test failed")
+    print(f"OK · {len(artifacts)} native file · CPF and CNPJ examples")
 
 
 def main():

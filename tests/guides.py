@@ -1,4 +1,4 @@
-"""Run the reviewed Python examples in order with the installed wheel, from the project root."""
+"""Run the reviewed Python examples in order with the installed package, from the project root."""
 import argparse
 from pathlib import Path
 import re

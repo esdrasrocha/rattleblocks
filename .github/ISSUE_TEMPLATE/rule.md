@@ -1,6 +1,6 @@
 ---
-name: Propose a rule or challenge a decision
-about: Share one business rule or a synthetic example that gives the wrong answer
+name: Challenge a CPF or CNPJ decision
+about: Share a synthetic example that gives the wrong answer, or a point where the rule text says otherwise
 title: "[Rule] "
 ---
 

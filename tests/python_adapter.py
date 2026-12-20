@@ -1,4 +1,4 @@
-"""Run from the project root after installing the wheel or setting PYTHONPATH."""
+"""Run from the project root after installing the package or setting PYTHONPATH."""
 from pathlib import Path
 import subprocess
 import sys

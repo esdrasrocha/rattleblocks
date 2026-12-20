@@ -1,11 +1,11 @@
-"""Local integration test. Run with the wheel installed on driver and workers."""
+"""Local integration test. Run with the package installed on driver and workers."""
 import hashlib
 import tempfile
 
 from pyspark.sql import SparkSession
 
 from brdocs import POLICY, RELEASE_SHA256, __version__, _bundled
-from brdocs.spark import add_allocation, add_bank, add_mega, add_validation, can_reuse, rule_id
+from brdocs.spark import add_validation, can_reuse, rule_id
 from pyspark.sql import functions as F
 
 BINARY = _bundled()
@@ -14,10 +14,6 @@ SHA = hashlib.sha256(BINARY.read_bytes()).hexdigest()
 
 
 def main(spark):
-    from spark_join import main as check_join
-    check_join(spark)
-    from spark_pipeline import main as check_pipeline
-    check_pipeline(spark)
     rows = [
         (0, "100.000.987-44", "12.ABC.345/01DE-35", True, True),
         (1, "10000098745", "12abc34501de36", False, False),
@@ -80,46 +76,7 @@ def main(spark):
     eligible = can_reuse("cnpj", data.incoming, data.prior, data.flag, data.build, data.policy)
     assert not data.filter(~eligible.eqNullSafe(F.col("expected"))).collect()
     print(f"{len(checks)} decision reuse cases passed")
-    draw = [6, 5, 4, 3, 2, 1]
-    tickets = spark.createDataFrame(
-        [(1, draw), (2, draw + [7]), (3, [1] * 6), (4, None), (5, draw + [None]),
-         (6, [20, 21, 22, 23, 24, 25]), (7, list(range(1, 21)))],
-        "id int, numbers array<int>")
-    scored = add_mega(tickets, "numbers", draw, draw_id="demo-1")
-    results = scored.orderBy("id").collect()
-    assert [tuple(r.mega) for r in results] == [
-        (True, 6, 0, 0, 1), (True, 6, 0, 6, 1), (False, None, None, None, None),
-        (None,) * 5, (False, None, None, None, None), (True, 0, 0, 0, 0),
-        (True, 6, 1365, 84, 1)]
-    assert all(r.mega_draw == "010203040506" and r.mega_draw_id == "demo-1"
-               and r.mega_policy == "brdocs/mega_sena/v1" for r in results)
-    print("Mega-Sena batch, nulls and draw identity passed")
-    from quality import file_rows, invoice
-    fields = ["ibge", "nfe", "cnab240", "gtin", "isbn13"]
-    valid = ("41:4106902", invoice(), "".join(file_rows()), "4006381333931", "9780306406157")
-    batch = spark.createDataFrame([valid, ("x",)*5, (None,)*5], fields)
-    for field in fields:
-        batch = add_validation(batch, field, field)
-    for row in batch.collect():
-        for field in fields:
-            expected = None if row[field] is None else row[field] != "x"
-            assert row[field + "_valid"] == expected and row[field + "_rule"] == rule_id(field)
-    sample = spark.createDataFrame([
-        (1, "10000098744", "Example Name", "Example Name", "41:4106902", True),
-        (2, "10000098745", "Example", "Example Name", "42:4106902", False),
-        (3, None, None, None, None, None),
-        (4, "10000098744", "A|B", "A", "41:4106902", True)],
-        "id int, cpf string, name string, reference_name string, location string, income_evidence boolean")
-    screened = add_bank(sample, reference_version="test-v1")
-    assert [r.bank_findings for r in screened.orderBy("id").collect()] == [0, 57, 55, 64]
-    print("Bank checks and five additional scalar validators passed")
-    money = spark.createDataFrame([(1, 10000, 0, 3), (2, 10000, 1000, 7), (3, 1, 2, 5),
-                                   (4, 2**63-1, 0, 1), (5, None, 0, 1), (6, -1, 0, 1)],
-                                  ["id", "opening", "residual", "periods"])
-    assert [tuple(r.allocation) for r in add_allocation(money).orderBy("id").collect()] == [
-        (3333, 1), (1285, 5), (None, None), (2**63-1, 0), (None, None), (None, None)]
-    print("Integer allocation with nulls and large amounts passed")
-    print(f"Spark {spark.version}: two partitions, Arrow batches, nullable decisions and snapshot passed")
+    print(f"Spark {spark.version}: two partitions, Arrow batches, nullable decisions and stored-decision reuse passed")
 
 
 if __name__ == "__main__":

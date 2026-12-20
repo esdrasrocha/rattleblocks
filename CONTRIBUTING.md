@@ -1,37 +1,25 @@
-# Build a reusable validation component
+# Contribute to RattleBlocks
 
-**A small contribution is enough.** [Describe a rule or submit a counterexample](https://github.com/esdrasrocha/rattleblocks/issues/new/choose) with the expected answer. Try the [synthetic data generator](docs/reproduce.md) without a compiler. A useful first review is to find a case the specification missed.
+RattleBlocks is an independent experiment with two rules, CPF and CNPJ. The most useful contribution is a synthetic example that gets the wrong answer. [Open an issue](https://github.com/esdrasrocha/rattleblocks/issues/new/choose) and include the input, the expected result and the actual result. A design note or a pointer to an official rule text is welcome too.
 
-## Check the reader experience
+Use synthetic data only. Do not share secrets, credentials, private logs or customer data. For a vulnerability, request a private channel in an issue without posting details.
 
-Run [the archive and guide checks](docs/reproduce.md#5-repeat-the-installation-audit) for changes to installation instructions or examples. For a new release, review and store its asset digests before running the archive test. Keep published archives unchanged. For a correction, link the updated guide from the release notes.
+## Check a change without the compiler
 
-## Implement a rule
-
-Start by reading [the CPF constructor](documents/src/lib.rt), its [specification](documents/specs/Lib.antt) and the [proofs](documents/proofs/Lib.antt). Anyone can reproduce the project with the compiler and test tools alone.
-
-1. **Define the rule.** Link a primary source and pin its revision. Describe valid and invalid inputs, leading zeros, alphabet, masking and rules beyond a checksum. Include public examples or synthetic values only.
-2. **Specify the decision in AnTT.** Cover acceptance and rejection. A rule that only says every accepted value is valid could allow rejecting everything.
-3. **Implement a total Rattle constructor.** Give the type private fields and a validity invariant. Expose a read-only view whose contract lets a consumer reuse the property.
-4. **Prove composition.** If a formatter exists, show that parsing the canonical representation recovers the original model. Keep external I/O separate. A file, Python value or Parquet row has a different trust boundary.
-5. **Try to break it.** Reverse a comparison in a temporary copy, then require a failure for the expected proof obligation. Keep specifications fixed. Avoid proof bypasses or extra assumptions.
-6. **Test the boundaries.** Add independent fixtures, invalid characters, null handling and batch alignment. Document which claims are proven, tested or out of scope.
-
-Run these checks after [setup](docs/verification.md#rebuild-and-check-the-proofs).
+Follow the [clone commands](README.md#run-it-from-a-clone), then run the suite.
 
 ```bash
-./lab test
-./lab negative
-export PYTHONPATH="$PWD/python"
-python tests/contracts.py
-python tests/python_adapter.py
-python benchmarks/native.py --rows 1000 --repeats 2
+python tools/reproduce.py
 ```
 
-For changes to the Spark adapter, also run [the local integration test](docs/pyspark.md#reproduce-locally). For performance claims include hardware, versions, raw timings, input generation and an output equality check. Never attach production IDs or private logs to an issue.
+Add `--spark` after installing the [optional PySpark packages](docs/pyspark.md#reproduce-locally). A change to the guides, the tests or the Python adapter needs nothing else.
 
-## Add a catalog entry
+## Change the Rattle code
 
-Use English for public docs and synthetic examples. Provide a stable rule ID and region, a versioned source, accepted types, independent oracle, negative build, artifact SHA-256, trust assumptions and a runnable batch example. Increment the policy version when decisions or accepted inputs change, including reference snapshots. Keep earlier release manifests accessible.
+1. **Start from the rule text.** Cite the official source. Write down accepted and refused examples, including leading zeros, masks, letter case and whitespace.
+2. **Change the [specification](documents/specs/Lib.antt) first, then the [code](documents/src/lib.rt).** Keep them independent enough that a mistake in one does not hide in the other.
+3. **Build and test.** Follow [Compile it with Rattle](README.md#compile-it-with-rattle). `./lab test` and `./lab negative` must pass.
+4. **Add cases to [tests/check.py](tests/check.py).** The oracle there is written separately from the Rattle code. Keep it that way.
+5. **Review the new executable.** Replace `python/brdocs/native/brcheck` and its SHA-256 in [catalog.json](python/brdocs/catalog.json) and [the package](python/brdocs/__init__.py) only after the tests pass. Bump a policy identifier when accepted inputs or decisions change.
 
-Update the [manifest](python/brdocs/catalog.json), [catalog](docs/catalog.md), Python and Spark entry points and [examples](examples/cases.py). Add a card and example in [the catalog page](docs/index.html), run `python3 tools/sync_market.py` and test the page offline. Include expected outputs in [the generator](tools/fixtures.py) and replay the batch. If a Spark adapter would be inappropriate, explain the reason in the guide and set its manifest value to `null`. Pin the release wheel digest in the README, page and `requirements-demo.txt`. See the [roadmap](docs/roadmap.md).
+By contributing, you agree that original code is under the [MIT License](LICENSE).

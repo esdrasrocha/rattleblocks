@@ -1,8 +1,8 @@
 # Verify and build the rules
 
-[Quick start](../README.md#run-it-from-a-clone) · [Test report](release-review.md) · [All rules](catalog.md)
+[Quick start](../README.md#run-it-from-a-clone) · [PySpark](pyspark.md) · [Reuse experiment](../experiments/README.md)
 
-To use the rules, [install the demo](../README.md#start-from-a-zip). To inspect how the proofs were checked, read the [build assumptions](#build-from-source). The following steps are for developers.
+To use the rules, follow the [clone commands](../README.md#run-it-from-a-clone). To inspect how the proofs were checked, read the [build assumptions](#build-from-source). The following steps are for developers.
 
 ## Rebuild and check the proofs
 
@@ -11,7 +11,7 @@ Use Bash on x86-64 Linux with AVX2. Plan for 16 GiB of memory, about 20 GB of fr
 The quick path trusts a **third-party compiler and precomputed upstream proof results** from [rattleup](https://github.com/mikamika06/rattleup/releases/tag/rattle-3237c1496). Review [setup-community](../setup-community) before opting in. The archive alone is about 882 MiB. The script pins the source revision and checks SHA-256 hashes. These identify the expected files and do not authenticate their publisher. A [source build](#build-from-source) is also available.
 
 ```bash
-git clone --branch v0.8.0 https://github.com/esdrasrocha/rattleblocks.git
+git clone https://github.com/esdrasrocha/rattleblocks.git
 cd rattleblocks
 ./setup-community --trust-community-build
 source ./out-env.sh
@@ -20,13 +20,11 @@ source ./out-env.sh
 ./lab negative
 ```
 
-If you extracted the tagged source ZIP, start with the setup command in the extracted directory. Use a separate tool directory per checkout because each toolchain links to a single project path. When the extractor drops file modes, review the scripts and restore them with `chmod +x setup-community lab tests/negative.sh`.
+Use a separate tool directory per checkout because each toolchain links to a single project path.
 
 Setup installs tools in a fresh sibling directory named `rattle-br-tools`. Set `BRDOCS_TOOLS` before setup to choose a different empty directory. In a fresh shell, run `source ./out-env.sh` again before using `./lab`. Use `./lab build` to compile without running the Python test suite.
 
-For local development, run `export PYTHONPATH="$PWD/python"` from the repository root and `python3 tests/python_adapter.py`. The source adapter locates `out/brcheck`. For Spark, pass your reviewed executable path and digest explicitly when they differ from the bundled release.
-
-The release builder [tools/linux_wheel.py](../tools/linux_wheel.py) takes the pinned upstream Git checkout root as its argument. Run it with Python, pip, setuptools 77+ and wheel installed. It checks the approved native digests, adds five executables and upstream notices, then writes a platform wheel under `dist/`. An ordinary `pip wheel .` builds only the Python wrapper.
+The Python package ships [python/brdocs/native/brcheck](../python/brdocs/native), the executable built from these sources for v0.8.0. `./lab test` runs the reference cases against the fresh `out/brcheck` and reports whether the two files are identical. To use a fresh build from Python, pass `binary="out/brcheck"` to `validate_many`. For Spark, pass your reviewed executable path and digest explicitly when they differ from the shipped one.
 
 ## Check a file or a single value
 
@@ -67,8 +65,6 @@ The example uses fixed inputs. Handle `None` for untrusted text. The fields of `
 To use the types in another Rattle target in the same workspace, add `"//brdocs/documents"` and `"//library/std"` to its Bazel dependencies and import `use documents::{Cnpj, Cpf};`. The lab script creates the `brdocs` symlink in the upstream Rattle workspace on first use.
 
 ## What Rattle checks
-
-The [pipeline proofs](pipeline.md#what-the-proofs-cover) cover the old and new join expressions, partition comparison and the final decision. The document proofs below cover CPF and CNPJ.
 
 The [specification](../documents/specs/Lib.antt) describes the accepted text. The [Rattle library](../documents/src/lib.rt) declares the contracts, and the [AnTT proofs](../documents/proofs/Lib.antt) supply the arguments the automatic tactic needs. The library is marked `#![total]`. The checks apply to all inputs in the contracts, subject to the [toolchain assumptions](#build-from-source).
 
@@ -111,24 +107,19 @@ The specification lists both weight rows explicitly. The implementation computes
 
 `./lab test` checks **4,389 CPF rows and 4,641 CNPJ rows**. It tries all 100 possible suffixes for each of five fixed bases, malformed masks, invalid character boundaries, letters in the check-digit positions, leading zeros and 1,000 seeded examples per type with both masked and compact forms and two altered suffixes. The [reference calculation](../tests/check.py) walks right to left and uses `(10 * total % 11) % 10`. Proof checking happens at build time. A running program only evaluates the validation logic for the current input.
 
-### Fourteen more rejected changes
-
-The original six document checks are joined by fourteen additional temporary mutations. The negative harness also rejects a wrong quadra multiplier, allowing 61 on a ticket, excluding the CNAB header, allowing a thirteenth month on an invoice, reversing IBGE equality, changing a GTIN weight, allowing a different ISBN prefix, colliding bank issue bits and discarding the allocation remainder. Three [guard](../guard/src/lib.rt) mutations skip a second matching row, accept an unavailable blocklist result or count missing references as zero. See `missed-duplicate.log`, `unchecked-blocklist.log` and `silent-missing-reference.log`. Two further mutations ignore a difference in cents or accept one failed partition. See `ignore-cents.log` and `one-bad-partition.log`. Each requires a named failure. These checks challenge the implementation while holding the specifications fixed.
-
-To check the packaged release, install the [matching wheel](../README.md#start-from-a-zip) in a clean environment and run `python tools/reproduce.py`. This replays integration checks without rebuilding proofs.
+To check the installed package without the compiler, run `python tools/reproduce.py`. This replays the tests without rebuilding proofs.
 
 To check local source after building with the pinned tools, use the following commands.
 
 ```bash
 export PYTHONPATH="$PWD/python"
-for test in python_adapter mega_adapter quality finance guards pipeline_test public_api compatibility fixtures_test contracts; do
+for test in python_adapter public_api fixtures_test; do
   python3 "tests/$test.py" || exit 1
 done
-python3 examples/cases.py
-python3 tools/sync_market.py --check
+python3 examples/validate.py
 ```
 
-The artifact integrity test checks the published executable digests. Independently built artifacts may differ and must be reviewed separately. For Spark, follow the [PySpark guide](pyspark.md). For new components see the [proof scope for each rule](catalog.md).
+The package checks the digest of its executable before each use. Independently built executables may differ and must be reviewed separately. For Spark, follow the [PySpark guide](pyspark.md).
 
 ## Build from source
 

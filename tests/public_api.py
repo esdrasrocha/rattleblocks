@@ -1,4 +1,4 @@
-"""Compatibility, streaming and catalog checks against the release wheel."""
+"""Public names, streaming and catalog checks against the installed package."""
 import importlib
 from itertools import islice
 import unittest
@@ -39,7 +39,9 @@ class PublicAPI(unittest.TestCase):
         with self.assertRaises(TypeError):
             next(results)
 
-    def test_seven_string_rules(self):
+    def test_policies(self):
+        # A policy identifier changes only when accepted inputs or decisions change.
+        self.assertEqual(brdocs.POLICY, {"cpf": "brdocs/cpf/v1", "cnpj": "brdocs/cnpj/v1"})
         for key in brdocs.POLICY:
             rows = [None, "bad", ""]
             self.assertEqual(list(rb.iter_validate(key, rows, batch_size=1)), [None, False, False])

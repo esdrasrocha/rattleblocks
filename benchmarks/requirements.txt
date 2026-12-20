@@ -1,8 +1,0 @@
-pyspark==4.0.1
-pandas==2.2.3
-pyarrow==18.1.0
-validate-docbr==2.0.1
-pycpfcnpj==1.9
-python-stdnum==2.2
-pgserver==0.1.4
-psycopg[binary]==3.3.10
