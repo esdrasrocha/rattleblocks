@@ -1,0 +1,7 @@
+load("//bazel:rules.bzl", "rattle_library")
+
+rattle_library(
+    name = "documents",
+    deps = ["//brdocs/digits:brdigits", "//library/std"],
+    visibility = ["//visibility:public"],
+)

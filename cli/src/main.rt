@@ -1,0 +1,60 @@
+//! The example consumers require specific document types, never raw strings.
+#![dialect(Rust)]
+
+use documents::{Cnpj, Cpf};
+
+fn register_person(_document: &Cpf) -> &'static str {
+    "PERSON_ACCEPTED"
+}
+
+fn register_business(_document: &Cnpj) -> &'static str {
+    "BUSINESS_ACCEPTED"
+}
+
+// The caller keeps the validated value when formatting a view. A consumer
+// receiving only the exported string must enter through parse again.
+fn demo() {
+    let person = Cpf::parse("10000098744").unwrap();
+    let exported = person.formatted();
+    println!("CPF view: {}", exported);
+    println!("Original typed value: {}", register_person(&person));
+    let restored = Cpf::parse(exported.as_str()).unwrap();
+    println!("After revalidation: {}", register_person(&restored));
+    let business = Cnpj::parse("12abc34501de35").unwrap();
+    println!("CNPJ view: {}", business.formatted());
+    println!("Original typed value: {}", register_business(&business));
+    if Cpf::parse("10000098745").is_none() {
+        println!("Changed check digit: REJECTED");
+    }
+}
+
+fn main() -> u8 {
+    let args: Vec<String> = std::env::args().collect();
+    if args.len() != 2 {
+        eprintln!("Usage: brcheck cpf | cnpj | demo");
+        return 2;
+    }
+    let mode = args[1].as_str();
+    if mode == "demo" {
+        demo();
+        return 0;
+    }
+    if mode != "cpf" && mode != "cnpj" {
+        eprintln!("Usage: brcheck cpf | cnpj | demo");
+        return 2;
+    }
+    for row in std::io::stdin().lines() {
+        let Ok(line) = row else { return 2; };
+        let valid = if mode == "cpf" {
+            Cpf::parse(line.as_str()).is_some()
+        } else {
+            Cnpj::parse(line.as_str()).is_some()
+        };
+        if valid {
+            println!("VALID");
+        } else {
+            println!("INVALID");
+        }
+    }
+    0
+}

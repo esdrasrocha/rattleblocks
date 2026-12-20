@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+# Run from anywhere. Only the brdocs symlink and Bazel outputs live in the toolchain.
+set -euo pipefail
+root=$(cd "$(dirname "$0")" && pwd -P)
+expected=3237c1496bb7566637d2bacf51c67d8c984d4e56
+: "${RATTLE_WORKSPACE:?Set RATTLE_WORKSPACE to the rattle/ directory in anthropics/rattle}"
+cd "$RATTLE_WORKSPACE"
+if [[ $(git rev-parse HEAD) != "$expected" || ! -x build/rattle ]]; then
+  echo "Expected the Rattle workspace at $expected with build/rattle installed" >&2
+  exit 1
+fi
+if [[ ! -e brdocs && ! -L brdocs ]]; then
+  ln -sT "$root" brdocs
+elif [[ $(realpath brdocs) != "$root" ]]; then
+  echo "There is already a different brdocs checkout in $PWD" >&2
+  exit 1
+fi
+case "${RATTLE_CHECKED:-off}" in
+  take|off) ;;
+  *) echo 'RATTLE_CHECKED must be off or take' >&2; exit 2 ;;
+esac
+build() {
+  "${BAZEL:-bazel}" build --jobs="${JOBS:-1}" --define "checked=${RATTLE_CHECKED:-off}" "$@"
+}
+compile() {
+  build //brdocs/digits:brdigits //brdocs/cli:brcheck
+  mkdir -p "$root/out"
+  install -m755 bazel-bin/brdocs/cli/brcheck "$root/out/brcheck"
+}
+case "${1:-test}" in
+  build) compile ;;
+  test) compile; python3 "$root/tests/check.py" "$root/out/brcheck" ;;
+  demo) compile; "$root/out/brcheck" demo ;;
+  negative)
+    compile
+    source "$root/tests/negative.sh"
+    ;;
+  *) echo 'Usage: ./lab [build | test | demo | negative]' >&2; exit 2 ;;
+esac

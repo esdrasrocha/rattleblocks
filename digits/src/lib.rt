@@ -1,0 +1,52 @@
+//! Pure checksum arithmetic. Inputs are numerical values, not ASCII bytes.
+//! The documents crate handles syntax, normalization and repeated characters.
+
+#[total]
+pub fn digit(sum: u16) -> u16
+    ensures formula { result ≡ specs.digit sum }
+    ensures decimal { result < 10 }
+{
+    let r = sum % 11;
+    if r < 2 { 0 } else { 11 - r }
+}
+
+#[total]
+fn pair(first: u16, second_base: u16) -> u16
+    requires { second_base ≤ 65517 }
+    ensures formula { result ≡ specs.pair first second_base }
+    ensures range { result < 100 }
+{
+    let tens = digit(first);
+    let units = digit(second_base + 2 * tens);
+    10 * tens + units
+}
+
+/// Reuse the first dot product. The spec independently lists both weight rows.
+#[total]
+pub fn cpf(a: u8, b: u8, c: u8, d: u8, e: u8, f: u8, g: u8, h: u8, i: u8) -> u16
+    ensures formula { result ≡ specs.cpf a b c d e f g h i }
+    ensures range { result < 100 }
+{
+    let (a, b, c) = (a as u16, b as u16, c as u16);
+    let (d, e, f) = (d as u16, e as u16, f as u16);
+    let (g, h, i) = (g as u16, h as u16, i as u16);
+    let first = 10 * a + 9 * b + 8 * c + 7 * d + 6 * e + 5 * f + 4 * g + 3 * h + 2 * i;
+    let sum = a + b + c + d + e + f + g + h + i;
+    pair(first, first + sum)
+}
+
+/// CNPJ weights wrap from 9 to 2 at the fifth position in the second row.
+#[total]
+pub fn cnpj(a: u8, b: u8, c: u8, d: u8, e: u8, f: u8, g: u8, h: u8, i: u8, j: u8, k: u8, l: u8) -> u16
+    ensures formula { result ≡ specs.cnpj a b c d e f g h i j k l }
+    ensures range { result < 100 }
+{
+    let (a, b, c) = (a as u16, b as u16, c as u16);
+    let (d, e, f) = (d as u16, e as u16, f as u16);
+    let (g, h, i) = (g as u16, h as u16, i as u16);
+    let (j, k, l) = (j as u16, k as u16, l as u16);
+    let first = 5 * a + 4 * b + 3 * c + 2 * d + 9 * e + 8 * f + 7 * g + 6 * h
+        + 5 * i + 4 * j + 3 * k + 2 * l;
+    let sum = a + b + c + d + e + f + g + h + i + j + k + l;
+    pair(first, first + sum - 8 * e)
+}

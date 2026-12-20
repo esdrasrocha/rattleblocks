@@ -1,0 +1,94 @@
+//! Parsing and composition in Rattle's Rust dialect. Only these constructors
+//! turn raw input into a typed document. No network or registry is involved.
+#![dialect(Rust)]
+
+pub struct Cpf {
+    values: [u8; 14],
+}
+
+pub struct Cnpj {
+    values: [u8; 14],
+}
+
+// Match mask punctuation only at the declared offsets. Do not strip garbage.
+// Store numerical values: character code minus 48, including A=17 through Z=42.
+fn decode(text: &str, corporate: bool) -> Option<[u8; 14]> {
+    let bytes = text.trim_ascii().as_bytes();
+    let size: usize = if corporate { 14 } else { 11 };
+    let mask: &[u8] = if corporate { b"##.###.###/####-##" } else { b"###.###.###-##" };
+    let masked = bytes.len() == mask.len();
+    if !masked && bytes.len() != size {
+        return None;
+    }
+    let mut values = [0u8; 14];
+    let mut n = 0;
+    let mut distinct = false;
+    for i in 0..bytes.len() {
+        let mut c = bytes[i];
+        if masked && mask[i] != b'#' {
+            if mask[i] != c {
+                return None;
+            }
+            continue;
+        }
+        if c >= b'a' && c <= b'z' {
+            c -= 32;
+        }
+        let number = c >= b'0' && c <= b'9';
+        let letter = corporate && n < 12 && c >= b'A' && c <= b'Z';
+        if !(number || letter) {
+            return None;
+        }
+        values[n] = c - b'0';
+        if values[n] != values[0] {
+            distinct = true;
+        }
+        n += 1;
+    }
+    if distinct && n == size { Some(values) } else { None }
+}
+
+fn render(values: &[u8; 14], mask: &[u8]) -> String {
+    let mut out = String::new();
+    let mut i = 0;
+    for &c in mask {
+        if c == b'#' {
+            out.push((values[i] + b'0') as char);
+            i += 1;
+        } else {
+            out.push(c as char);
+        }
+    }
+    out
+}
+
+impl Cpf {
+    pub fn parse(text: &str) -> Option<Cpf> {
+        let v = decode(text, false)?;
+        let pair = brdigits::cpf(v[0], v[1], v[2], v[3], v[4], v[5], v[6], v[7], v[8]);
+        if pair != 10 * v[9] as u16 + v[10] as u16 {
+            return None;
+        }
+        Some(Cpf { values: v })
+    }
+
+    pub fn formatted(&self) -> String {
+        render(&self.values, b"###.###.###-##")
+    }
+}
+
+impl Cnpj {
+    pub fn parse(text: &str) -> Option<Cnpj> {
+        let v = decode(text, true)?;
+        let pair = brdigits::cnpj(v[0], v[1], v[2], v[3], v[4], v[5], v[6], v[7],
+                                 v[8], v[9], v[10], v[11]);
+        if pair != 10 * v[12] as u16 + v[13] as u16 {
+            return None;
+        }
+        Some(Cnpj { values: v })
+    }
+
+    pub fn formatted(&self) -> String {
+        render(&self.values, b"##.###.###/####-##")
+    }
+}
