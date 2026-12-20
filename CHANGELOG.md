@@ -2,6 +2,7 @@
 
 ## After v0.8.0 · Rattle examples and verification
 
+- Check prerequisites with `./lab doctor`. Use `./lab cpf` and `./lab cnpj` for complete batches. Extra arguments now fail. Compare A and L in the interactive example.
 - Run `./lab run` to see six native results or `./lab help` for the command list. [Rattle source](rattle/) now lives under one directory. [Additional cases](docs/extra/) have separate guides. The v0.8.0 release manifest still points to files in its original tag.
 - [Audit the public ZIPs](docs/release-review.md), rerun the [clean installation and guide checks](docs/reproduce.md#5-repeat-the-installation-audit) and inspect [raw observations](benchmarks/v0.8.0). The release files, rules and policy identifiers are unchanged.
 - The README and browser demo now open with CPF and CNPJ. [Run the native CLI](README.md#run-it-from-a-clone) or [rebuild just the document checks](docs/verification.md#rebuild-and-check-the-proofs) with `./lab documents`. The [full catalog](docs/catalog.md) and [proof limits](docs/scope.md) remain available.

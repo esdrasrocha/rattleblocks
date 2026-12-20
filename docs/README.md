@@ -4,6 +4,8 @@ Start at the [repository root](../README.md). Pick the question you want to answ
 
 | Question | Run from the root | What you learn |
 | --- | --- | --- |
+| Can I run the demo here? | `./lab doctor` | Local checks only. |
+| Can I check a file? | `./lab cnpj < examples/cnpj.txt` | [Batch behavior](verification.md#check-a-file-or-a-single-value) and [why A and L both pass](verification.md#why-a-and-l-share-the-same-check-digits). |
 | Does this CNPJ pass? | `./lab run` | Six examples run through the released native CLI. [Open the sample inputs](../examples/cnpj.txt). |
 | Can I pass a CPF to another function? | `./out/brcheck demo` after `./lab run` | [A typed value](../rattle/README.md) can be reused. A string must be parsed again. |
 | Does the executable agree with a second calculation? | `python3 tests/check.py out/brcheck` after `./lab run` | An [independent reference](../tests/check.py) checks 9,030 cases. |

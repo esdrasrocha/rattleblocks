@@ -21,8 +21,13 @@ async function main() {
     page.on("pageerror", e => errors.push(e.message));
     await page.goto(pathToFileURL(resolve("docs/index.html")).href);
     assert.equal(await page.locator("#more").evaluate(el => el.open), false);
-    for (const [i, kind] of ["cpf", "cnpj", "cnpj"].entries()) {
-      await page.locator("#docTypes button").nth(i).click();
+    for (const [i, kind] of ["cpf", "cnpj", "cnpj", "cnpj"].entries()) {
+      await page.locator("#docTypes button").nth(Math.min(i, 2)).click();
+      assert.equal(await page.locator("#letterChoice").isVisible(), i >= 2);
+      if (i === 3) {
+        await page.locator("#docLetters button").nth(1).click();
+        assert.equal(await page.locator("#observation code").textContent(), "12.LBC.345/01DE-35");
+      }
       await checkMainLink(page, "#docCode");
       for (const [j, label] of ["VALID", "INVALID", "INVALID"].entries()) {
         await page.locator("#docEndings button").nth(j).click();
@@ -66,7 +71,7 @@ async function main() {
     await page.setViewportSize({width: 375, height: 800});
     assert.equal(await page.evaluate(() => document.body.scrollWidth), 375);
     assert.deepEqual(errors, []);
-    console.log("9 document examples passed" + (process.env.BRCHECK ? " against brcheck." : " in the browser."));
+    console.log("12 document examples passed" + (process.env.BRCHECK ? " against brcheck." : " in the browser."));
     console.log("13 rule examples and 8 plan variants compile. Mobile width passed.");
   } finally {
     await browser.close();

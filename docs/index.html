@@ -78,6 +78,12 @@
 <div class="choices" id="docTypes" role="group" aria-label="Identifier">
 <button aria-pressed="true">CPF</button><button aria-pressed="false">CNPJ · numeric</button><button aria-pressed="false">CNPJ · letters</button>
 </div>
+<div id="letterChoice" hidden>
+<small>Change the third character</small>
+<div class="choices" id="docLetters" role="group" aria-label="Third character">
+<button aria-pressed="true">A · 17</button><button aria-pressed="false">L · 28</button>
+</div>
+</div>
 <small>Change the check digits</small>
 <div class="choices" id="docEndings" role="group" aria-label="Check digits">
 <button aria-pressed="true">Original</button><button aria-pressed="false">Wrong digit</button><button aria-pressed="false">Letter at end</button>
@@ -142,23 +148,26 @@ const identifiers=[
   {kind:'CNPJ', prefix:'11.222.333/0001-', endings:['81','82','8Z'], line:165, note:'This CNPJ uses twelve numeric base positions. Its weighted sums are 102 and 120, giving 8 and 1.'},
   {kind:'CNPJ', prefix:'12.ABC.345/01DE-', endings:['35','36','3Z'], line:165, note:'The first twelve positions allow letters. The weighted sums are 459 and 424, giving 3 and 5. The last two positions must be digits.'}
 ];
-let documentType=0, ending=0;
+let documentType=0, ending=0, letter=0;
 function displayDocument(){
  const d=identifiers[documentType];
- for (const [key,index] of [['docTypes',documentType],['docEndings',ending]]){
+ $('letterChoice').hidden=documentType!==2;
+ const note=letter?'L adds 11 to the value of A. The sums become 492 and 468. Both remainders stay the same, so the digits are still 35. The two IDs differ.':d.note;
+ for (const [key,index] of [['docTypes',documentType],['docEndings',ending],['docLetters',letter]]){
    [...$(key).children].forEach((button,i)=>button.setAttribute('aria-pressed',i===index));
  }
  $('documentKind').textContent=d.kind+' · brcheck';
- $('docBase').textContent=d.prefix;
+ $('docBase').textContent=letter?d.prefix.replace('ABC','LBC'):d.prefix;
  $('docPair').textContent=d.endings[ending];
  $('docLabel').textContent=ending===0?'VALID':'INVALID';
  $('observation').classList.toggle('invalid',ending!==0);
- $('docWhy').textContent=[d.note,
+ $('docWhy').textContent=[note,
    'The base is unchanged. Its expected check digits are '+d.endings[0]+', but the supplied pair is '+d.endings[1]+'.',
    'Z is a letter. Both check digits must be decimal, even for an alphanumeric CNPJ.'][ending];
  $('docCode').href=base+'blob/main/rattle/documents/src/lib.rt#L'+d.line;
 }
-[...$('docTypes').children].forEach((b,i)=>b.onclick=()=>{documentType=i;displayDocument()});
+[...$('docTypes').children].forEach((b,i)=>b.onclick=()=>{documentType=i;letter=ending=0;displayDocument()});
+[...$('docLetters').children].forEach((b,i)=>b.onclick=()=>{letter=i;ending=0;displayDocument()});
 [...$('docEndings').children].forEach((b,i)=>b.onclick=()=>{ending=i;displayDocument()});
 displayDocument();
 const examples={cpf:'100.000.987-44',cnpj:'12.ABC.345/01DE-35',nfe:'41261212ABC34501DE35550010000001231123456789',ibge:'41:4106902',gtin:'4006381333931',isbn13:'9780306406157'};

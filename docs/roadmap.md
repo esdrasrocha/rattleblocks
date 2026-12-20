@@ -6,7 +6,7 @@ This is a curated catalog of first-party examples. The [release manifest](../pyt
 
 ## Priorities after the ZIP review
 
-1. Automate a fresh installation on a second compatible machine. Record the toolchain, sample outputs and failure logs for each release.
+1. Extend the clean ZIP test to a second compatible machine. Record the toolchain, sample outputs and failure logs for each release.
 2. Extend the [cent-shift example](extra/pipeline.md) to stable row keys. Catch offsetting edits inside the same partition and define how to handle duplicate keys.
 3. Compare Spark paths over multiple runs with controlled resources and more diverse keys. Include input and output costs before discussing deployment.
 
@@ -18,6 +18,8 @@ The review screened the titles of 153 distinct open pull requests returned by Gi
 
 | Proposal | How it affects this project |
 | --- | --- |
+| [#382 · Bootstrap planning](https://github.com/anthropics/rattle/pull/382) | Time job planning separately from building the compiler and executing a rule. |
+| [#369](https://github.com/anthropics/rattle/issues/369) and [#64](https://github.com/anthropics/rattle/issues/64) | Keep deliberate mistakes and check the diagnostic. Consider structured output if available on a future pin. |
 | [#160 · rattlebell](https://github.com/anthropics/rattle/pull/160) | A community registry in alpha. Use immutable release URLs, per-rule IDs and digests locally. Evaluate registry export separately. |
 | [#251 · List aggregation laws](https://github.com/anthropics/rattle/pull/251) | A possible foundation for verified counts across partitions and winning subsets. Current formulas work on the pinned revision. |
 | [#108 · JSON diagnostics](https://github.com/anthropics/rattle/pull/108) | Useful for future machine-readable evidence. Today negative tests require a failing build and a specific diagnostic. |

@@ -22,6 +22,10 @@ assert validate_many("cpf", ["100.000.987-44", "10000098745", None]) == [True, F
 assert validate_many("cnpj", ["12.ABC.345/01DE-35", "12.ABC.345/01DE-36", "11222333000181"]) == [True, False, True]
 ```
 
+## Test the current commit as a reader
+
+Run `bash tests/reader.sh` from the root of a clone on a compatible Linux host with Git and Python 3.10+ including venv. This [test](../tests/reader.sh) archives HEAD, extracts it without executable bits into a new path containing a space, checks the native examples and failure cases, installs the release wheel and replays 2,500 rows per rule. It needs network access and excludes uncommitted edits. It does not rebuild Rattle or test Spark.
+
 ## From a ZIP
 
 Use the [v0.8.0 demo ZIP](https://github.com/esdrasrocha/rattleblocks/releases/download/v0.8.0/rattleblocks-0.8.0-demo.zip) for an offline Python installation. It includes the wheel and the original release files. Its HTML starts with the join demo. The new `./lab run` and `./lab documents` commands require **main**.
@@ -53,7 +57,7 @@ Run these commands with the virtual environment active. The last command needs S
 | `python tools/reproduce.py --rows 2500` | 32,500 synthetic outputs agree |
 | `python tools/reproduce.py --spark` | After [installing optional Spark dependencies](pyspark.md#reproduce-locally), local integration and decision reuse also pass |
 
-Open `docs/index.html` in a browser for the catalog. Run the builder snippets from the extracted root, where `examples.pipeline` is importable. The optional browser check uses Node.js, Playwright and Chromium. Run `node tests/market.cjs` with Playwright available to Node. Set `CHROMIUM_PATH` for a custom browser. After the [native setup](../README.md#run-it-from-a-clone), run `BRCHECK=./out/brcheck node tests/market.cjs` to compare all nine recorded document results against the native CLI.
+Open `docs/index.html` in a browser for the catalog. Run the builder snippets from the extracted root, where `examples.pipeline` is importable. The optional browser check uses Node.js, Playwright and Chromium. Run `node tests/market.cjs` with Playwright available to Node. Set `CHROMIUM_PATH` for a custom browser. After the [native setup](../README.md#run-it-from-a-clone), run `BRCHECK=./out/brcheck node tests/market.cjs` to compare all twelve recorded document results against the native CLI.
 
 ## 1. Generate a dataset
 

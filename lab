@@ -2,10 +2,13 @@
 # Run from anywhere. Only the brdocs symlink and Bazel outputs live in the toolchain.
 set -euo pipefail
 root=$(cd "$(dirname "$0")" && pwd -P)
+expected=3237c1496bb7566637d2bacf51c67d8c984d4e56
 usage() {
   cat <<'HELP'
 Usage: ./lab COMMAND
 
+  doctor      Check the host and tools without downloading anything
+  cpf | cnpj  Read UTF-8 lines from stdin and return one verdict per row
   run         Run six CPF and CNPJ examples with the pinned native CLI
   documents   Build from Rattle source, test CPF and CNPJ, reject six mistakes
   demo        Build from source and show how typed documents are reused
@@ -13,7 +16,7 @@ Usage: ./lab COMMAND
   test        Build and test the full catalog
   negative    Check all 20 deliberate mistakes
 
-Only run and help work without a compiler. See docs/verification.md for setup.
+Only documents, demo, build, test and negative need a compiler. See docs/verification.md for setup.
 HELP
 }
 
@@ -28,7 +31,16 @@ examples() {
   done
 }
 
+if (( $# > 1 )); then
+  echo "Unexpected arguments. Try ./lab cpf < examples/cpf.txt or ./lab cnpj < examples/cnpj.txt" >&2
+  exit 2
+fi
 case "${1:-test}" in
+  doctor) exec bash "$root/tools/doctor.sh" "$expected" ;;
+  cpf|cnpj)
+    bash "$root/tools/get-brcheck.sh" >&2
+    exec bash "$root/tools/batch.sh" "$root/out/brcheck" "$1"
+    ;;
   help|-h|--help) usage; exit 0 ;;
   run)
     bash "$root/tools/get-brcheck.sh" >&2
@@ -39,7 +51,6 @@ case "${1:-test}" in
   *) usage >&2; exit 2 ;;
 esac
 
-expected=3237c1496bb7566637d2bacf51c67d8c984d4e56
 : "${RATTLE_WORKSPACE:?Run ./lab run for the release or see docs/verification.md for compiler setup}"
 cd "$RATTLE_WORKSPACE"
 if [[ $(git rev-parse HEAD) != "$expected" || ! -x build/rattle ]]; then

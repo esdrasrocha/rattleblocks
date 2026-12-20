@@ -4,6 +4,39 @@
 
 Run `./lab run` from [main](../README.md#run-it-from-a-clone) to try the released binary. To test that binary with Python 3.10+, run `python3 tests/check.py out/brcheck`. Neither step uses the compiler. To check the project’s own proofs, follow the steps below.
 
+## Why A and L share the same check digits
+
+Try `12.ABC.345/01DE-35` and `12.LBC.345/01DE-35`. Ignore punctuation. The third character has weight 3 in the first sum and 4 in the second. Subtract 48 from the uppercase ASCII code. A gives 17 and L gives 28.
+
+| Third character | First sum | Remainder | First digit | Second sum including first digit | Remainder | Second digit |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| A | 459 | 8 | 3 | 424 | 6 | 5 |
+| L | 492 | 8 | 3 | 468 | 6 | 5 |
+| B | 462 | 0 | 0 | 422 | 4 | 7 |
+
+Each digit is zero for remainder 0 or 1. Otherwise subtract the remainder from 11. Replacing A with L adds 11 × 3 and 11 × 4. Both changes vanish modulo 11. B changes the first digit, which also affects the second sum. Try all four cases with the native program.
+
+```bash
+printf '%s\n' 12ABC34501DE35 12LBC34501DE35 12BBC34501DE35 12BBC34501DE07 | ./lab cnpj
+# VALID
+# VALID
+# INVALID
+# VALID
+```
+
+The proof checks agreement with the [formula](../rattle/digits/specs/Lib.antt). The formula permits shared endings. Never match customers or reuse a decision based on those two digits. Preserve the full input and verify the policy and artifact version before reuse.
+
+```mermaid
+flowchart TD
+  S[Formula and contracts] --> V{Rattle checks}
+  I[Implementation and proofs] --> V
+  V -->|Fail| F[Review the diagnostic]
+  V -->|Pass| E[Native executable]
+  E --> B[Batch validation]
+  D[New input rows] --> B
+  B --> R[One verdict per row]
+```
+
 ## Rebuild and check the proofs
 
 Use Bash on x86-64 Linux with AVX2. Plan for 16 GiB of memory, about 20 GB of free space and a network connection for setup and the initial build. On Debian or Ubuntu, install the prerequisites with `sudo apt install build-essential git ca-certificates curl python3 zstd`.
@@ -42,16 +75,30 @@ Each rejection must match a specific diagnostic. [Inspect the six edits](#break-
 ## Check a file or a single value
 
 ```bash
-printf '%s\n' '100.000.987-44' '10000098745' | ./out/brcheck cpf
+printf '%s\n' '100.000.987-44' '10000098745' | ./lab cpf
 # VALID
 # INVALID
 
-printf '%s\n' '12.ABC.345/01DE-35' '12abc34501de36' | ./out/brcheck cnpj
+printf '%s\n' '12.ABC.345/01DE-35' '12abc34501de36' | ./lab cnpj
 # VALID
 # INVALID
 ```
 
-For a batch, use `./out/brcheck cpf < examples/cpf.txt` with one identifier per UTF-8 line. Preserve leading zeros by keeping IDs as text. The CLI writes one verdict per line in input order without echoing the IDs. Invalid records are normal results. Exit code 0 means the stream was processed. Bad arguments or an input read error return 2.
+Use `./lab cpf < examples/cpf.txt` with one identifier per UTF-8 line. Keep IDs as text to preserve leading zeros. A blank line yields `INVALID`. A final newline is optional.
+
+The [batch wrapper](../tools/batch.sh) stores only the row count and verdicts in a private temporary directory. Allow space for up to eight bytes per row plus filesystem overhead. It checks process status, count and labels before writing results in order. Invalid UTF-8 or a failed native process returns 2 with no verdicts on stdout. A release download or integrity failure can return another nonzero status. The raw `./out/brcheck` streams immediately and can leave partial output on failure. Always check exit status before replacing a result file.
+
+```bash
+tmp=$(mktemp ./results.XXXXXXXX) || exit 1
+if ./lab cnpj < examples/cnpj.txt > "$tmp"; then
+  mv -- "$tmp" results.txt
+else
+  rm -f -- "$tmp"
+  exit 1
+fi
+```
+
+After `./lab run`, use `python3 tests/cli.py` to replay the batch and failure cases.
 
 | Mode | Compact input | Formatted input | Rules |
 | --- | --- | --- | --- |
@@ -110,7 +157,7 @@ The specification lists both weight rows explicitly. The implementation computes
 Try the two endings for the same CNPJ base with the working program.
 
 ```bash
-printf '%s\n' '00083000000011' '00083000000019' | ./out/brcheck cnpj
+printf '%s\n' '00083000000011' '00083000000019' | ./lab cnpj
 # VALID
 # INVALID
 ```
@@ -138,7 +185,7 @@ See [the Python and Spark checks](reproduce.md) for the packaged release and [th
 
 ## Build from source
 
-This project pins [Rattle at 3237c1496](https://github.com/anthropics/rattle/tree/3237c1496bb7566637d2bacf51c67d8c984d4e56) and Bazel 9.3.1. To build your own compiler, follow the [upstream bootstrap instructions](https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/README.md#building-from-source) at that revision. Budget 32 GiB of RAM and several hours. From this project, run the following with your own absolute workspace path.
+This project pins [Rattle at 3237c1496](https://github.com/anthropics/rattle/tree/3237c1496bb7566637d2bacf51c67d8c984d4e56) and Bazel 9.3.1. To build your own compiler, follow the [upstream bootstrap instructions](https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/README.md#building-from-source) at that revision. Upstream estimates 4–6 hours on 12 cores with 32 GiB of RAM for the compiler bootstrap. This is a separate step from checking this project or running a batch. From this project, run the following with your own absolute workspace path.
 
 ```bash
 export RATTLE_WORKSPACE=/path/to/anthropics/rattle/rattle
