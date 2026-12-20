@@ -1,94 +1,278 @@
-//! Parsing and composition in Rattle's Rust dialect. Only these constructors
-//! turn raw input into a typed document. No network or registry is involved.
-#![dialect(Rust)]
+//! Typed identifiers with contracts from text to check digits.
+#![total]
 
+use std::marker::Model;
+
+fn symbol(x: u8) -> bool
+    ensures { result ≡ specs.symbol x }
+{
+    x < 10 || (17 <= x && x <= 42)
+}
+
+fn alphabet_cpf(v: &[u8; 11]) -> bool
+    ensures { result ≡ specs.alphabetCpf v.now }
+{
+    (v[0] < 10) & (v[1] < 10) & (v[2] < 10) & (v[3] < 10) &
+        (v[4] < 10) & (v[5] < 10) & (v[6] < 10) & (v[7] < 10) &
+        (v[8] < 10) & (v[9] < 10) & (v[10] < 10)
+}
+
+fn repeated_cpf(v: &[u8; 11]) -> bool
+    ensures { result ≡ specs.repeatedCpf v.now }
+{
+    (v[0] == v[1]) & (v[0] == v[2]) & (v[0] == v[3]) &
+        (v[0] == v[4]) & (v[0] == v[5]) & (v[0] == v[6]) &
+        (v[0] == v[7]) & (v[0] == v[8]) & (v[0] == v[9]) &
+        (v[0] == v[10])
+}
+
+#[derive(Drop)]
 pub struct Cpf {
-    values: [u8; 14],
+    values: [u8; 11],
+    ghost valid: { specs.validCpf values ≡ true },
 }
 
-pub struct Cnpj {
-    values: [u8; 14],
-}
-
-// Match mask punctuation only at the declared offsets. Do not strip garbage.
-// Store numerical values: character code minus 48, including A=17 through Z=42.
-fn decode(text: &str, corporate: bool) -> Option<[u8; 14]> {
-    let bytes = text.trim_ascii().as_bytes();
-    let size: usize = if corporate { 14 } else { 11 };
-    let mask: &[u8] = if corporate { b"##.###.###/####-##" } else { b"###.###.###-##" };
-    let masked = bytes.len() == mask.len();
-    if !masked && bytes.len() != size {
-        return None;
-    }
-    let mut values = [0u8; 14];
-    let mut n = 0;
-    let mut distinct = false;
-    for i in 0..bytes.len() {
-        let mut c = bytes[i];
-        if masked && mask[i] != b'#' {
-            if mask[i] != c {
-                return None;
-            }
-            continue;
-        }
-        if c >= b'a' && c <= b'z' {
-            c -= 32;
-        }
-        let number = c >= b'0' && c <= b'9';
-        let letter = corporate && n < 12 && c >= b'A' && c <= b'Z';
-        if !(number || letter) {
-            return None;
-        }
-        values[n] = c - b'0';
-        if values[n] != values[0] {
-            distinct = true;
-        }
-        n += 1;
-    }
-    if distinct && n == size { Some(values) } else { None }
-}
-
-fn render(values: &[u8; 14], mask: &[u8]) -> String {
-    let mut out = String::new();
-    let mut i = 0;
-    for &c in mask {
-        if c == b'#' {
-            out.push((values[i] + b'0') as char);
-            i += 1;
-        } else {
-            out.push(c as char);
-        }
-    }
-    out
+impl Model for Cpf {
+    ghost Value = { List ℕ };
+    ghost Cpf = { λ values. values };
 }
 
 impl Cpf {
-    pub fn parse(text: &str) -> Option<Cpf> {
-        let v = decode(text, false)?;
-        let pair = brdigits::cpf(v[0], v[1], v[2], v[3], v[4], v[5], v[6], v[7], v[8]);
+    /// A read-only view carrying the validity guarantee to verified consumers.
+    pub fn values(&self) -> &[u8; 11]
+        ensures same { result.now ≡ self.now }
+        ensures valid { specs.validCpf result.now ≡ true }
+    {
+        &self.values
+    }
+
+    fn from_values(v: [u8; 11]) -> Option<Cpf>
+        ensures decision { result ≡ specs.acceptCpf v }
+    {
+        if !alphabet_cpf(&v) || repeated_cpf(&v) {
+            return None;
+        }
+        let pair = brdigits::cpf(v[0], v[1], v[2], v[3], v[4], v[5],
+            v[6], v[7], v[8]);
         if pair != 10 * v[9] as u16 + v[10] as u16 {
             return None;
         }
         Some(Cpf { values: v })
     }
+}
 
-    pub fn formatted(&self) -> String {
-        render(&self.values, b"###.###.###-##")
-    }
+fn alphabet_cnpj(v: &[u8; 14]) -> bool
+    ensures { result ≡ specs.alphabetCnpj v.now }
+{
+    symbol(v[0]) & symbol(v[1]) & symbol(v[2]) & symbol(v[3]) &
+        symbol(v[4]) & symbol(v[5]) & symbol(v[6]) & symbol(v[7]) &
+        symbol(v[8]) & symbol(v[9]) & symbol(v[10]) & symbol(v[11]) &
+        (v[12] < 10) & (v[13] < 10)
+}
+
+fn repeated_cnpj(v: &[u8; 14]) -> bool
+    ensures { result ≡ specs.repeatedCnpj v.now }
+{
+    (v[0] == v[1]) & (v[0] == v[2]) & (v[0] == v[3]) &
+        (v[0] == v[4]) & (v[0] == v[5]) & (v[0] == v[6]) &
+        (v[0] == v[7]) & (v[0] == v[8]) & (v[0] == v[9]) &
+        (v[0] == v[10]) & (v[0] == v[11]) & (v[0] == v[12]) &
+        (v[0] == v[13])
+}
+
+#[derive(Drop)]
+pub struct Cnpj {
+    values: [u8; 14],
+    ghost valid: { specs.validCnpj values ≡ true },
+}
+
+impl Model for Cnpj {
+    ghost Value = { List ℕ };
+    ghost Cnpj = { λ values. values };
 }
 
 impl Cnpj {
-    pub fn parse(text: &str) -> Option<Cnpj> {
-        let v = decode(text, true)?;
-        let pair = brdigits::cnpj(v[0], v[1], v[2], v[3], v[4], v[5], v[6], v[7],
-                                 v[8], v[9], v[10], v[11]);
+    /// A read-only view carrying the validity guarantee to verified consumers.
+    pub fn values(&self) -> &[u8; 14]
+        ensures same { result.now ≡ self.now }
+        ensures valid { specs.validCnpj result.now ≡ true }
+    {
+        &self.values
+    }
+
+    fn from_values(v: [u8; 14]) -> Option<Cnpj>
+        ensures decision { result ≡ specs.acceptCnpj v }
+    {
+        if !alphabet_cnpj(&v) || repeated_cnpj(&v) {
+            return None;
+        }
+        let pair = brdigits::cnpj(v[0], v[1], v[2], v[3], v[4], v[5],
+            v[6], v[7], v[8], v[9], v[10], v[11]);
         if pair != 10 * v[12] as u16 + v[13] as u16 {
             return None;
         }
         Some(Cnpj { values: v })
     }
+}
 
-    pub fn formatted(&self) -> String {
-        render(&self.values, b"##.###.###/####-##")
+/// Invalid bytes below '0' map to a value outside both alphabets.
+fn value(c: u8) -> u8
+    ensures { result ≡ specs.value c }
+{
+    if c < b'0' {
+        return 255;
+    }
+    if b'a' <= c && c <= b'z' {
+        return c - 32 - b'0';
+    }
+    c - b'0'
+}
+
+impl Cpf {
+    pub fn parse(text: &str) -> Option<Cpf>
+        ensures parsed { specs.Parsed specs.parseCpf text.now result }
+    {
+        let clean = text.trim_ascii();
+        Self::parse_clean(clean.as_bytes())
+    }
+
+    /// Accept a compact identifier or the exact ###.###.###-## mask.
+    fn parse_clean(b: &[u8]) -> Option<Cpf>
+        ensures exact { result ≡ specs.parseCpf b.now }
+    {
+        if b.len() == 11 {
+            return Self::from_values([
+                value(b[0]), value(b[1]), value(b[2]), value(b[3]),
+                value(b[4]), value(b[5]), value(b[6]), value(b[7]),
+                value(b[8]), value(b[9]), value(b[10]),
+            ]);
+        }
+        if b.len() == 14 &&
+            b[3] == b'.' && b[7] == b'.' &&
+            b[11] == b'-'
+        {
+            return Self::from_values([
+                value(b[0]), value(b[1]), value(b[2]), value(b[4]),
+                value(b[5]), value(b[6]), value(b[8]), value(b[9]),
+                value(b[10]), value(b[12]), value(b[13]),
+            ]);
+        }
+        None
+    }
+}
+
+impl Cnpj {
+    pub fn parse(text: &str) -> Option<Cnpj>
+        ensures parsed { specs.Parsed specs.parseCnpj text.now result }
+    {
+        let clean = text.trim_ascii();
+        Self::parse_clean(clean.as_bytes())
+    }
+
+    /// Accept a compact identifier or the exact ##.###.###/####-## mask.
+    fn parse_clean(b: &[u8]) -> Option<Cnpj>
+        ensures exact { result ≡ specs.parseCnpj b.now }
+    {
+        if b.len() == 14 {
+            return Self::from_values([
+                value(b[0]), value(b[1]), value(b[2]), value(b[3]),
+                value(b[4]), value(b[5]), value(b[6]), value(b[7]),
+                value(b[8]), value(b[9]), value(b[10]), value(b[11]),
+                value(b[12]), value(b[13]),
+            ]);
+        }
+        if b.len() == 18 &&
+            b[2] == b'.' && b[6] == b'.' &&
+            b[10] == b'/' && b[15] == b'-'
+        {
+            return Self::from_values([
+                value(b[0]), value(b[1]), value(b[3]), value(b[4]),
+                value(b[5]), value(b[7]), value(b[8]), value(b[9]),
+                value(b[11]), value(b[12]), value(b[13]), value(b[14]),
+                value(b[16]), value(b[17]),
+            ]);
+        }
+        None
+    }
+}
+
+fn append_ascii(out: &mut String, c: u8)
+    requires { c < 128 }
+    ensures { out.new ≡ out.old ++ [ c ] }
+{
+    out.push(c as char);
+}
+
+impl Cpf {
+    pub fn formatted(&self) -> String
+        ensures canonical { result ≡ specs.formatCpf self.now }
+        ensures roundtrip { specs.parseCpf result ≡ Some self.now }
+    {
+        let v = self.values();
+        let mut out = String::with_capacity(14);
+        append_ascii(&mut out, v[0] + b'0');
+        append_ascii(&mut out, v[1] + b'0');
+        append_ascii(&mut out, v[2] + b'0');
+        append_ascii(&mut out, b'.');
+        append_ascii(&mut out, v[3] + b'0');
+        append_ascii(&mut out, v[4] + b'0');
+        append_ascii(&mut out, v[5] + b'0');
+        append_ascii(&mut out, b'.');
+        append_ascii(&mut out, v[6] + b'0');
+        append_ascii(&mut out, v[7] + b'0');
+        append_ascii(&mut out, v[8] + b'0');
+        append_ascii(&mut out, b'-');
+        append_ascii(&mut out, v[9] + b'0');
+        append_ascii(&mut out, v[10] + b'0');
+        out
+    }
+}
+
+impl Cnpj {
+    pub fn formatted(&self) -> String
+        ensures canonical { result ≡ specs.formatCnpj self.now }
+        ensures roundtrip { specs.parseCnpj result ≡ Some self.now }
+    {
+        let v = self.values();
+        let mut out = String::with_capacity(18);
+        append_ascii(&mut out, v[0] + b'0');
+        append_ascii(&mut out, v[1] + b'0');
+        append_ascii(&mut out, b'.');
+        append_ascii(&mut out, v[2] + b'0');
+        append_ascii(&mut out, v[3] + b'0');
+        append_ascii(&mut out, v[4] + b'0');
+        append_ascii(&mut out, b'.');
+        append_ascii(&mut out, v[5] + b'0');
+        append_ascii(&mut out, v[6] + b'0');
+        append_ascii(&mut out, v[7] + b'0');
+        append_ascii(&mut out, b'/');
+        append_ascii(&mut out, v[8] + b'0');
+        append_ascii(&mut out, v[9] + b'0');
+        append_ascii(&mut out, v[10] + b'0');
+        append_ascii(&mut out, v[11] + b'0');
+        append_ascii(&mut out, b'-');
+        append_ascii(&mut out, v[12] + b'0');
+        append_ascii(&mut out, v[13] + b'0');
+        out
+    }
+}
+
+/// Keep even the choice of the printed label inside the verified library.
+/// The CLI handles argument dispatch, line boundaries and IO.
+pub fn cpf_verdict(text: &str) -> &'static str
+    ensures label { specs.Verdict specs.parseCpf text.now result.now }
+{
+    match Cpf::parse(text) {
+        Some(_) => "VALID",
+        None => "INVALID",
+    }
+}
+
+pub fn cnpj_verdict(text: &str) -> &'static str
+    ensures label { specs.Verdict specs.parseCnpj text.now result.now }
+{
+    match Cnpj::parse(text) {
+        Some(_) => "VALID",
+        None => "INVALID",
     }
 }

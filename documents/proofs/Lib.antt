@@ -1,0 +1,117 @@
+from RattleGenerated.Prelude use ThisTarget, inl, inr
+mod proofs ⦃this_target : ThisTarget⦄ where
+
+pub from Rattle.core.specs.Lemmas.Auto use with_elements as default_tactic
+from Rattle.core.specs.Lemmas.Auto use with_elements
+from Prim.Native.Nat use ℕ, suc, zero, ◌+◌, ◌≤◌
+from std.List use List, [], ◌∷◌
+from std.Path use refl, ap, ◌≡◌, ◌∙◌
+from std.Bool use true
+from native.List use length
+from Rattle.documents.specs use
+    at, alphabetCpf, alphabetCnpj, formatCpf, formatCnpj, maskedCpf, maskedCnpj, value
+from Rattle.documents.crate.needs use
+    cpf_verdict-returns-clause-label-goal, cnpj_verdict-returns-clause-label-goal,
+    impl-Cpf-3-formatted-returns-clause-roundtrip-goal,
+    impl-Cnpj-3-formatted-returns-clause-roundtrip-goal,
+    impl-Cnpj-2-parse-returns-clause-parsed-goal,
+    impl-Cpf-2-parse-returns-clause-parsed-goal
+
+-- Supply the actual trimmed text as the witness. The byte view preserves it.
+pub impl-Cnpj-2-parse-returns-clause-parsed {𝓁} : impl-Cnpj-2-parse-returns-clause-parsed-goal {𝓁}
+impl-Cnpj-2-parse-returns-clause-parsed known =
+    (known.trim_ascii-clean.result.now, known.trim_ascii-clean.ensures.value,
+     rw (← known.as_bytes.ensures.same) known.parse_clean.ensures.exact)
+
+pub impl-Cpf-2-parse-returns-clause-parsed {𝓁} : impl-Cpf-2-parse-returns-clause-parsed-goal {𝓁}
+impl-Cpf-2-parse-returns-clause-parsed known =
+    (known.trim_ascii-clean.result.now, known.trim_ascii-clean.ensures.value,
+     rw (← known.as_bytes.ensures.same) known.parse_clean.ensures.exact)
+
+-- Reassemble a list by reading each index once. This lemma lets the
+-- round-trip proofs recover the whole model, including leading zeroes.
+abbrev gather : ℕ → (ℕ → ℕ) → List ℕ
+gather zero _ = []
+gather (suc n) f = f 0 ∷ gather n (λ i. f (suc i))
+
+reassemble : (v : List ℕ) → gather (length v) (at v) ≡ v
+reassemble [] = refl
+reassemble (x ∷ xs) = ap (λ rest. x ∷ rest) (reassemble xs)
+
+by_width : (v : List ℕ) (n : ℕ) → length v ≡ n → gather n (at v) ≡ v
+by_width v n size = rw (← size) (reassemble v)
+
+-- Each legal value is at most 42, so adding the ASCII offset cannot
+-- produce a lowercase letter. Prove this once, then apply it per slot.
+read_back : (x : ℕ) → x ≤ 42 → value (x + 48) ≡ x
+read_back x bound = grind_qf
+
+recoverCpf : (v : List ℕ) → alphabetCpf v ≡ true → length v ≡ 11 → maskedCpf (formatCpf v) ≡ v
+recoverCpf v chars size =
+    let decoded : maskedCpf (formatCpf v) ≡ gather 11 (at v) =
+        λ t. [ read_back (at v 0) (grind_qf only chars) t,
+          read_back (at v 1) (grind_qf only chars) t,
+          read_back (at v 2) (grind_qf only chars) t,
+          read_back (at v 3) (grind_qf only chars) t,
+          read_back (at v 4) (grind_qf only chars) t,
+          read_back (at v 5) (grind_qf only chars) t,
+          read_back (at v 6) (grind_qf only chars) t,
+          read_back (at v 7) (grind_qf only chars) t,
+          read_back (at v 8) (grind_qf only chars) t,
+          read_back (at v 9) (grind_qf only chars) t,
+          read_back (at v 10) (grind_qf only chars) t ] in
+    decoded ∙ by_width v 11 size
+
+pub impl-Cpf-3-formatted-returns-clause-roundtrip {𝓁} : impl-Cpf-3-formatted-returns-clause-roundtrip-goal {𝓁}
+impl-Cpf-3-formatted-returns-clause-roundtrip known =
+    let v = known.values-v.result.now in
+    let exact : known.borrow-append_ascii-14.new ≡ formatCpf v = grind with_elements in
+    let valid = known.values-v.ensures.valid in
+    let chars : alphabetCpf v ≡ true = grind_qf only valid in
+    let recovered = recoverCpf v chars known.values-v.range-length in
+    rw (exact, ← known.values-v.ensures.same) (grind only (valid, recovered))
+
+recoverCnpj : (v : List ℕ) → alphabetCnpj v ≡ true → length v ≡ 14 → maskedCnpj (formatCnpj v) ≡ v
+recoverCnpj v chars size =
+    let decoded : maskedCnpj (formatCnpj v) ≡ gather 14 (at v) =
+        λ t. [ read_back (at v 0) (grind_qf only chars) t,
+          read_back (at v 1) (grind_qf only chars) t,
+          read_back (at v 2) (grind_qf only chars) t,
+          read_back (at v 3) (grind_qf only chars) t,
+          read_back (at v 4) (grind_qf only chars) t,
+          read_back (at v 5) (grind_qf only chars) t,
+          read_back (at v 6) (grind_qf only chars) t,
+          read_back (at v 7) (grind_qf only chars) t,
+          read_back (at v 8) (grind_qf only chars) t,
+          read_back (at v 9) (grind_qf only chars) t,
+          read_back (at v 10) (grind_qf only chars) t,
+          read_back (at v 11) (grind_qf only chars) t,
+          read_back (at v 12) (grind_qf only chars) t,
+          read_back (at v 13) (grind_qf only chars) t ] in
+    decoded ∙ by_width v 14 size
+
+pub impl-Cnpj-3-formatted-returns-clause-roundtrip {𝓁} : impl-Cnpj-3-formatted-returns-clause-roundtrip-goal {𝓁}
+impl-Cnpj-3-formatted-returns-clause-roundtrip known =
+    let v = known.values-v.result.now in
+    let exact : known.borrow-append_ascii-18.new ≡ formatCnpj v = grind with_elements in
+    let valid = known.values-v.ensures.valid in
+    let chars : alphabetCnpj v ≡ true = grind_qf only valid in
+    let recovered = recoverCnpj v chars known.values-v.range-length in
+    rw (exact, ← known.values-v.ensures.same) (grind only (valid, recovered))
+
+-- Classify the actual parse result and preserve the same trim witness.
+pub cpf_verdict-returns-clause-label {𝓁} : cpf_verdict-returns-clause-label-goal {𝓁}
+cpf_verdict-returns-clause-label known =
+    let (clean, trimmed, exact) = known.parse.ensures.parsed in
+    (clean, trimmed, elim known.match-parse.branch [
+        inl way ↦ rw (← exact, way.in-Some.is, way.value-is) refl
+      | inr way ↦ rw (← exact, way.in-None.is, way.value-is) refl
+    ])
+
+pub cnpj_verdict-returns-clause-label {𝓁} : cnpj_verdict-returns-clause-label-goal {𝓁}
+cnpj_verdict-returns-clause-label known =
+    let (clean, trimmed, exact) = known.parse.ensures.parsed in
+    (clean, trimmed, elim known.match-parse.branch [
+        inl way ↦ rw (← exact, way.in-Some.is, way.value-is) refl
+      | inr way ↦ rw (← exact, way.in-None.is, way.value-is) refl
+    ])

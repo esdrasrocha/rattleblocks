@@ -45,16 +45,12 @@ fn main() -> u8 {
     }
     for row in std::io::stdin().lines() {
         let Ok(line) = row else { return 2; };
-        let valid = if mode == "cpf" {
-            Cpf::parse(line.as_str()).is_some()
+        let verdict = if mode == "cpf" {
+            documents::cpf_verdict(line.as_str())
         } else {
-            Cnpj::parse(line.as_str()).is_some()
+            documents::cnpj_verdict(line.as_str())
         };
-        if valid {
-            println!("VALID");
-        } else {
-            println!("INVALID");
-        }
+        println!("{}", verdict);
     }
     0
 }

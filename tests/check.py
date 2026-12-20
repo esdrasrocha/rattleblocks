@@ -24,7 +24,33 @@ def digit(base, kind):
     return str((10 * total % 11) % 10)
 
 
+def mask(kind, s):
+    if kind == 'cpf':
+        return f'{s[:3]}.{s[3:6]}.{s[6:9]}-{s[9:]}'
+    return f'{s[:2]}.{s[2:5]}.{s[5:8]}/{s[8:12]}-{s[12:]}'
+
+
+def boundaries(kind):
+    # Exhaust every possible two-digit suffix for these known examples.
+    samples = (['10000098744', '01234567890'] if kind == 'cpf'
+               else ['12ABC34501DE35', '11222333000181', '60602224000103'])
+    for sample in samples:
+        for pair in range(100):
+            candidate = f'{sample[:-2]}{pair:02d}'
+            yield candidate, candidate == sample
+        formatted = mask(kind, sample)
+        yield '\t' + formatted.lower() + '\f ', True
+        for i, c in enumerate(formatted):
+            if c in './-':
+                yield formatted[:i] + ':' + formatted[i + 1:], False
+        # Bad bytes on the boundaries of the three legal ASCII ranges.
+        for c in '/:@[`{\x00':
+            for i in range(len(sample)):
+                yield sample[:i] + c + sample[i + 1:], False
+
+
 def cases(kind):
+    yield from boundaries(kind)
     if kind == 'cpf':
         yield '100.000.987-44', True
         yield '10000098745', False
@@ -63,6 +89,7 @@ def cases(kind):
         s = part + digit(part, kind)
         check(len(set(s)) > 1, 'test generator produced a repeated sequence')
         yield s, True
+        yield mask(kind, s.lower()), True
         yield s[:-2] + str((int(s[-2]) + 1) % 10) + s[-1], False
         yield s[:-1] + str((int(s[-1]) + 1) % 10), False
 

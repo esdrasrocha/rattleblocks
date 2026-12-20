@@ -1,0 +1,159 @@
+-- The document model is a fixed sequence of normalized numerical values.
+from Prim.Native.Nat use ℕ, ◌+◌, ◌-◌, ◌*◌
+from native.Bool use eqb, ltb, leb
+from native.List use get_or, length
+from std.Bool use Bool, not, cond, ◌&&◌, ◌||◌
+from std.List use List, [], ◌∷◌
+from std.Option use Option, some, none
+from std.Path use ◌≡◌
+from Rattle.brdigits.specs use cpf, cnpj
+from Rattle.core.specs.Text.Str.Pattern use Trims
+from Rattle.core.specs.Text.Char use is_ascii_whitespace
+
+abbrev pub at : List ℕ → ℕ → ℕ
+at xs i = get_or xs i 0
+
+abbrev pub numeric : ℕ → Bool
+numeric x = ltb x 10
+
+abbrev pub symbol : ℕ → Bool
+symbol x = numeric x || (leb 17 x && leb x 42)
+
+abbrev pub alphabetCpf : List ℕ → Bool
+alphabetCpf v =
+    numeric (at v 0) && numeric (at v 1) && numeric (at v 2) &&
+    numeric (at v 3) && numeric (at v 4) && numeric (at v 5) &&
+    numeric (at v 6) && numeric (at v 7) && numeric (at v 8) &&
+    numeric (at v 9) && numeric (at v 10)
+
+abbrev pub repeatedCpf : List ℕ → Bool
+repeatedCpf v =
+    eqb (at v 0) (at v 1) && eqb (at v 0) (at v 2) && eqb (at v 0) (at v 3) &&
+    eqb (at v 0) (at v 4) && eqb (at v 0) (at v 5) && eqb (at v 0) (at v 6) &&
+    eqb (at v 0) (at v 7) && eqb (at v 0) (at v 8) && eqb (at v 0) (at v 9) &&
+    eqb (at v 0) (at v 10)
+
+abbrev pub matchesCpf : List ℕ → Bool
+matchesCpf v =
+    eqb (cpf (at v 0) (at v 1) (at v 2) (at v 3) (at v 4) (at v 5)
+      (at v 6) (at v 7) (at v 8))
+        (10 * at v 9 + at v 10)
+
+abbrev pub validCpf : List ℕ → Bool
+validCpf v =
+    eqb (length v) 11 && alphabetCpf v && not (repeatedCpf v) && matchesCpf v
+
+abbrev pub acceptCpf : List ℕ → Option (List ℕ)
+acceptCpf v = cond (validCpf v) (some v) none
+
+abbrev pub alphabetCnpj : List ℕ → Bool
+alphabetCnpj v =
+    symbol (at v 0) && symbol (at v 1) && symbol (at v 2) &&
+    symbol (at v 3) && symbol (at v 4) && symbol (at v 5) &&
+    symbol (at v 6) && symbol (at v 7) && symbol (at v 8) &&
+    symbol (at v 9) && symbol (at v 10) && symbol (at v 11) &&
+    numeric (at v 12) && numeric (at v 13)
+
+abbrev pub repeatedCnpj : List ℕ → Bool
+repeatedCnpj v =
+    eqb (at v 0) (at v 1) && eqb (at v 0) (at v 2) && eqb (at v 0) (at v 3) &&
+    eqb (at v 0) (at v 4) && eqb (at v 0) (at v 5) && eqb (at v 0) (at v 6) &&
+    eqb (at v 0) (at v 7) && eqb (at v 0) (at v 8) && eqb (at v 0) (at v 9) &&
+    eqb (at v 0) (at v 10) && eqb (at v 0) (at v 11) && eqb (at v 0) (at v 12) &&
+    eqb (at v 0) (at v 13)
+
+abbrev pub matchesCnpj : List ℕ → Bool
+matchesCnpj v =
+    eqb (cnpj (at v 0) (at v 1) (at v 2) (at v 3) (at v 4) (at v 5)
+      (at v 6) (at v 7) (at v 8) (at v 9) (at v 10) (at v 11))
+        (10 * at v 12 + at v 13)
+
+abbrev pub validCnpj : List ℕ → Bool
+validCnpj v =
+    eqb (length v) 14 && alphabetCnpj v && not (repeatedCnpj v) && matchesCnpj v
+
+abbrev pub acceptCnpj : List ℕ → Option (List ℕ)
+acceptCnpj v = cond (validCnpj v) (some v) none
+
+-- Normalize ASCII to its uppercase code minus 48. Bytes below '0' must
+-- never become 0 by saturating subtraction. 255 fails both alphabets.
+abbrev pub value : ℕ → ℕ
+value c = cond (ltb c 48) 255 (cond (leb 97 c && leb c 122) (c - 80) (c - 48))
+
+abbrev pub read : List ℕ → ℕ → ℕ
+read b i = value (at b i)
+
+
+abbrev pub Parsed : (List ℕ → Option (List ℕ)) → List ℕ → Option (List ℕ) → Type 0
+Parsed parse text result =
+    (clean : List ℕ) × Trims is_ascii_whitespace text clean × (result ≡ parse clean)
+
+abbrev pub compactCpf : List ℕ → List ℕ
+compactCpf b =
+    [ read b 0, read b 1, read b 2, read b 3, read b 4,
+      read b 5, read b 6, read b 7, read b 8, read b 9,
+      read b 10 ]
+
+abbrev pub maskedCpf : List ℕ → List ℕ
+maskedCpf b =
+    [ read b 0, read b 1, read b 2, read b 4, read b 5,
+      read b 6, read b 8, read b 9, read b 10, read b 12,
+      read b 13 ]
+
+abbrev pub shapeCpf : List ℕ → Bool
+shapeCpf b =
+    eqb (length b) 14 &&
+      eqb (at b 3) 46 && eqb (at b 7) 46 &&
+      eqb (at b 11) 45
+
+abbrev pub parseCpf : List ℕ → Option (List ℕ)
+parseCpf b =
+    cond (eqb (length b) 11) (acceptCpf (compactCpf b))
+      (cond (shapeCpf b) (acceptCpf (maskedCpf b)) none)
+
+abbrev pub compactCnpj : List ℕ → List ℕ
+compactCnpj b =
+    [ read b 0, read b 1, read b 2, read b 3, read b 4,
+      read b 5, read b 6, read b 7, read b 8, read b 9,
+      read b 10, read b 11, read b 12, read b 13 ]
+
+abbrev pub maskedCnpj : List ℕ → List ℕ
+maskedCnpj b =
+    [ read b 0, read b 1, read b 3, read b 4, read b 5,
+      read b 7, read b 8, read b 9, read b 11, read b 12,
+      read b 13, read b 14, read b 16, read b 17 ]
+
+abbrev pub shapeCnpj : List ℕ → Bool
+shapeCnpj b =
+    eqb (length b) 18 &&
+      eqb (at b 2) 46 && eqb (at b 6) 46 &&
+      eqb (at b 10) 47 && eqb (at b 15) 45
+
+abbrev pub parseCnpj : List ℕ → Option (List ℕ)
+parseCnpj b =
+    cond (eqb (length b) 14) (acceptCnpj (compactCnpj b))
+      (cond (shapeCnpj b) (acceptCnpj (maskedCnpj b)) none)
+
+abbrev pub formatCpf : List ℕ → List ℕ
+formatCpf v =
+    [ at v 0 + 48, at v 1 + 48, at v 2 + 48, 46,
+      at v 3 + 48, at v 4 + 48, at v 5 + 48, 46,
+      at v 6 + 48, at v 7 + 48, at v 8 + 48, 45,
+      at v 9 + 48, at v 10 + 48 ]
+
+abbrev pub formatCnpj : List ℕ → List ℕ
+formatCnpj v =
+    [ at v 0 + 48, at v 1 + 48, 46, at v 2 + 48,
+      at v 3 + 48, at v 4 + 48, 46, at v 5 + 48,
+      at v 6 + 48, at v 7 + 48, 47, at v 8 + 48,
+      at v 9 + 48, at v 10 + 48, at v 11 + 48, 45,
+      at v 12 + 48, at v 13 + 48 ]
+
+-- The ASCII bytes sent to the CLI, without its trailing newline.
+abbrev pub label : Option (List ℕ) → List ℕ
+label none = [ 73, 78, 86, 65, 76, 73, 68 ]
+label (some _) = [ 86, 65, 76, 73, 68 ]
+
+abbrev pub Verdict : (List ℕ → Option (List ℕ)) → List ℕ → List ℕ → Type 0
+Verdict parse text result =
+    (clean : List ℕ) × Trims is_ascii_whitespace text clean × (result ≡ label (parse clean))

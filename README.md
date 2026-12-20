@@ -2,7 +2,7 @@
 
 Can a program check a Brazilian tax ID once and reuse the validated value across functions? This experiment uses [Rattle and AnTT](https://github.com/anthropics/rattle) to explore that question for CPF (individuals) and numeric or alphanumeric CNPJ (organizations).
 
-The arithmetic has machine-checked contracts. The parser returns distinct types for people and businesses. Try changing a weight or passing raw text to a consumer and see where the build stops.
+**v0.2.0** extends the proof from check-digit arithmetic to the library's decision for a line of text. Reverse a single comparison in either parser and the build fails. Try it with `./lab negative`.
 
 **Scope.** `VALID` means the text meets this project's input rules and its check digits match. A checksum cannot establish issuance, ownership, identity or registration status. The program runs offline and never contacts a registry. This is a research prototype. Use example data in an isolated environment.
 
@@ -62,15 +62,29 @@ The example uses fixed inputs. Handle `None` for untrusted text. The fields of `
 
 To use the types in another Rattle target in the same workspace, add `"//brdocs/documents"` and `"//library/std"` to its Bazel dependencies and import `use documents::{Cnpj, Cpf};`. The lab script creates the `brdocs` symlink in the upstream Rattle workspace on first use.
 
-## Which claims are checked?
+## What Rattle checks
 
-| Layer | Evidence | Boundary |
-| --- | --- | --- |
-| [Check digits](digits/src/lib.rt) | Rattle checks totality, equality to [AnTT formulas](digits/specs/Lib.antt) and a result below 100 for every tuple of 9 or 12 input bytes. | A number such as 3 encodes the pair 03. The formulas assume the caller supplied the intended numerical values. |
-| [Document types](documents/src/lib.rt) | The compiler enforces distinct parameter types. Tests exercise parsing, masks, normalization and final digit comparison. | The parser's functional correctness has no end-to-end proof. |
-| [CLI](cli/src/main.rt) | Tests run the compiled executable, including the demo, bad arguments, CRLF and a missing final newline. | No registry lookup or production safety claim. |
+The [specification](documents/specs/Lib.antt) describes the accepted text. The [Rattle library](documents/src/lib.rt) declares the contracts, and the [AnTT proofs](documents/proofs/Lib.antt) supply the arguments the automatic tactic needs. The library is marked `#![total]`. The checks apply to all inputs in the contracts, subject to the [toolchain assumptions](#build-from-source).
 
-The arithmetic uses Rattle contracts and the [default AnTT proof tactic](digits/proofs/Lib.antt). The parser and CLI use Rattle's Rust dialect. Python is only a test driver and independent reference calculation. No Python interpreter is needed to run the built executable.
+| Component | Guarantee |
+| --- | --- |
+| [Arithmetic](digits/src/lib.rt) | Each result agrees with the [explicit weight rows](digits/specs/Lib.antt) and is below 100. The integer 3 represents the digit pair 03. |
+| Text and masks | `parse` relates the original string to the clean input using the standard library's ASCII trimming relation. The clean parser checks the exact length and punctuation and normalizes the characters. |
+| Decision | `from_values` returns the input values wrapped in `Some` exactly when they meet the character, repetition and checksum rules. Every other input yields `None`. |
+| Reuse | Each type has a proof-only `valid` field. Construction requires a proof. The read-only `values()` method exposes the same numerical values with a validity guarantee, without recomputing the checksum. |
+| Formatting | `formatted()` produces the canonical mask. Applying the specified clean parser to the result recovers the original values, including any leading zeros. |
+| Verdict | `cpf_verdict` and `cnpj_verdict` return the exact ASCII bytes for `VALID` on success and `INVALID` on failure. |
+
+For example, this contract rules out both accepting an invalid CPF and rejecting a valid one, relative to the written specification.
+
+```rust
+fn from_values(v: [u8; 11]) -> Option<Cpf>
+    ensures decision { result ≡ specs.acceptCpf v }
+```
+
+The [CLI](cli/src/main.rt) uses Rattle's Rust dialect. Tests cover argument dispatch, UTF-8 line handling, printing and the demo. The functional proofs end at the library's returned value. Python only drives the tests and supplies a separate reference calculation. The executable runs without it.
+
+## How the checksum works
 
 For `100000987`, the CPF weighted sums are 84 and 117. Both leave remainder 7 modulo 11, so both check digits are 4. For each sum the digit is zero when the remainder is 0 or 1, and 11 minus the remainder otherwise.
 
@@ -78,14 +92,18 @@ The specification lists both weight rows explicitly. The implementation computes
 
 ## Break it on purpose
 
-`./lab negative` first builds the working project. It then edits temporary copies and requires two specific build failures. Inspect `out/wrong-weight.log` and `out/raw-text.log` for the full diagnostics.
+`./lab negative` builds a good baseline, then changes temporary copies of the source. Each experiment must fail with a specific diagnostic. See [the mutation script](tests/negative.sh) and the matching logs under `out/`.
 
-| Experiment | Expected result |
-| --- | --- |
-| Replace `8 * e` with `7 * e` in the CNPJ shortcut, leaving the specification intact. | The proof of `cnpj-returns-clause-formula` fails. For base `000830000000`, this change would give 19 instead of 11. |
-| Pass `exported.as_str()` to `register_person`. | The compiler reports `expected &Cpf, found &str`. |
+| Change | What catches it | Log |
+| --- | --- | --- |
+| Replace `8 * e` with `7 * e` in the CNPJ shortcut. | The explicit weight formula. Base `000830000000` would give 19 instead of 11. | `wrong-weight.log` |
+| Pass exported text directly to `register_person`. | The type checker expects `&Cpf` and receives `&str`. | `raw-text.log` |
+| Reverse the CPF check-digit comparison. | The CPF decision contract. | `inverted-cpf.log` |
+| Reverse the CNPJ check-digit comparison. | The CNPJ decision contract. | `inverted-cnpj.log` |
+| Subtract 31 instead of 32 when uppercasing ASCII letters. | The byte normalization contract. | `wrong-case-fold.log` |
+| Skip the repeated-CPF check. | The type invariant rules out a value such as eleven zeros, even though the checksum matches. | `missing-repetition-check.log` |
 
-`./lab test` checks **3,027 CPF rows and 3,029 CNPJ rows**. Each suite includes 1,000 reproducible generated bases and two altered check-digit variants per base, plus fixed cases. The [reference implementation](tests/check.py) walks the input from right to left and computes each digit as `(10 * total % 11) % 10`. These tests exercise the surrounding program and complement the proof. Neither tests nor proofs are rerun for each incoming document.
+`./lab test` checks **4,389 CPF rows and 4,638 CNPJ rows**. It tries all 100 possible suffixes for each of five fixed bases, malformed masks, invalid character boundaries, leading zeros and 1,000 seeded examples per type with both masked and compact forms and two altered suffixes. The [reference calculation](tests/check.py) walks right to left and uses `(10 * total % 11) % 10`. Proof checking happens at build time. A running program only evaluates the validation logic for the current input.
 
 ## Build from source
 
