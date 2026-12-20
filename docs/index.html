@@ -19,7 +19,7 @@
 <div class="hero"><div><small>Experimental rule marketplace · v0.6.0</small>
 <h1>One rule.<br><em>Many pipelines.</em></h1>
 <p>Explore seven Brazilian cases and five global components. Check each Rattle contract, reproduce its tests and try it in Python. Eleven rules include a Spark adapter.</p>
-<div class="actions"><button class="cta" id="install">Install v0.6.0 ↓</button><a href="https://github.com/esdrasrocha/rattle-br-docs/blob/v0.6.0/docs/verification.md">How verification works ↗</a></div></div>
+<div class="actions"><button class="cta" id="install">Install v0.6.0 ↓</button><a href="https://github.com/esdrasrocha/rattle-br-docs/blob/main/docs/verification.md">How verification works ↗</a></div></div>
 <svg viewBox="0 0 320 255" aria-hidden="true"><defs><g id="tile" stroke="#0a333b" stroke-width="3" stroke-linejoin="round"><path fill="#408c80" d="M0 0L53 28V88L0 60Z"/><path fill="#6fc1a7" d="M53 28L106 0V60L53 88Z"/><path fill="currentColor" d="M0 0L53 -28L106 0L53 28Z"/></g></defs>
 <use href="#tile" x="103" y="64" color="#b8fce2"/><use href="#tile" x="45" y="95" color="#a3efca"/><use href="#tile" x="161" y="95" color="#a3efca"/><use href="#tile" x="103" y="126" color="#d0ffe8"/><use href="#tile" x="103" y="36" color="#fcd679"/><path fill="none" stroke="#082c35" stroke-width="6" stroke-linecap="round" d="M139 36l13 8 23-15"/></svg></div></header>
 <main>
@@ -52,7 +52,7 @@ const examples={cpf:'100.000.987-44',cnpj:'12.ABC.345/01DE-35',nfe:'41261212ABC3
 const custom={left_join:'from brdocs.guard import left_join_rows\nprint(left_join_rows([(2, 2), (1, 0)]))  # [4, 1]',password_policy:'from brdocs.guard import Blocklist, password_policy\nfacts = [(15, False, Blocklist.CLEAR), (18, True, Blocklist.BLOCKED)]\nprint(password_policy(facts))  # [True, False]',allocation:'from brdocs.finance import allocate_many\nsac, asset = allocate_many([(10000, 0, 3), (10000, 1000, 7)])\nprint(list(sac.amounts()), list(asset.amounts()))',mega_sena:'from brdocs.mega import score_many\nprint(score_many([1,2,3,4,5,6], [[7,6,5,4,3,2,1]]))',bank_pf:'from brdocs.bank import assess_many\nrows = [("10000098744", "Demo", "Demo Person", "41:4106902", True)]\nprint(assess_many(rows))  # NAME_DIFFERS',cnab240:'from brdocs import validate_many\ndef row(id, kind, counts=""):\n    return (f"104{id:04d}{kind}" + " "*9 + counts).ljust(240)\nrecords = [row(0,0), row(1,1), row(1,3), row(1,5,"000003"), row(9999,9,"000001000005")]\nprint(validate_many("cnab240", ["".join(records)]))'};
 const notes={left_join:'Ordinary SQL equality only. The proof assumes exact match counts. Spark aggregation and input snapshots need separate testing.',password_policy:'Synthetic facts only. Never pass secrets. This does not perform a blocklist lookup or authenticate anyone.', allocation:'Integer cents. Includes SAC principal and straight-line depreciation examples. No interest, fees or full Price schedule.',bank_pf:'Requires a trusted reference join. A zero mask does not prove identity or regulatory compliance.',mega_sena:'Counts winning subsets on a supplied draw. No live draw or payout calculation.',cnab240:'CAIXA SIGCB structural subset only. No settlement check.',nfe:'Model 55 with CNPJ issuer only. Authorization and signature are out of scope.',ibge:'Offline snapshot of 5,571 codes. Membership lookup and snapshot provenance are tested separately.',cpf:'No Receita Federal lookup.',cnpj:'Numeric and alphanumeric. No Receita Federal lookup.',gtin:'Checksum only. No GS1 allocation lookup.',isbn13:'Compact digits only. Publisher allocation is outside scope.'};
 const paths=k=>k==='left_join'?'docs/join.md':k==='password_policy'?'docs/password-policy.md':k==='allocation'?'docs/finance.md':k==='bank_pf'?'docs/banking.md':k==='mega_sena'?'docs/mega.md':'docs/catalog.md';
-$('banklink').href=repo+paths('bank_pf');$('megalink').href=repo+paths('mega_sena');
+$('banklink').href=base+'blob/main/'+paths('bank_pf');$('megalink').href=base+'blob/main/'+paths('mega_sena');
 let region='All';
 function show(k){
  const r=m.rules[k];$('status').textContent='';$('category').textContent=r?r.region+' / '+r.use_case:'Linux x86-64 · AVX2 · Python 3.10+';
@@ -62,7 +62,7 @@ function show(k){
  $('snippet').textContent=r?(custom[k]||'from brdocs import validate_many\nprint(validate_many("'+k+'", ["'+examples[k]+'"]))'):'python -m pip install "'+base+'releases/download/v'+m.package+'/rattle_br_docs-'+m.package+'-py3-none-linux_x86_64.whl#sha256=0cb548738a5d0802541a84b326b9591b3727295e51d88fc7a206dcfb02a8fbbd"';
  $('details').textContent=''; if(r){let p=document.createElement('p');p.textContent=notes[k];let c=document.createElement('code');c.textContent=r.spark?'Spark · '+r.spark+'()':'Python only · metadata simulation';$('details').append(c,p)}
  $('contract').hidden=$('tests').hidden=!r;if(r){$('contract').href=repo+r.contract_files[0];$('tests').href=repo+r.tests}
- $('guide').href=r?repo+paths(k):base+'releases/tag/v'+m.package;$('guide').textContent=r?'Guide ↗':'Release ↗';$('panel').showModal()
+ $('guide').href=r?base+'blob/main/'+paths(k):base+'releases/tag/v'+m.package;$('guide').textContent=r?'Guide ↗':'Release ↗';$('panel').showModal()
 }
 function render(){
  const query=$('query').value.toLowerCase().trim(), items=$('cards'); items.replaceChildren();
@@ -86,7 +86,7 @@ function illustrate(i){
   $('statement').textContent='Rattle predicted '+sample.projected_rows+' rows. SQLite returned '+sample.sql_rows+'.';
 }
 buttons.forEach((button,i)=>button.onclick=()=>illustrate(i));
-$('replay').href=repo+'examples/join.py';$('fixtures').href=repo+'docs/reproduce.md';
+$('replay').href=repo+'examples/join.py';$('fixtures').href=base+'blob/main/docs/reproduce.md';
 $('inspect').onclick=()=>show('left_join');
 illustrate(2);
 render();

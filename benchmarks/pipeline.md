@@ -1,6 +1,6 @@
 # How much time does validation take in a pipeline?
 
-These measurements use generated inputs and local services. No production data, registry checks, external API or managed Databricks cluster participated. Compare paths within each experiment. The host was shared, and timings depend on CPU scheduling, serialization, data shape, runtime and batch size. Formal verification supplies a correctness argument against a specification. It cannot predict execution time.
+These measurements use generated inputs and local services. No production data, registry checks, external API or remote cluster participated. Compare paths within each experiment. The host was shared, and timings depend on CPU scheduling, serialization, data shape, runtime and batch size. Formal verification supplies a correctness argument against a specification. It cannot predict execution time.
 
 ## 1. Spark SQL or a UDF?
 
@@ -16,7 +16,7 @@ Elapsed seconds per action, including joining the input and aggregating the deci
 
 - **Host.** Linux x86-64, AMD EPYC 9V74, affinity of 9 logical CPUs, Spark 4.0.1 `local[6]`, Java 21, CPython 3.12.16, pandas 2.2.3, PyArrow 18.1.0. Twelve partitions per document kind, 10,000 records per Arrow batch, adaptive execution disabled.
 - **Input.** A range joins a broadcast pool of 5,000 rows per kind. Those 10,000 positions repeat throughout each run. They include masked, compact, numeric, alphanumeric, broken and missing inputs (10% null). The pool measures throughput with repetition. It does not represent 100 million distinct identifiers.
-- **Protocol.** Each path first checked 9,027 fixtures and six extra missing or malformed records, then warmed up on 100,000 rows. One measured action per method and size, in seeded shuffled order. A null-safe comparison against the expected flag forces evaluation. A plain `count()` could skip the validator. Startup, compilation, disk reads and Delta writes are outside the timer.
+- **Protocol.** Each path first checked 9,027 fixtures and six extra missing or malformed records, then warmed up on 100,000 rows. One measured action per method and size, in seeded shuffled order. A null-safe comparison against the expected flag forces evaluation. A plain `count()` could skip the validator. Startup, compilation, disk reads and storage writes are outside the timer.
 - **Implementations.** SQL uses native Spark expressions. Both Python variants use the same function, with a Python loop inside the pandas UDF. Rattle processes Arrow batches through the native CLI. This run used the earlier adapter and the same native SHA-256 shipped in v0.4.0. The action consumed only the verdict. It did not time storing metadata or joining prior decisions.
 
 Treat small differences as exploratory. Repeat on your cluster with representative cardinality, skew and real I/O before choosing a path.

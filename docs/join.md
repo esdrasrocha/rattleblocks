@@ -37,7 +37,7 @@ The native program receives counts only. The caller owns key normalization and g
 
 ## Stop a PySpark write
 
-With an existing [Spark session](databricks.md#reproduce-locally), try the following on synthetic data.
+With an existing [Spark session](pyspark.md#reproduce-locally), try the following on synthetic data.
 
 ```python
 from brdocs.spark import left_join_impact

@@ -50,6 +50,7 @@ def main():
         run("tools/fixtures.py", "replay", path)
     if args.spark:
         run("tests/spark_local.py")
+        run("examples/reuse_pyspark.py")
     print(f"PASS v{__version__} · {len(manifest['rules'])} rules · {args.rows} rows per rule")
 
 

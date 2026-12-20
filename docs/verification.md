@@ -120,7 +120,7 @@ python3 examples/cases.py
 python3 tools/sync_market.py --check
 ```
 
-The artifact integrity test checks the published executable digests. Independently built artifacts may differ and must be reviewed separately. For Spark, follow the [separate cluster guide](databricks.md). For new components see the [proof scope for each rule](catalog.md).
+The artifact integrity test checks the published executable digests. Independently built artifacts may differ and must be reviewed separately. For Spark, follow the [PySpark guide](pyspark.md). For new components see the [proof scope for each rule](catalog.md).
 
 ## Build from source
 

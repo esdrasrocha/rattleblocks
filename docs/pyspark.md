@@ -1,12 +1,17 @@
-# Versioned decisions in PySpark and Databricks
+# Versioned decisions in PySpark
 
-[Import the source notebook](../examples/databricks.py) for a small two-delivery example. The transformations ran on local PySpark 4.0.1. The Databricks installation, permissions and Delta writes still need a cluster test.
+[Run the local example](../examples/reuse_pyspark.py) to validate CPF and CNPJ in an initial delivery and reuse CPF decisions in the next one. This experiment uses PySpark 4.0.1 and two temporary Parquet snapshots. The script removes the snapshots on exit.
 
-## Install once per environment
+| Event | Second delivery | CPF result | Action |
+| --- | --- | --- | --- |
+| 1 | Same input | Pass | Reuse |
+| 2 | Same input | Fail | Reuse |
+| 3 | Null replaced by a value | Pass | Evaluate |
+| 4 | New event | Fail | Evaluate |
 
-1. Download the [v0.6.0 wheel](https://github.com/esdrasrocha/rattle-br-docs/releases/tag/v0.6.0), verify the digest against the [pinned install command](../README.md#try-it-in-python) and place it in an approved read-only volume. The same file works in multiple projects.
-2. Use dedicated Linux x86-64 compute with AVX2, Python 3.10+, pandas and PyArrow on driver and workers. Install the wheel as a cluster library or edit the notebook's `%pip` path. Restart Python after notebook installation.
-3. Run the synthetic smoke test first. The driver verifies the binary digest and sends the bytes to workers. Workers verify it, write a temporary executable and call it in batches. A runtime that blocks subprocesses or execution in temporary directories cannot use this adapter. Keep those controls in place.
+## Environment
+
+The wheel and native executables require Linux x86-64 with AVX2, Python 3.10+ and permission to run subprocesses. The driver checks the native digest and sends the executable to workers. Each worker verifies the bytes, writes a temporary executable and processes a batch. Keep execution controls in place. All integration tests here used local Spark.
 
 ## Three versions answer three different questions
 
@@ -32,7 +37,7 @@ eligible = can_reuse("cpf", F.col("new_cpf"), F.col("cpf"),
 
 The returned Spark expression checks exact UTF-8 input equality, flag nullability, policy and build. An unchanged rejection is reusable. Two null inputs preserve an unknown decision when metadata matches. A mask change, a new software build or missing metadata forces a fresh decision. For a custom approved executable, pass the same pinned `sha256=` to both helpers. Bump policy IDs for changed semantics.
 
-Filter misses **before** calling `add_validation`, then union fresh decisions with hits. The [notebook](../examples/databricks.py) shows this split. A conditional expression around a Python UDF can still run that UDF on every row. A join can take longer than recomputation, so measure both paths on your data.
+Filter misses **before** calling `add_validation`, then union fresh decisions with hits. The [example](../examples/reuse_pyspark.py) shows this split. A conditional expression around a Python UDF can still run that UDF on every row. A join can take longer than recomputation, so measure both paths on your data.
 
 ## Keep history across projects
 
@@ -42,11 +47,14 @@ For production, choose a unique, increasing evaluation version per key and docum
 
 ## Reproduce locally
 
-Use a Linux environment with Java 21 and the [release wheel](../README.md#try-it-in-python). Use a fresh checkout of the same release and a clean Python environment. The test loads the packaged binaries.
+Use the current main branch, Python 3.12 and Java 21. The example runs on two local Spark threads. Start in the repository root with a new virtual environment.
 
 ```bash
+python -m pip install -r requirements-demo.txt
 python -m pip install pyspark==4.0.1 pandas==2.2.3 pyarrow==18.1.0
-python tools/reproduce.py --spark
+python examples/reuse_pyspark.py
 ```
 
-Tests include two partitions, small Arrow batches, a Parquet round trip, incorrect digests, invalid column types 16 reuse cases and a [join projection](join.md) with duplicates, nulls and an empty input. Use the join guard before joining against decision history when the lookup should have at most one match per key.
+The final line should read `Reused 2 decisions, evaluated 2 inputs, kept 5 history entries.`
+
+Run `python tools/reproduce.py --spark` for the full local suite, including this example. Tests cover two partitions, small Arrow batches, a Parquet round trip, incorrect digests, invalid column types, 16 reuse cases and a [join projection](join.md) with duplicates, nulls and an empty input. Check join cardinality before joining against decision history when the lookup should have at most one match per key.

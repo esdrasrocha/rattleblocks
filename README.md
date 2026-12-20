@@ -44,10 +44,10 @@ assert validate_many("cnpj", ["12.ABC.345/01DE-35", "11222333000181"]) == [True,
 
 ## Run the experiment yourself
 
-From a fresh directory on a supported machine, use the pinned tag and wheel. After installation, the default suite works offline.
+From a fresh directory on a supported machine, clone the current examples and install the pinned wheel. After installation, the default suite works offline.
 
 ```bash
-git clone --depth 1 --branch v0.6.0 https://github.com/esdrasrocha/rattle-br-docs.git
+git clone --depth 1 --branch main https://github.com/esdrasrocha/rattle-br-docs.git
 cd rattle-br-docs
 python3 -m venv .venv
 source .venv/bin/activate
@@ -85,7 +85,7 @@ if impact.where("extra_rows > 0").limit(1).count():
 silver = add_validation(bronze, "cnpj", "cnpj")
 ```
 
-Run the check and join against the same frozen inputs. The [join guide](docs/join.md) explains nulls and shuffle costs. The second example keeps the input and adds `cnpj_valid`, `cnpj_policy` and `cnpj_rule`. The [Databricks notebook](examples/databricks.py) shows how to store history and reuse decisions for unchanged inputs under trusted versions. Tests ran on [local PySpark](docs/databricks.md). Managed Databricks remains untested.
+Run the check and join against the same frozen inputs. The [join guide](docs/join.md) explains nulls and shuffle costs. The second example keeps the input and adds `cnpj_valid`, `cnpj_policy` and `cnpj_rule`. The [local PySpark example](examples/reuse_pyspark.py) writes a Parquet snapshot and reads it back for a second delivery. It reuses two CPF decisions, evaluates two inputs and keeps five history entries. [Run the example with PySpark 4.0.1](docs/pyspark.md#reproduce-locally).
 
 ## Evidence and limits
 
