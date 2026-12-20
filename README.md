@@ -80,7 +80,7 @@ The release executables were built with a prebuilt Rattle compiler published by 
 The input behaviours listed here were observed with the v0.8.0 wheel.
 
 - **Platform.** Linux x86-64 with AVX2 only. Each call starts a native process, so check values in batches.
-- **No reuse across releases.** [`can_reuse`](docs/pyspark.md) accepts a stored decision only for the same input bytes, the same policy and the same executable. Every new release therefore recomputes everything.
+- **No reuse across releases.** [`can_reuse`](docs/pyspark.md) accepts a stored decision only for the same input bytes, the same policy and the same executable. Every new release therefore recomputes everything. The [reuse experiment](experiments/README.md) shows a way around this for one rule change.
 - **Whitespace.** Outer spaces, tabs and form feeds are trimmed. A vertical tab, a non-breaking space or a line break inside a value makes it invalid. Python's `str.strip()` removes more.
 - **Malformed text.** A string that cannot be encoded as UTF-8, such as a lone surrogate, raises `UnicodeEncodeError` and stops the whole batch.
 - **CNAB 240.** The contract covers the count identity only. Lot numbers are not checked: a file whose lots are numbered 1 and 1, or 5 and 3, passes.
@@ -98,6 +98,7 @@ The input behaviours listed here were observed with the v0.8.0 wheel.
 | Validate Brazilian records | [CPF, CNPJ, NF-e, IBGE and CNAB 240](docs/catalog.md#brazil) · [Bank checks](docs/banking.md) |
 | Guard a join or a delivery | [Join coverage](docs/join.md) · [Delivery check](docs/pipeline.md) · [When a correct count hides a failure](docs/review.md) |
 | Use it from PySpark or on a large input | [PySpark and stored decisions](docs/pyspark.md) · [Streaming](docs/streaming.md) |
+| See a rule change handled with a proof | [Reuse experiment: CNPJ with letters](experiments/README.md) |
 | Repeat the tests | [All test commands](docs/reproduce.md) · [Self-review of v0.8.0](docs/release-review.md) |
 | Rebuild the proofs | [Proofs, assumptions and rejected changes](docs/verification.md) |
 | See the timings | [C and Python](benchmarks/README.md) · [SQL, HTTP, pandas and Spark](benchmarks/pipeline.md) |

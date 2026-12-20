@@ -1,0 +1,113 @@
+-- When the CNPJ rule began to accept letters, which stored decisions stay right?
+--
+-- `parseCnpj` is the rule in documents/specs/Lib.antt. `parseNumeric` is the rule
+-- as it stood before letters: same lengths, mask and check digits, digits only.
+-- The certificate says that the two rules agree on every text without a letter.
+from Prim.Native.Nat use ℕ
+from native.Bool use eqb, leb
+from native.List use length
+from std.Bool use Bool, cond, false, not, ◌&&◌, ◌||◌
+from std.List use List
+from std.Option use Option, none, some
+from std.Path use ◌≡◌
+from specs.Documents use
+    at, numeric, symbol, value, repeatedCnpj, matchesCnpj, acceptCnpj,
+    compactCnpj, maskedCnpj, shapeCnpj, parseCnpj
+
+abbrev pub alphabetNumeric : List ℕ → Bool
+alphabetNumeric v =
+    numeric (at v 0) && numeric (at v 1) && numeric (at v 2) &&
+    numeric (at v 3) && numeric (at v 4) && numeric (at v 5) &&
+    numeric (at v 6) && numeric (at v 7) && numeric (at v 8) &&
+    numeric (at v 9) && numeric (at v 10) && numeric (at v 11) &&
+    numeric (at v 12) && numeric (at v 13)
+
+abbrev pub validNumeric : List ℕ → Bool
+validNumeric v =
+    eqb (length v) 14 && alphabetNumeric v && not (repeatedCnpj v) && matchesCnpj v
+
+abbrev pub acceptNumeric : List ℕ → Option (List ℕ)
+acceptNumeric v = cond (validNumeric v) (some v) none
+
+abbrev pub parseNumeric : List ℕ → Option (List ℕ)
+parseNumeric b =
+    cond (eqb (length b) 14) (acceptNumeric (compactCnpj b))
+      (cond (shapeCnpj b) (acceptNumeric (maskedCnpj b)) none)
+
+-- The test a pipeline runs on each stored row: an ASCII letter in the first 18 bytes.
+abbrev pub letter : ℕ → Bool
+letter c = (leb 65 c && leb c 90) || (leb 97 c && leb c 122)
+
+abbrev pub hasLetter : List ℕ → Bool
+hasLetter b =
+    letter (at b 0) || letter (at b 1) || letter (at b 2) ||
+    letter (at b 3) || letter (at b 4) || letter (at b 5) ||
+    letter (at b 6) || letter (at b 7) || letter (at b 8) ||
+    letter (at b 9) || letter (at b 10) || letter (at b 11) ||
+    letter (at b 12) || letter (at b 13) || letter (at b 14) ||
+    letter (at b 15) || letter (at b 16) || letter (at b 17)
+
+-- A byte that is not a letter reads as a legal CNPJ symbol exactly when it reads as a digit.
+same-class : (c : ℕ) → letter c ≡ false → symbol (value c) ≡ numeric (value c)
+same-class c plain = grind_qf
+
+-- If the twelve base values are symbols exactly when they are digits, both rules decide alike.
+accept-agrees : (v : List ℕ)
+    → symbol (at v 0) ≡ numeric (at v 0)
+    → symbol (at v 1) ≡ numeric (at v 1)
+    → symbol (at v 2) ≡ numeric (at v 2)
+    → symbol (at v 3) ≡ numeric (at v 3)
+    → symbol (at v 4) ≡ numeric (at v 4)
+    → symbol (at v 5) ≡ numeric (at v 5)
+    → symbol (at v 6) ≡ numeric (at v 6)
+    → symbol (at v 7) ≡ numeric (at v 7)
+    → symbol (at v 8) ≡ numeric (at v 8)
+    → symbol (at v 9) ≡ numeric (at v 9)
+    → symbol (at v 10) ≡ numeric (at v 10)
+    → symbol (at v 11) ≡ numeric (at v 11)
+    → acceptCnpj v ≡ acceptNumeric v
+accept-agrees v h0 h1 h2 h3 h4 h5 h6 h7 h8 h9 h10 h11 =
+    λ t. cond (eqb (length v) 14
+          && (h0 t && h1 t && h2 t && h3 t && h4 t && h5 t && h6 t && h7 t && h8 t && h9 t && h10 t && h11 t
+              && numeric (at v 12) && numeric (at v 13))
+          && not (repeatedCnpj v) && matchesCnpj v) (some v) none
+
+compact-agrees : (b : List ℕ) → hasLetter b ≡ false
+    → acceptCnpj (compactCnpj b) ≡ acceptNumeric (compactCnpj b)
+compact-agrees b clean =
+    accept-agrees (compactCnpj b)
+      (same-class (at b 0) (grind_qf only clean))
+      (same-class (at b 1) (grind_qf only clean))
+      (same-class (at b 2) (grind_qf only clean))
+      (same-class (at b 3) (grind_qf only clean))
+      (same-class (at b 4) (grind_qf only clean))
+      (same-class (at b 5) (grind_qf only clean))
+      (same-class (at b 6) (grind_qf only clean))
+      (same-class (at b 7) (grind_qf only clean))
+      (same-class (at b 8) (grind_qf only clean))
+      (same-class (at b 9) (grind_qf only clean))
+      (same-class (at b 10) (grind_qf only clean))
+      (same-class (at b 11) (grind_qf only clean))
+
+masked-agrees : (b : List ℕ) → hasLetter b ≡ false
+    → acceptCnpj (maskedCnpj b) ≡ acceptNumeric (maskedCnpj b)
+masked-agrees b clean =
+    accept-agrees (maskedCnpj b)
+      (same-class (at b 0) (grind_qf only clean))
+      (same-class (at b 1) (grind_qf only clean))
+      (same-class (at b 3) (grind_qf only clean))
+      (same-class (at b 4) (grind_qf only clean))
+      (same-class (at b 5) (grind_qf only clean))
+      (same-class (at b 7) (grind_qf only clean))
+      (same-class (at b 8) (grind_qf only clean))
+      (same-class (at b 9) (grind_qf only clean))
+      (same-class (at b 11) (grind_qf only clean))
+      (same-class (at b 12) (grind_qf only clean))
+      (same-class (at b 13) (grind_qf only clean))
+      (same-class (at b 14) (grind_qf only clean))
+
+-- A decision stored under the old rule is still right when the text has no letter.
+pub keeps-decision : (b : List ℕ) → hasLetter b ≡ false → parseCnpj b ≡ parseNumeric b
+keeps-decision b clean =
+    λ t. cond (eqb (length b) 14) (compact-agrees b clean t)
+           (cond (shapeCnpj b) (masked-agrees b clean t) none)
