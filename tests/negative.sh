@@ -1,4 +1,4 @@
-# Sourced by ./lab negative after a successful, unmodified baseline build.
+# Sourced by ./lab documents or ./lab negative after a successful, unmodified baseline build.
 # Keep the real crates untouched even if either experiment is interrupted.
 work=$(mktemp -d brdocs_negative_XXXXXXXX)
 trap 'rm -rf -- "$work"' EXIT
@@ -45,6 +45,11 @@ mutate_document 's/c - 32 -/c - 31 -/' \
     'error: `value` has goals' wrong-case-fold
 mutate_document 's/ || repeated_cpf(\&v)//' \
     'goal invariant_of-result, .*Cpf-invariant-Cpf' missing-repetition-check
+
+# The document-only target stops after five proof failures and one type error.
+if [[ ${1:-} == documents ]]; then
+    return 0
+fi
 
 # Rule boundaries and multiple lower tiers on one ticket.
 cp -R "$root/mega" "$work/"

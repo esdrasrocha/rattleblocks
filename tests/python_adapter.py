@@ -26,6 +26,13 @@ class AdapterTest(unittest.TestCase):
                          [None, False, True, False, False, None, False, True])
         self.assertEqual(validate_many("cpf", []), [])
 
+    def test_cnpj_record_boundaries(self):
+        # CR/LF delimit records on the wire. Never trim them to reuse an approval.
+        for value in ("11222333000181", "11.222.333/0001-81", "12.ABC.345/01DE-35"):
+            rows = [value, value + "\n", "\r" + value, "\r\n" + value + "\n", " " + value + "\t", None]
+            self.assertEqual(validate_many("cnpj", rows, batch_size=2),
+                             [True, False, False, False, True, None])
+
     def test_bad_input(self):
         for value in (123, False, 1.5, b"01234567890"):
             with self.assertRaises(TypeError):

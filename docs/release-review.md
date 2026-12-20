@@ -57,7 +57,7 @@ The shared host exposed nine CPUs on AMD EPYC 9V74, Linux x86-64 with AVX2. The 
 
 ## Changes made after the test
 
-The README now starts with one recommended ZIP and five commands. The site links straight to the demo and explains the intentional failure. The guides supply missing Spark inputs and distinguish an offline installation from a proof rebuild. Two new scripts exercise the archive and documentation. These changes live on main. The tagged files retain their original documentation and checksums.
+The first revision added a five-command ZIP guide, missing Spark inputs and two test scripts for the archive and documentation. The current [README](../README.md) and [demo](https://esdrasrocha.github.io/rattleblocks/#documents) focus on CPF and CNPJ. The tagged downloads retain their original documentation and checksums. The [offline installation](../README.md#start-from-a-zip) and [pipeline experiment](pipeline.md) are still available.
 
 ## What still needs work
 

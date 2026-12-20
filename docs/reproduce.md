@@ -2,9 +2,9 @@
 
 [Quick start](../README.md#run-it-from-a-clone) · [Test report](release-review.md) · [All rules](catalog.md)
 
-Use the matching v0.8.0 checkout and wheel. The data generator needs only Python 3.10+ and the [tagged source](https://github.com/esdrasrocha/rattleblocks/tree/v0.8.0). Running the native code requires Linux x86-64 with AVX2, an executable filesystem and subprocess permission. Windows users can try a compatible x86-64 Linux installation under WSL. The [interactive demo](https://esdrasrocha.github.io/rattleblocks/#join) runs offline after downloading the release HTML.
+Use the matching v0.8.0 checkout and wheel. The data generator needs only Python 3.10+ and the [tagged source](https://github.com/esdrasrocha/rattleblocks/tree/v0.8.0). Running the native code requires Linux x86-64 with AVX2, an executable filesystem and subprocess permission. Windows users can try a compatible x86-64 Linux installation under WSL. The [CPF and CNPJ demo](https://esdrasrocha.github.io/rattleblocks/#documents) works offline from `docs/index.html` on main. The original release HTML opens with the join example.
 
-For the short demo, use the [clone commands](../README.md#run-it-from-a-clone) or the [ZIP commands](../README.md#start-from-a-zip). The release ZIP keeps its original README. This guide includes the follow-up [test report](release-review.md) and revised instructions.
+For CPF and CNPJ alone, use the [native CLI](../README.md#run-it-from-a-clone). The remaining instructions cover the optional Python package and the full catalog. The release ZIP keeps its original README. This guide includes the follow-up [test report](release-review.md) and revised instructions.
 
 ## From a ZIP
 
@@ -17,7 +17,7 @@ For the short demo, use the [clone commands](../README.md#run-it-from-a-clone) o
 
 For the release assets, put [SHA256SUMS](https://github.com/esdrasrocha/rattleblocks/releases/download/v0.8.0/SHA256SUMS) next to the downloaded files and run `sha256sum --check --ignore-missing SHA256SUMS` on Linux. Confirm an `OK` line for each file you plan to use. GitHub generates the source ZIP separately. It has no entry in this manifest.
 
-Extract the entire archive. Use the directory containing `README.md` and `tools/` as your working directory. Create and activate a virtual environment as shown in the [quick start](../README.md#start-from-a-zip). Keep the source folder and the downloaded wheel together in the demo. Only the optional proof build needs a Rattle compiler. A Git clone installs the same way as the source ZIP. Clone `main` for the current guides and tests, or add `--depth 1 --branch v0.8.0` for the tagged files.
+Extract the entire archive. Use the directory containing `README.md` and `tools/` as your working directory. Create and activate a virtual environment as shown in the [quick start](../README.md#start-from-a-zip). Keep the source folder and the downloaded wheel together in the demo. The native quick start extracts only `brcheck`. Install the Python wheel using the matching command in the table before running the suite below. Only the optional proof build needs a Rattle compiler. A Git clone installs the same way as the source ZIP. Clone `main` for the current guides and tests, or add `--depth 1 --branch v0.8.0` for the tagged files.
 
 The offline installation covers the core Python demo. Use the following checklist in order. The last command needs extra software.
 
@@ -32,7 +32,7 @@ The offline installation covers the core Python demo. Use the following checklis
 | `python tools/reproduce.py --rows 2500` | 32,500 synthetic outputs agree |
 | `python tools/reproduce.py --spark` | After [installing optional Spark dependencies](pyspark.md#reproduce-locally), local integration and decision reuse also pass |
 
-Open `docs/index.html` in a browser for the catalog. Run the builder snippets from the extracted root, where `examples.pipeline` is importable. The optional browser check uses Node.js, Playwright and Chromium. Run `node tests/market.cjs` with Playwright available to Node. Set `CHROMIUM_PATH` for a custom executable.
+Open `docs/index.html` in a browser for the catalog. Run the builder snippets from the extracted root, where `examples.pipeline` is importable. The optional browser check uses Node.js, Playwright and Chromium. Run `node tests/market.cjs` with Playwright available to Node. Set `CHROMIUM_PATH` for a custom browser. After the [native setup](../README.md#run-it-from-a-clone), run `BRCHECK=./out/brcheck node tests/market.cjs` to compare all nine recorded document results against the native CLI.
 
 The developer-only proof build requires [separate setup](verification.md). If the extraction utility stripped execute permissions, run `chmod +x lab setup-community` after reviewing the files. The optional benchmarks and proof builds are independent of the default reproduction suite.
 

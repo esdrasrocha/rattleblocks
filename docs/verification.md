@@ -2,7 +2,7 @@
 
 [Quick start](../README.md#run-it-from-a-clone) · [Test report](release-review.md) · [All rules](catalog.md)
 
-To use the rules, [install the demo](../README.md#start-from-a-zip). To inspect how the proofs were checked, read the [build assumptions](#build-from-source). The following steps are for developers.
+To run CPF and CNPJ without a compiler, [extract the native CLI](../README.md#run-it-from-a-clone). To inspect how the proofs were checked, read the [build assumptions](#build-from-source). The following steps are for developers.
 
 ## Rebuild and check the proofs
 
@@ -11,16 +11,17 @@ Use Bash on x86-64 Linux with AVX2. Plan for 16 GiB of memory, about 20 GB of fr
 The quick path trusts a **third-party compiler and precomputed upstream proof results** from [rattleup](https://github.com/mikamika06/rattleup/releases/tag/rattle-3237c1496). Review [setup-community](../setup-community) before opting in. The archive alone is about 882 MiB. The script pins the source revision and checks SHA-256 hashes. These identify the expected files and do not authenticate their publisher. A [source build](#build-from-source) is also available.
 
 ```bash
-git clone --branch v0.8.0 https://github.com/esdrasrocha/rattleblocks.git
+git clone https://github.com/esdrasrocha/rattleblocks.git
 cd rattleblocks
 ./setup-community --trust-community-build
 source ./out-env.sh
-./lab test
+./lab documents
 ./out/brcheck demo
-./lab negative
 ```
 
-If you extracted the tagged source ZIP, start with the setup command in the extracted directory. Use a separate tool directory per checkout because each toolchain links to a single project path. When the extractor drops file modes, review the scripts and restore them with `chmod +x setup-community lab tests/negative.sh`.
+Run these commands on `main`. The `documents` target builds the CPF/CNPJ CLI and its dependencies, runs the independent test suite, then checks six intentionally broken builds. Use `./lab demo` for just the native example. For the full catalog, run `./lab test` and `./lab negative`. The v0.8.0 tag predates the focused target and three CNPJ tests.
+
+If you extracted the source ZIP, start with the setup command in the extracted directory. Use a separate tool directory per checkout because each toolchain links to a single project path. When the extractor drops file modes, review the scripts and restore them with `chmod +x setup-community lab tests/negative.sh`.
 
 Setup installs tools in a fresh sibling directory named `rattle-br-tools`. Set `BRDOCS_TOOLS` before setup to choose a different empty directory. In a fresh shell, run `source ./out-env.sh` again before using `./lab`. Use `./lab build` to compile without running the Python test suite.
 
@@ -48,7 +49,7 @@ For a batch, use `./out/brcheck cpf < examples.txt` with one identifier per UTF-
 | `cnpj` | `11222333000181` | `11.222.333/0001-81` | Twelve ASCII digits and two check digits |
 | `cnpj` | `12abc34501de35` | `12.ABC.345/01DE-35` | Twelve ASCII letters or digits and two numeric check digits |
 
-The parser trims outer spaces, tabs, form feeds, carriage returns and line feeds, which is Rust's `trim_ascii` set. A vertical tab or a non-breaking space is not trimmed, unlike Python's `str.strip()`. The parser also uppercases ASCII letters and rejects repeated single-character IDs, misplaced punctuation and partially applied masks. Letters are valued by their uppercase ASCII code minus 48, so A is 17 and Z is 42. These are local parsing rules. Additional issuance restrictions are outside the experiment.
+The parser trims outer spaces, tabs, form feeds, carriage returns and line feeds, which is Rust's `trim_ascii` set. A vertical tab or a non-breaking space is not trimmed, unlike Python's `str.strip()`. The Python adapter rejects any CR or LF inside a supplied record before calling the native binary. The CLI uses line breaks to delimit records. The parser also uppercases ASCII letters and rejects repeated single-character IDs, misplaced punctuation and partially applied masks. Letters are valued by their uppercase ASCII code minus 48, so A is 17 and Z is 42. These are local parsing rules. Additional issuance restrictions are outside the experiment.
 
 ## How the pieces fit
 
@@ -98,7 +99,7 @@ The specification lists both weight rows explicitly. The implementation computes
 
 ## Break it on purpose
 
-`./lab negative` builds a good baseline, then changes temporary copies of the source. Each experiment must fail with a specific diagnostic. See [the mutation script](../tests/negative.sh) and the matching logs under `out/`.
+Both `./lab documents` and `./lab negative` build a good baseline, then change temporary copies of the source. The first six checks below include five proof failures and a type mismatch. Each experiment must fail with a specific diagnostic. See [the mutation script](../tests/negative.sh) and the matching logs under `out/`.
 
 | Change | What catches it | Log |
 | --- | --- | --- |

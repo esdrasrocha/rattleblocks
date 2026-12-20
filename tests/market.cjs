@@ -12,6 +12,27 @@ async function main() {
     const errors = [];
     page.on("pageerror", e => errors.push(e.message));
     await page.goto(pathToFileURL(resolve("docs/index.html")).href);
+    assert.equal(await page.locator("#more").evaluate(el => el.open), false);
+    for (const [i, kind] of ["cpf", "cnpj", "cnpj"].entries()) {
+      await page.locator("#docTypes button").nth(i).click();
+      for (const [j, label] of ["VALID", "INVALID", "INVALID"].entries()) {
+        await page.locator("#docEndings button").nth(j).click();
+        const input = await page.locator("#observation code").textContent();
+        assert.equal(await page.locator("#docLabel").innerText(), label);
+        if (process.env.BRCHECK) {
+          const actual = execFileSync(process.env.BRCHECK, [kind], {input: input + "\n", encoding: "utf8"});
+          assert.equal(actual, label + "\n", input);
+        }
+      }
+    }
+    await page.setViewportSize({width: 375, height: 800});
+    assert.equal(await page.evaluate(() => document.body.scrollWidth), 375);
+    for (const id of ["join", "builder", "rules"]) {
+      await page.locator("#more").evaluate(el => el.open = false);
+      await page.goto(pathToFileURL(resolve("docs/index.html")).href + "#" + id);
+      await page.locator("#" + id).waitFor({state:"visible"});
+    }
+    await page.setViewportSize({width: 1280, height: 900});
     const samples = [];
     for (const card of await page.locator(".card").all()) {
       await card.click();
@@ -35,6 +56,7 @@ async function main() {
     await page.setViewportSize({width: 375, height: 800});
     assert.equal(await page.evaluate(() => document.body.scrollWidth), 375);
     assert.deepEqual(errors, []);
+    console.log("9 document examples passed" + (process.env.BRCHECK ? " against brcheck." : " in the browser."));
     console.log("13 rule examples and 8 plan variants compile. Mobile width passed.");
   } finally {
     await browser.close();

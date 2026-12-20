@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>RattleBlocks · Rules with machine-checked contracts</title>
-<meta name="description" content="Explore thirteen versioned Rattle components for Brazilian and global data pipelines. Get Python and PySpark samples, proof scope and test evidence.">
+<title>RattleBlocks · CPF and CNPJ in Rattle</title>
+<meta name="description" content="Explore how Rattle and AnTT check Brazilian CPF and CNPJ identifiers. Replay native results and see why a change to one weight breaks the proof.">
 <style>
 *{box-sizing:border-box}body{margin:0;color:#122d33;background:#f6f7f3;font:16px/1.52 system-ui,sans-serif}header{background:#092f37;color:white}nav,main,.hero,footer{max-width:1160px;margin:auto;padding:0 30px}nav,.row,.filters{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}nav{padding-top:20px;padding-bottom:20px;border-bottom:1px solid #ffffff24}a{color:inherit;text-underline-offset:4px}nav a{text-decoration:none}nav b{letter-spacing:-.5px;font-size:18px}.logo{display:inline-flex;align-items:center;gap:9px}.logo i{background:#86e4c5;color:#092f37;font:bold 18px monospace;padding:5px 8px;border-radius:7px}.hero{display:flex;align-items:center;justify-content:space-between;padding-top:46px;padding-bottom:48px}.hero p{max-width:580px;color:#c9e0dc;font-size:17px;margin:10px 0 24px}h1{font-size:clamp(40px,5.4vw,72px);letter-spacing:-.065em;line-height:1.04;margin:12px 0}h1 em{color:#99eed0;font-style:normal}.hero svg{width:29%;max-width:314px}small,label,.tag{font:600 12px ui-monospace,monospace;letter-spacing:.06em;text-transform:uppercase}.hero small{color:#ade8d5}button,input,.cta{font:inherit;cursor:pointer;border:1px solid #cad6d2;border-radius:8px;padding:9px 15px;background:white;color:#12373c;text-decoration:none}button:hover,.cta:hover{border-color:#35816e}.cta{background:#9cecca;border:0;font-weight:650;display:inline-block}.actions{display:flex;align-items:center;flex-wrap:wrap;gap:20px}.filters{margin:30px 0 20px}.filters input{min-width:280px;cursor:text}.pills{display:flex;gap:6px}button[aria-pressed=true]{background:#123b40;color:white;border-color:#123b40}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}.card{display:flex;flex-direction:column;text-align:left;padding:22px;border:1px solid #dae3dd;border-radius:15px;transition:transform .18s}.card:hover{transform:translateY(-3px);box-shadow:0 5px 20px #103b3910}.tag{color:#12644f;background:#ddf6e9;padding:6px 9px;border-radius:5px}.global{color:#3c4381;background:#e6e8ff}.card .row{width:100%}.card strong{font-size:24px;letter-spacing:-.04em;margin:16px 0 0}.card p{margin:3px 0 18px;font-size:15px;color:#526469}.card span:last-child{margin-top:auto;color:#19614f;font-weight:600;font-size:14px}small{color:#486164}.note,footer{font-size:14px;color:#4b6667;padding-top:22px;padding-bottom:30px}.note{max-width:880px}footer{border-top:1px solid #d9e1dd}dialog{color:inherit;width:min(670px,94%);border:0;border-radius:18px;padding:26px;max-height:90vh}dialog::backdrop{background:#092f37ac}dialog h2{letter-spacing:-1px;font-size:30px;margin:8px 0}dialog p{margin:6px 0 16px}pre{background:#0c3037;color:#daffef;white-space:pre-wrap;word-break:break-word;padding:18px;border-radius:10px;font-size:14px}code{overflow-wrap:anywhere}#policy{font-size:13px}#details{margin-top:18px}#results{font-size:14px}#status{color:#12644f}.metrics{display:flex;gap:15px;flex-wrap:wrap;margin-top:18px}.metrics a{background:#e5efe8;font-size:15px;padding:16px;border-radius:10px;flex:1;min-width:238px;text-decoration:none}.metrics b{display:block;font-size:20px}button:focus-visible,a:focus-visible{outline:3px solid #ec9c3a;outline-offset:3px}
 @media(max-width:860px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.hero svg{display:none}}@media(max-width:590px){.grid{grid-template-columns:1fr}nav,main,.hero,footer{padding-left:18px;padding-right:18px}.filters input{width:100%}.hero{padding-top:32px;padding-bottom:36px}.pills button{padding:8px 11px}.actions{gap:12px}.card{padding:18px}dialog{padding:18px}}
@@ -35,15 +35,71 @@
 #recipe button{background:transparent;border:1px solid #91cabb;color:#cdf8ed;padding:6px 10px;font-size:13px}
 #builder .links{margin-top:18px}
 @media(max-width:780px){#builder{grid-template-columns:1fr;padding:16px;gap:16px}}
+#documents{margin:24px 0;padding:24px;border-radius:16px;background:white;border:1px solid #ccdbd4;scroll-margin-top:12px}
+#documents h2,#proof h2{font-size:clamp(23px,3.4vw,30px);line-height:1.15;letter-spacing:-.045em;margin:8px 0 12px}
+#documents .sim{margin:0 0 16px;grid-template-columns:1fr 1fr}
+.choices{display:flex;gap:6px;flex-wrap:wrap;margin:7px 0 16px}
+.choices button{font-size:14px;padding:8px 11px}
+#observation{background:#eff8f4;border:1px solid #cfe9df;border-radius:12px;padding:22px;min-width:0}
+#observation.invalid{background:#fff6e7;border-color:#f0ddc0}
+#observation b{color:#0d684e;font:700 16px monospace}
+#observation.invalid b{color:#97410a}
+#observation code{display:block;margin:12px 0;font:600 clamp(19px,2.8vw,31px) monospace;letter-spacing:-.025em}
+#observation mark{color:#135f4b;background:#b6efda;border-radius:5px;padding:1px 3px}
+#observation.invalid mark{color:#883900;background:#ffdca6}
+#documents .source{border-top:1px solid #dae3dd;padding-top:14px}
+#proof{background:#092f37;color:#f6fffe;border-radius:16px;padding:26px;margin-bottom:22px}
+#proof small,#proof a{color:#9beacf}
+#proof pre{background:#052329;margin:0;font-size:clamp(13px,1.6vw,17px)}
+#proof p{color:#d9ece6;font-size:15px}
+#proof .sim{grid-template-columns:1fr 1fr}
+#proof .sim>div{min-width:0}
+#proof a{font-size:14px}
+#more{margin-bottom:26px}
+#more summary{cursor:pointer;padding:18px;font-size:18px;font-weight:650;color:#123b40;border:1px solid #ccdbd4;background:white;border-radius:12px}
+#more summary:focus-visible{outline:3px solid #ec9c3a}
+#more .actions{margin:15px 0 12px;gap:14px}
+#more a{font-size:14px}
+@media(max-width:760px){#documents .sim,#proof .sim{grid-template-columns:1fr;gap:12px}
+#documents,#proof,#observation{padding:16px}.choices button{padding:8px;font-size:13px}#proof pre{padding:12px}}
 </style></head>
 <body><header><nav><b class="logo"><i>✓</i> RattleBlocks</b><a href="https://github.com/esdrasrocha/rattleblocks">GitHub ↗</a></nav>
-<div class="hero"><div><small>Experimental rule catalog · v0.8.0</small>
-<h1>One rule.<br><em>Many pipelines.</em></h1>
-<p>Explore 13 versioned rules for data engineering. Inspect the Rattle contracts, replay synthetic tests and reuse the rules in Python. Twelve also support PySpark. The ZIP requires Linux x86-64 with AVX2. Try the browser demo on any platform.</p>
-<div class="actions"><a class="cta" href="https://github.com/esdrasrocha/rattleblocks/releases/download/v0.8.0/rattleblocks-0.8.0-demo.zip">Download demo ZIP ↓</a><button id="install">Install wheel</button><a href="#builder">Build a pipeline ↓</a><a href="https://github.com/esdrasrocha/rattleblocks/blob/main/docs/release-review.md">Test report ↗</a></div></div>
+<div class="hero"><div><small>Brazil · Independent experiment · v0.8.0</small>
+<h1>CPF &amp; CNPJ<br><em>in Rattle.</em></h1>
+<p>Two Brazilian identifiers. Two check digits. Explore the rule, change one character and see what the Rattle compiler checks with AnTT.</p>
+<div class="actions"><a class="cta" href="#documents">Try examples ↓</a><a href="https://github.com/esdrasrocha/rattleblocks#run-it-from-a-clone">Run native CLI ↗</a><a href="https://github.com/esdrasrocha/rattleblocks/blob/main/documents/src/lib.rt">Source ↗</a></div></div>
 <svg viewBox="0 0 320 255" aria-hidden="true"><defs><g id="tile" stroke="#0a333b" stroke-width="3" stroke-linejoin="round"><path fill="#408c80" d="M0 0L53 28V88L0 60Z"/><path fill="#6fc1a7" d="M53 28L106 0V60L53 88Z"/><path fill="currentColor" d="M0 0L53 -28L106 0L53 28Z"/></g></defs>
 <use href="#tile" x="103" y="64" color="#b8fce2"/><use href="#tile" x="45" y="95" color="#a3efca"/><use href="#tile" x="161" y="95" color="#a3efca"/><use href="#tile" x="103" y="126" color="#d0ffe8"/><use href="#tile" x="103" y="36" color="#fcd679"/><path fill="none" stroke="#082c35" stroke-width="6" stroke-linecap="round" d="M139 36l13 8 23-15"/></svg></div></header>
 <main>
+<section id="documents" aria-labelledby="documentTitle">
+<div class="sim">
+<div><small>01 / Recorded native results</small>
+<h2 id="documentTitle">What makes it valid?</h2>
+<div class="choices" id="docTypes" role="group" aria-label="Identifier">
+<button aria-pressed="true">CPF</button><button aria-pressed="false">CNPJ · numeric</button><button aria-pressed="false">CNPJ · letters</button>
+</div>
+<small>Change the check digits</small>
+<div class="choices" id="docEndings" role="group" aria-label="Check digits">
+<button aria-pressed="true">Original</button><button aria-pressed="false">Wrong digit</button><button aria-pressed="false">Letter at end</button>
+</div></div>
+<div id="observation" aria-live="polite" aria-atomic="true">
+<div class="row"><small id="documentKind"></small><b id="docLabel"></b></div>
+<code><span id="docBase"></span><mark id="docPair"></mark></code>
+<p id="docWhy"></p>
+<a id="docCode" class="info">View the Rattle contract ↗</a>
+</div></div>
+<div class="source">Synthetic examples replayed from <code>brcheck</code>. No compiler runs in the browser. No data is collected. No Receita Federal lookup. <a href="https://github.com/esdrasrocha/rattleblocks#run-it-from-a-clone">Repeat on Linux x86-64 with AVX2 ↗</a></div>
+</section>
+<section id="proof" aria-labelledby="proofTitle">
+<small>02 / Rattle + AnTT</small>
+<div class="sim"><div><h2 id="proofTitle">Why subtract eight?</h2>
+<p>For CNPJ, the fifth weight goes from 9 to 2. Adding the sum of the twelve values makes it 10. Subtracting eight times the fifth value, <code>e</code>, restores the required weight.</p>
+<pre><code>pair(first, first + sum - 8 * e)</code></pre></div>
+<div><small>Break the formula</small><p>Replace <code>8</code> with <code>7</code>. The base <code>000830000000</code> would now end in <strong>19</strong> instead of <strong>11</strong>. Rattle rejects the edit at build time because the shortcut must agree with the two explicit weight rows in the AnTT specification.</p>
+<div class="actions"><a href="https://github.com/esdrasrocha/rattleblocks/blob/main/digits/src/lib.rt#L40-L51">Rattle code ↗</a><a href="https://github.com/esdrasrocha/rattleblocks/blob/main/digits/specs/Lib.antt#L19-L22">AnTT formula ↗</a><a href="https://github.com/esdrasrocha/rattleblocks/blob/main/docs/verification.md#break-it-on-purpose">Reproduce ↗</a></div></div></div>
+</section>
+<details id="more"><summary>11 more experiments · Python &amp; PySpark</summary>
+<div class="actions"><a href="#rules">All 13 rules ↓</a><a href="#builder">Build a pipeline ↓</a><button id="install">Install wheel</button><a href="https://github.com/esdrasrocha/rattleblocks/releases/download/v0.8.0/rattleblocks-0.8.0-demo.zip">Demo ZIP ↓</a><a href="https://github.com/esdrasrocha/rattleblocks/blob/main/docs/release-review.md">Release self-review ↗</a></div>
 <section id="join" aria-labelledby="tryjoin">
 <div class="row"><small>Recorded experiment · SQLite + Rattle</small><button class="info" id="inspect">Inspect the rule →</button></div>
 <div class="sim">
@@ -73,13 +129,38 @@
 <input id="query" type="search" aria-label="Search rules" placeholder="Search by rule or use case"></div>
 <p id="results" aria-live="polite"></p><div class="grid" id="cards"></div>
 <div class="metrics"><a id="banklink"><b>100M synthetic records</b>Bank checks · 152.57 s · local run ↗</a><a id="megalink"><b>1.05M synthetic tickets</b>Mega-Sena · 1.634 s · local median ↗</a></div>
-<div class="note">Local native timings on different workloads. This independent research project performs offline checks. It cannot establish identity, regulatory compliance, issuance, registration or prize entitlement. No inputs are collected on this page.</div></main>
+<div class="note">Local native timings on different workloads. This independent research project performs offline checks. It cannot establish identity, regulatory compliance, issuance, registration or prize entitlement. No inputs are collected on this page.</div></details></main>
 <footer class="row"><span>By Esdras Rocha · MIT · Independent of Anthropic</span><a href="https://github.com/esdrasrocha/rattleblocks/blob/main/CONTRIBUTING.md">Propose a rule ↗</a></footer>
 <dialog id="panel"><div class="row"><small id="category"></small><button id="close" aria-label="Close">×</button></div><h2 id="title"></h2><code id="policy"></code><p id="about"></p><label id="samplelabel">Python</label><pre id="snippet"></pre><div class="actions"><button id="copy">Copy code</button><span id="status" role="status"></span></div><div id="details"></div><div class="actions"><a id="contract">Contract ↗</a><a id="tests">Tests ↗</a><a id="guide">Guide ↗</a><a id="share" target="_blank" rel="noopener">Rule link ↗</a></div></dialog>
 <script type="application/json" id="manifest">{"schema_version": 1, "package": "0.8.0", "rattle_commit": "3237c1496bb7566637d2bacf51c67d8c984d4e56", "rules": {"cpf": {"policy": "brdocs/cpf/v1", "executable": "brcheck", "sha256": "d04a9d9ef5db64657ce617cce4b2264b2456d7212afda88cd09c4fd4fac491d8", "contract_files": ["digits/specs/Lib.antt", "documents/specs/Lib.antt"], "verified_scope": "Parser, check digits, type invariant, formatting and returned verdict", "tests": "tests/check.py", "python": "rattleblocks.validate_many", "spark": "rattleblocks.spark.add_validation", "region": "Brazil", "title": "CPF", "use_case": "Personal identifiers"}, "cnpj": {"policy": "brdocs/cnpj/v1", "executable": "brcheck", "sha256": "d04a9d9ef5db64657ce617cce4b2264b2456d7212afda88cd09c4fd4fac491d8", "contract_files": ["digits/specs/Lib.antt", "documents/specs/Lib.antt"], "verified_scope": "Parser, check digits, type invariant, formatting and returned verdict", "tests": "tests/check.py", "python": "rattleblocks.validate_many", "spark": "rattleblocks.spark.add_validation", "region": "Brazil", "title": "CNPJ", "use_case": "Company identifiers"}, "mega_sena": {"policy": "brdocs/mega_sena/v1", "executable": "brmega", "sha256": "c41f72fc109109abfa7503d5c5bea8f8276f6f5106e6065aa9b9f057078c38fe", "contract_files": ["mega/specs/Lib.antt"], "verified_scope": "Canonical arrays, hit count and six-number subset counts", "tests": "tests/mega.py", "python": "rattleblocks.score_many", "spark": "rattleblocks.spark.add_mega", "region": "Brazil", "title": "Mega-Sena", "use_case": "Ticket scoring"}, "nfe": {"policy": "brdocs/nfe/v1", "executable": "brdata", "sha256": "41856cb3909a699acd39586edcdf3f94b1e7a67163de318e5876b5d04f96be78", "contract_files": ["quality/specs/Lib.antt", "digits/specs/Lib.antt", "documents/specs/Lib.antt"], "verified_scope": "Weighted sum, UF, month, model 55, typed CNPJ binding and check digit", "tests": "tests/quality.py", "python": "rattleblocks.validate_many", "spark": "rattleblocks.spark.add_validation", "region": "Brazil", "title": "NF-e", "use_case": "Invoice keys"}, "ibge": {"policy": "brdocs/ibge/v1", "executable": "brdata", "sha256": "41856cb3909a699acd39586edcdf3f94b1e7a67163de318e5876b5d04f96be78", "contract_files": ["quality/specs/Lib.antt"], "verified_scope": "UF code, prefix and equality with the lookup result", "tests": "tests/quality.py", "python": "rattleblocks.validate_many", "spark": "rattleblocks.spark.add_validation", "snapshot_sha256": "b78ffeb04d52fcf7bd7e5272ec70e9de6b80f01a2466d65d15b8503b40478aec", "snapshot_date": "2026-12-20", "region": "Brazil", "title": "IBGE", "use_case": "Municipality codes"}, "cnab240": {"policy": "brdocs/cnab240/v1", "executable": "brdata", "sha256": "41856cb3909a699acd39586edcdf3f94b1e7a67163de318e5876b5d04f96be78", "contract_files": ["quality/specs/Lib.antt"], "verified_scope": "Batch and record count reconciliation on normalized counts", "tests": "tests/quality.py", "python": "rattleblocks.validate_many", "spark": "rattleblocks.spark.add_validation", "region": "Brazil", "title": "CNAB 240", "use_case": "Bank file reconciliation"}, "gtin": {"policy": "brdocs/gtin/v1", "executable": "brdata", "sha256": "41856cb3909a699acd39586edcdf3f94b1e7a67163de318e5876b5d04f96be78", "contract_files": ["quality/specs/Lib.antt"], "verified_scope": "Modulo-10 check on 14 normalized digits", "tests": "tests/quality.py", "python": "rattleblocks.validate_many", "spark": "rattleblocks.spark.add_validation", "region": "Global", "title": "GTIN", "use_case": "Retail barcodes"}, "isbn13": {"policy": "brdocs/isbn13/v1", "executable": "brdata", "sha256": "41856cb3909a699acd39586edcdf3f94b1e7a67163de318e5876b5d04f96be78", "contract_files": ["quality/specs/Lib.antt"], "verified_scope": "978/979 prefix and GTIN checksum on normalized digits", "tests": "tests/quality.py", "python": "rattleblocks.validate_many", "spark": "rattleblocks.spark.add_validation", "region": "Global", "title": "ISBN-13", "use_case": "Book identifiers"}, "bank_pf": {"policy": "brdocs/bank_pf/v1", "executable": "brdata", "sha256": "41856cb3909a699acd39586edcdf3f94b1e7a67163de318e5876b5d04f96be78", "contract_files": ["quality/specs/Lib.antt", "digits/specs/Lib.antt", "documents/specs/Lib.antt"], "verified_scope": "CPF constructor, UF/city comparison and issue flags from supplied evidence", "tests": "tests/quality.py", "python": "rattleblocks.assess_many", "spark": "rattleblocks.spark.add_bank", "snapshot_sha256": "b78ffeb04d52fcf7bd7e5272ec70e9de6b80f01a2466d65d15b8503b40478aec", "snapshot_date": "2026-12-20", "region": "Brazil", "title": "Bank customer checks", "use_case": "Customer data quality"}, "allocation": {"policy": "brdocs/allocation/v1", "executable": "brmoney", "sha256": "2e65caa6839e1e5fa386522aae449b78b90f733db04faaa774bcbe001dbf354c", "contract_files": ["finance/specs/Lib.antt"], "verified_scope": "Exact quotient, remainder bound and conservation of minor units including the residual", "tests": "tests/finance.py", "python": "rattleblocks.allocate_many", "spark": "rattleblocks.spark.add_allocation", "region": "Global", "title": "Cent allocation", "use_case": "SAC principal and depreciation"}, "left_join": {"policy": "brdocs/left_join/v1", "executable": "brguard", "sha256": "ff5417980f01ae5f6acacc0de41c35e32c55b9737b73e6056df2c371e57b748f", "contract_files": ["guard/specs/Lib.antt"], "verified_scope": "Output and unmatched counts per key. Exactly one match per key preserves total rows and gives full coverage.", "tests": "tests/guards.py", "python": "rattleblocks.left_join_rows", "spark": "rattleblocks.spark.left_join_impact", "region": "Global", "title": "Left join", "use_case": "Duplicate and missing matches", "coverage_policy": "brdocs/left_join/coverage/v1", "coverage_python": "rattleblocks.audit_join"}, "password_policy": {"policy": "brdocs/password_policy/v1", "executable": "brguard", "sha256": "ff5417980f01ae5f6acacc0de41c35e32c55b9737b73e6056df2c371e57b748f", "contract_files": ["guard/specs/Lib.antt"], "verified_scope": "Length thresholds and fail-closed decision from supplied blocklist status and MFA context", "tests": "tests/guards.py", "python": "rattleblocks.password_policy", "spark": null, "region": "Global", "title": "Password policy", "use_case": "Synthetic authentication metadata"}, "reconcile": {"policy": "rattleblocks/reconcile/v1", "executable": "brguard", "contract_files": ["guard/specs/Lib.antt"], "verified_scope": "Count and cent discrepancies, plus the final decision over supplied pipeline totals", "tests": "tests/pipeline_test.py", "python": "rattleblocks.reconcile_many", "spark": "rattleblocks.spark.reconcile_frames", "region": "Global", "title": "Batch reconciliation", "use_case": "Source and target totals by partition", "gate_policy": "rattleblocks/pipeline/gate/v1", "sha256": "ff5417980f01ae5f6acacc0de41c35e32c55b9737b73e6056df2c371e57b748f"}}}</script>
 <script type="application/json" id="samples">[{"matches": 0, "match_b": false, "unmatched": 3, "input_rows": 3, "projected_rows": 3, "sql_rows": 3, "input_cents": 23000, "sql_cents": 23000}, {"matches": 1, "match_b": false, "unmatched": 1, "input_rows": 3, "projected_rows": 3, "sql_rows": 3, "input_cents": 23000, "sql_cents": 23000}, {"matches": 2, "match_b": false, "unmatched": 1, "input_rows": 3, "projected_rows": 5, "sql_rows": 5, "input_cents": 23000, "sql_cents": 38000}, {"matches": 3, "match_b": false, "unmatched": 1, "input_rows": 3, "projected_rows": 7, "sql_rows": 7, "input_cents": 23000, "sql_cents": 53000}, {"matches": 4, "match_b": false, "unmatched": 1, "input_rows": 3, "projected_rows": 9, "sql_rows": 9, "input_cents": 23000, "sql_cents": 68000}, {"matches": 0, "match_b": true, "unmatched": 2, "input_rows": 3, "projected_rows": 3, "sql_rows": 3, "input_cents": 23000, "sql_cents": 23000}, {"matches": 1, "match_b": true, "unmatched": 0, "input_rows": 3, "projected_rows": 3, "sql_rows": 3, "input_cents": 23000, "sql_cents": 23000}, {"matches": 2, "match_b": true, "unmatched": 0, "input_rows": 3, "projected_rows": 5, "sql_rows": 5, "input_cents": 23000, "sql_cents": 38000}, {"matches": 3, "match_b": true, "unmatched": 0, "input_rows": 3, "projected_rows": 7, "sql_rows": 7, "input_cents": 23000, "sql_cents": 53000}, {"matches": 4, "match_b": true, "unmatched": 0, "input_rows": 3, "projected_rows": 9, "sql_rows": 9, "input_cents": 23000, "sql_cents": 68000}]</script>
 <script>
 const $=s=>document.getElementById(s), m=JSON.parse($('manifest').textContent), base='https://github.com/esdrasrocha/rattleblocks/', repo=base+'blob/v'+m.package+'/';
+// Fixed outcomes checked against the native program in tests/market.cjs.
+const identifiers=[
+  {kind:'CPF', prefix:'100.000.987-', endings:['44','45','4Z'], line:132, note:'A CPF identifies an individual. The two weighted sums are 84 and 117. Both give the digit 4.'},
+  {kind:'CNPJ', prefix:'11.222.333/0001-', endings:['81','82','8Z'], line:165, note:'This CNPJ uses twelve numeric base positions. Its weighted sums are 102 and 120, giving 8 and 1.'},
+  {kind:'CNPJ', prefix:'12.ABC.345/01DE-', endings:['35','36','3Z'], line:165, note:'The first twelve positions allow letters. The weighted sums are 459 and 424, giving 3 and 5. The last two positions must be digits.'}
+];
+let documentType=0, ending=0;
+function displayDocument(){
+ const d=identifiers[documentType];
+ for (const [key,index] of [['docTypes',documentType],['docEndings',ending]]){
+   [...$(key).children].forEach((button,i)=>button.setAttribute('aria-pressed',i===index));
+ }
+ $('documentKind').textContent=d.kind+' · brcheck';
+ $('docBase').textContent=d.prefix;
+ $('docPair').textContent=d.endings[ending];
+ $('docLabel').textContent=ending===0?'VALID':'INVALID';
+ $('observation').classList.toggle('invalid',ending!==0);
+ $('docWhy').textContent=[d.note,
+   'The base is unchanged. Its expected check digits are '+d.endings[0]+', but the supplied pair is '+d.endings[1]+'.',
+   'Z is a letter. Both check digits must be decimal, even for an alphanumeric CNPJ.'][ending];
+ $('docCode').href=repo+'documents/src/lib.rt#L'+d.line;
+}
+[...$('docTypes').children].forEach((b,i)=>b.onclick=()=>{documentType=i;displayDocument()});
+[...$('docEndings').children].forEach((b,i)=>b.onclick=()=>{ending=i;displayDocument()});
+displayDocument();
 const examples={cpf:'100.000.987-44',cnpj:'12.ABC.345/01DE-35',nfe:'41261212ABC34501DE35550010000001231123456789',ibge:'41:4106902',gtin:'4006381333931',isbn13:'9780306406157'};
 const custom={reconcile:'from rattleblocks import reconcile_many\nchecks = [(1, 15000, 1, 14999), (1, 8000, 1, 8001)]\nprint([r.name for r in reconcile_many(checks)])',left_join:'from rattleblocks import audit_join\nfor row in audit_join([(2, 2), (1, 0)]):\n    print(row.projected_rows, row.unmatched_rows)',password_policy:'from rattleblocks import Blocklist, password_policy\nfacts = [(15, False, Blocklist.CLEAR), (18, True, Blocklist.BLOCKED)]\nprint(password_policy(facts))  # [True, False]',allocation:'from rattleblocks import allocate_many\nsac, asset = allocate_many([(10000, 0, 3), (10000, 1000, 7)])\nprint(list(sac.amounts()), list(asset.amounts()))',mega_sena:'from rattleblocks import score_many\nprint(score_many([1,2,3,4,5,6], [[7,6,5,4,3,2,1]]))',bank_pf:'from rattleblocks import assess_many\nrows = [("10000098744", "Demo", "Demo Person", "41:4106902", True)]\nprint(assess_many(rows))  # NAME_DIFFERS',cnab240:'from rattleblocks import validate_many\ndef row(id, kind, counts=""):\n    return (f"104{id:04d}{kind}" + " "*9 + counts).ljust(240)\nrecords = [row(0,0), row(1,1), row(1,3), row(1,5,"000003"), row(9999,9,"000001000005")]\nprint(validate_many("cnab240", ["".join(records)]))'};
 const notes={reconcile:'Compare count and signed integer cents for each partition. Equal totals can hide offsetting errors within a partition. Aggregation and partition selection require separate tests.',left_join:'Ordinary SQL equality. Choose coverage=True in PySpark to detect missing matches as well as extra rows. The proof assumes exact match counts. Spark aggregation and input snapshots need separate testing.',password_policy:'Synthetic facts only. Never pass secrets. This does not perform a blocklist lookup or authenticate anyone.', allocation:'Integer cents. Includes SAC principal and straight-line depreciation examples. No interest, fees or full Price schedule.',bank_pf:'Requires a trusted reference join. A zero mask does not prove identity or regulatory compliance.',mega_sena:'Counts winning subsets on a supplied draw. No live draw or payout calculation.',cnab240:'CAIXA SIGCB structural subset only. No settlement check.',nfe:'Model 55 with CNPJ issuer only. Authorization and signature are out of scope.',ibge:'Offline snapshot of 5,571 codes. Membership lookup and snapshot provenance are tested separately.',cpf:'No Receita Federal lookup.',cnpj:'Numeric and alphanumeric. No Receita Federal lookup.',gtin:'Checksum only. No GS1 allocation lookup.',isbn13:'Compact digits only. Publisher allocation is outside scope.'};
@@ -99,7 +180,7 @@ function show(k){
 }
 function render(){
  const query=$('query').value.toLowerCase().trim(), items=$('cards'); items.replaceChildren();
- for(const k of ['left_join','reconcile','bank_pf','allocation','cpf','cnpj','nfe','ibge','cnab240','mega_sena','gtin','isbn13','password_policy']){
+ for(const k of ['cpf','cnpj','left_join','reconcile','bank_pf','allocation','nfe','ibge','cnab240','mega_sena','gtin','isbn13','password_policy']){
  const v=m.rules[k];if((region!=='All'&&region!==v.region)||![k,v.title,v.use_case,v.verified_scope,notes[k]].join(' ').toLowerCase().includes(query))continue;
  const card=document.createElement('button');card.className='card';card.innerHTML='<div class="row"><small class="tag '+(v.region==='Global'?'global':'')+'">'+v.region+'</small><small>'+v.policy.split('/').pop()+'</small></div><strong>'+v.title+'</strong><p>'+v.use_case+'</p><span>View rule →</span>';card.onclick=()=>show(k);items.append(card)}
  $('results').textContent=items.children.length?items.children.length+' of '+Object.keys(m.rules).length+' rules':'No matching rules. Clear your search or select All.'
@@ -151,6 +232,10 @@ $('copyplan').onclick=async()=>{
 };
 buildPlan();
 function openRule(){
+ if(['#join','#builder','#rules'].includes(location.hash)){
+   $('more').open=true;
+   $(location.hash.slice(1)).scrollIntoView();
+ }
  const key=location.hash.slice(6);
  if(location.hash.startsWith('#rule/')&&Object.hasOwn(m.rules,key))show(key);
 }

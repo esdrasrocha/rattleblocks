@@ -22,10 +22,13 @@ esac
 build() {
   "${BAZEL:-bazel}" build --jobs="${JOBS:-1}" --define "checked=${RATTLE_CHECKED:-off}" "$@"
 }
-compile() {
-  build //brdocs/digits:brdigits //brdocs/cli:brcheck //brdocs/megacli:brmega //brdocs/datacli:brdata //brdocs/fincli:brmoney //brdocs/guardcli:brguard
+compile_documents() {
+  build //brdocs/digits:brdigits //brdocs/cli:brcheck "$@"
   mkdir -p "$root/out"
   install -m755 bazel-bin/brdocs/cli/brcheck "$root/out/brcheck"
+}
+compile() {
+  compile_documents //brdocs/megacli:brmega //brdocs/datacli:brdata //brdocs/fincli:brmoney //brdocs/guardcli:brguard
   install -m755 bazel-bin/brdocs/megacli/brmega "$root/out/brmega"
   install -m755 bazel-bin/brdocs/datacli/brdata "$root/out/brdata"
   install -m755 bazel-bin/brdocs/fincli/brmoney "$root/out/brmoney"
@@ -41,10 +44,15 @@ case "${1:-test}" in
       PYTHONPATH="$root/python" python3 "$root/tests/$suite.py"
     done
     ;;
-  demo) compile; "$root/out/brcheck" demo ;;
+  demo) compile_documents; "$root/out/brcheck" demo ;;
+  documents)
+    compile_documents
+    python3 "$root/tests/check.py" "$root/out/brcheck"
+    source "$root/tests/negative.sh" documents
+    ;;
   negative)
     compile
     source "$root/tests/negative.sh"
     ;;
-  *) echo 'Usage: ./lab [build | test | demo | negative]' >&2; exit 2 ;;
+  *) echo 'Usage: ./lab [demo | documents | build | test | negative]' >&2; exit 2 ;;
 esac

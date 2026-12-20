@@ -2,7 +2,7 @@
 
 [Quick start](../README.md#run-it-from-a-clone) · [Test report](release-review.md)
 
-Use [one versioned wheel](../README.md#run-it-from-a-clone) for all thirteen first-party components. [Browse the manifest](../python/brdocs/catalog.json) or call `rattleblocks.catalog()` to inspect policy IDs, SHA-256 digests, proof scope, source contracts and test paths. This is an independent, curated prototype. It has no automated third-party installs. The README shows [where each contract starts](../README.md#what-is-proved-and-what-is-only-tested): at the input text for `cpf` and `cnpj`, at already parsed values or supplied counts for the others. Two entries, `mega_sena` and `password_policy`, are demonstrations outside data engineering.
+Use [one versioned wheel](../README.md#use-the-same-rules-in-python) for all thirteen first-party components. [Browse the manifest](../python/brdocs/catalog.json) or call `rattleblocks.catalog()` to inspect policy IDs, SHA-256 digests, proof scope, source contracts and test paths. This is an independent, curated prototype. It has no automated third-party installs. The [proof scope](scope.md) starts with input text for CPF and CNPJ. The other contracts start from parsed values or supplied counts. Two entries, `mega_sena` and `password_policy`, are demonstrations outside data engineering.
 
 Run `python -m rattleblocks list` for the installed policy IDs. Run `python examples/cases.py` from a clone or the extracted ZIP for one example per rule.
 
