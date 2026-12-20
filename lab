@@ -2,16 +2,70 @@
 # Run from anywhere. Only the brdocs symlink and Bazel outputs live in the toolchain.
 set -euo pipefail
 root=$(cd "$(dirname "$0")" && pwd -P)
+usage() {
+  cat <<'HELP'
+Usage: ./lab COMMAND
+
+  run         Run six CPF and CNPJ examples with the pinned native CLI
+  documents   Build from Rattle source, test CPF and CNPJ, reject six mistakes
+  demo        Build from source and show how typed documents are reused
+  build       Build all five native programs
+  test        Build and test the full catalog
+  negative    Check all 20 deliberate mistakes
+
+Only run and help work without a compiler. See docs/verification.md for setup.
+HELP
+}
+
+examples() {
+  local kind file
+  for kind in cpf cnpj; do
+    file="$root/examples/$kind.txt"
+    "$root/out/brcheck" "$kind" < "$file" | paste "$file" - |
+      while IFS=$'\t' read -r input result; do
+        printf '%-4s  %-18s  %s\n' "${kind^^}" "$input" "$result"
+      done
+  done
+}
+
+case "${1:-test}" in
+  help|-h|--help) usage; exit 0 ;;
+  run)
+    bash "$root/tools/get-brcheck.sh" >&2
+    examples
+    exit 0
+    ;;
+  build|test|demo|documents|negative) ;;
+  *) usage >&2; exit 2 ;;
+esac
+
 expected=3237c1496bb7566637d2bacf51c67d8c984d4e56
-: "${RATTLE_WORKSPACE:?Set RATTLE_WORKSPACE to the rattle/ directory in anthropics/rattle}"
+: "${RATTLE_WORKSPACE:?Run ./lab run for the release or see docs/verification.md for compiler setup}"
 cd "$RATTLE_WORKSPACE"
 if [[ $(git rev-parse HEAD) != "$expected" || ! -x build/rattle ]]; then
   echo "Expected the Rattle workspace at $expected with build/rattle installed" >&2
   exit 1
 fi
+# Rattle embeds Bazel paths in the executable. Keep the published package
+# names stable even when the sources are grouped differently in Git.
+packages="$root/out/brdocs"
+mkdir -p "$packages"
+for buildfile in "$root"/rattle/{,extra/}*/BUILD.bazel; do
+  directory=${buildfile%/*}
+  link="$packages/${directory##*/}"
+  if [[ ! -e $link && ! -L $link ]]; then
+    ln -sT "$directory" "$link"
+  elif [[ $(realpath "$link") != "$directory" ]]; then
+    echo "Unexpected package at $link" >&2
+    exit 1
+  fi
+done
 if [[ ! -e brdocs && ! -L brdocs ]]; then
-  ln -sT "$root" brdocs
-elif [[ $(realpath brdocs) != "$root" ]]; then
+  ln -sT "$packages" brdocs
+elif [[ -L brdocs && $(realpath brdocs) == "$root" ]]; then
+  # Upgrade only the old link belonging to this same checkout.
+  ln -sfnT "$packages" brdocs
+elif [[ $(realpath brdocs) != "$packages" ]]; then
   echo "There is already a different brdocs checkout in $PWD" >&2
   exit 1
 fi
@@ -24,7 +78,6 @@ build() {
 }
 compile_documents() {
   build //brdocs/digits:brdigits //brdocs/cli:brcheck "$@"
-  mkdir -p "$root/out"
   install -m755 bazel-bin/brdocs/cli/brcheck "$root/out/brcheck"
 }
 compile() {
@@ -47,6 +100,7 @@ case "${1:-test}" in
   demo) compile_documents; "$root/out/brcheck" demo ;;
   documents)
     compile_documents
+    examples
     python3 "$root/tests/check.py" "$root/out/brcheck"
     source "$root/tests/negative.sh" documents
     ;;
@@ -54,5 +108,4 @@ case "${1:-test}" in
     compile
     source "$root/tests/negative.sh"
     ;;
-  *) echo 'Usage: ./lab [demo | documents | build | test | negative]' >&2; exit 2 ;;
 esac

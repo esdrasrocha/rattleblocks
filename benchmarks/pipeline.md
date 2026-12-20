@@ -56,7 +56,7 @@ PostgreSQL executes a PL/pgSQL function through a temporary procedure on a persi
 
 ## Reproduce
 
-Start with the [release wheel](../README.md#start-from-a-zip), a checkout of this release, Python 3.12 and Java 21 on compatible Linux. Run as a regular user. The boundary test starts disposable services on loopback only. The Spark runner accepts a local executable so contributors can test other builds. Check its digest in the results. [Prepare the executables](../docs/reproduce.md#4-scale-up-deliberately) first. Allow each job to finish before starting the next.
+Start with the [release wheel](../docs/reproduce.md#from-a-zip), a checkout of this release, Python 3.12 and Java 21 on compatible Linux. Run as a regular user. The boundary test starts disposable services on loopback only. The Spark runner accepts a local executable so contributors can test other builds. Check its digest in the results. [Prepare the executables](../docs/reproduce.md#4-scale-up-deliberately) first. Allow each job to finish before starting the next.
 
 ```bash
 python -m pip install -r benchmarks/requirements.txt

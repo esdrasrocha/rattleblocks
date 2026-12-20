@@ -10,7 +10,7 @@ See [Spark, Python packages, PostgreSQL and HTTP](pipeline.md) for end-to-end pi
 python3 benchmarks/native.py --rows 100000 --repeats 9 --seed 20261220
 ```
 
-Run from the project root with `out/brcheck`, Python 3.10+ and GCC available. The [runner](native.py) compiles [C](reference.c) with GCC 14.2.0 on the recorded host using `-std=c17 -O3 -Wall -Wextra -Werror`. It launches the [Rattle CLI](../cli/src/main.rt), C executable and [CPython script](reference.py) as separate processes. Each reads the same byte stream and must produce byte-for-byte identical output. The Rattle process runs directly, without the Python adapter. Python orchestrates timing for all three.
+Run from the project root with `out/brcheck`, Python 3.10+ and GCC available. The [runner](native.py) compiles [C](reference.c) with GCC 14.2.0 on the recorded host using `-std=c17 -O3 -Wall -Wextra -Werror`. It launches the [Rattle CLI](../rattle/cli/src/main.rt), C executable and [CPython script](reference.py) as separate processes. Each reads the same byte stream and must produce byte-for-byte identical output. The Rattle process runs directly, without the Python adapter. Python orchestrates timing for all three.
 
 | Program | 100,000 CPFs | 100,000 CNPJs |
 | --- | ---: | ---: |

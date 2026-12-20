@@ -13,7 +13,7 @@ from rattleblocks import Difference, Pipeline, reconcile_many
 
 class PipelineTests(unittest.TestCase):
     def test_old_join_definition_is_frozen(self):
-        spec = Path(__file__).resolve().parents[1] / "guard/specs/Lib.antt"
+        spec = Path(__file__).resolve().parents[1] / "rattle/extra/guard/specs/Lib.antt"
         old = "abbrev pub outputRows : ℕ → ℕ → ℕ\noutputRows left right = left * cond (eqb right 0) 1 right"
         self.assertIn(old, spec.read_text())
 

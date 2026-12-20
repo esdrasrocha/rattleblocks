@@ -3,7 +3,15 @@ const { chromium } = require("playwright");
 const assert = require("node:assert/strict");
 const { pathToFileURL } = require("node:url");
 const { resolve } = require("node:path");
+const { existsSync } = require("node:fs");
 const { execFileSync } = require("node:child_process");
+
+async function checkMainLink(page, selector) {
+  const prefix = "https://github.com/esdrasrocha/rattleblocks/blob/main/";
+  const url = await page.locator(selector).getAttribute("href");
+  assert.ok(url.startsWith(prefix), url);
+  assert.ok(existsSync(url.slice(prefix.length).split("#")[0]), url);
+}
 
 async function main() {
   const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
@@ -15,6 +23,7 @@ async function main() {
     assert.equal(await page.locator("#more").evaluate(el => el.open), false);
     for (const [i, kind] of ["cpf", "cnpj", "cnpj"].entries()) {
       await page.locator("#docTypes button").nth(i).click();
+      await checkMainLink(page, "#docCode");
       for (const [j, label] of ["VALID", "INVALID", "INVALID"].entries()) {
         await page.locator("#docEndings button").nth(j).click();
         const input = await page.locator("#observation code").textContent();
@@ -36,6 +45,7 @@ async function main() {
     const samples = [];
     for (const card of await page.locator(".card").all()) {
       await card.click();
+      await checkMainLink(page, "#guide");
       samples.push(await page.locator("#snippet").innerText());
       await page.click("#close");
     }

@@ -36,7 +36,7 @@ The input behaviours listed here were observed with the v0.8.0 wheel.
 - **CNAB 240.** The contract covers the count identity only. Lot numbers are unchecked. A file whose lots are numbered 1 and 1, or 5 and 3, passes.
 - **GTIN and ISBN.** Arithmetic only. `00000000` is a valid GTIN-8 here.
 - **NF-e.** The month must be 01 to 12. The year is not checked, so `00` passes.
-- **Reconciliation.** [`reconcile`](pipeline.md) compares one row count and one sum per partition. Two edits that cancel inside the same partition go unnoticed.
+- **Reconciliation.** [`reconcile`](extra/pipeline.md) compares one row count and one sum per partition. Two edits that cancel inside the same partition go unnoticed.
 - **Generated fixtures.** A row count overstates coverage. Of 2,500 generated rows per rule, `ibge` and `cnab240` hold 8 distinct inputs each, `password_policy` 36 and `left_join` 105. The replay prints the distinct count.
 - **Speed.** In the [recorded runs](../benchmarks/README.md) the C reference was faster than the Rattle executable, and each Spark timing is a single run on one machine.
 - **No outside review.** This project has no independent audit of the specifications against official rules. The [review of v0.8.0](release-review.md) is the project's own.

@@ -51,4 +51,4 @@ tar --no-same-owner --no-same-permissions -xzf "$unpacked/checked.tar.gz" -C "$b
 mv "$scratch/upstream" "$scratch/bazel" "$dest/"
 printf 'export RATTLE_WORKSPACE=%q\nexport BAZEL=%q\nexport RATTLE_CHECKED=take\n' \
     "$dest/upstream/rattle" "$dest/bazel" >"$root/out-env.sh"
-echo 'Ready. Run: source ./out-env.sh && ./lab test'
+echo 'Ready. Run: source ./out-env.sh && ./lab documents'

@@ -1,8 +1,8 @@
 # Compose a delivery check
 
-[Quick start](../README.md#run-it-from-a-clone) · [Test report](release-review.md) · [All rules](catalog.md)
+[CPF and CNPJ](../../README.md) · [Guides](../README.md) · [Catalog](../catalog.md)
 
-[Build a plan in the browser](https://esdrasrocha.github.io/rattleblocks/#builder) · [Run the example](../examples/pipeline.py) · [Rattle functions](../guard/src/lib.rt) · [Proofs](../guard/proofs/Lib.antt)
+[Build a plan in the browser](https://esdrasrocha.github.io/rattleblocks/#builder) · [Run the example](../../examples/pipeline.py) · [Rattle functions](../../rattle/extra/guard/src/lib.rt) · [Proofs](../../rattle/extra/guard/proofs/Lib.antt)
 
 Python composes the plan. The Rattle contract covers the comparison of each partition and the final decision over five supplied counts, not how Python or Spark compute them. See [what the proofs cover](#what-the-proofs-cover).
 
@@ -18,7 +18,7 @@ A whole-batch comparison passes. Comparing each day catches both differences. Ch
 
 ## Python
 
-Start in the [extracted demo with the wheel installed](../README.md#start-from-a-zip). Run `python examples/pipeline.py` or paste the following into Python from that checkout. The browser builds the same example with optional checks. It uses only synthetic data and generates code locally. The first result should be `False`. The example below then repairs both differences. Other projects can supply their own input rows in place of the import from `examples.pipeline`.
+Start in the [extracted demo with the wheel installed](../reproduce.md#from-a-zip). Run `python examples/pipeline.py` or paste the following into Python from that checkout. The browser builds the same example with optional checks. It uses only synthetic data and generates code locally. The first result should be `False`. The example below then repairs both differences. Other projects can supply their own input rows in place of the import from `examples.pipeline`.
 
 ```python
 from examples.pipeline import source, target, reference
@@ -40,7 +40,7 @@ assert plan.run(source, fixed, reference).passed
 
 | Selected component | What the plan checks |
 | --- | --- |
-| `documents` | Map source fields to any of the [seven string rules](catalog.md). Each null or failing value counts as one invalid field. Omit the mapping to skip this step. |
+| `documents` | Map source fields to any of the [seven string rules](../catalog.md). Each null or failing value counts as one invalid field. Omit the mapping to skip this step. |
 | `join_key` | Require exactly one match for each source row. Null keys have zero matches. Extra rows and missing matches are counted separately. Omit the key and the reference argument together to skip the lookup. |
 | `partition` and `cents` | Compare counts and signed integer cents for the union of source and target partition labels. A missing side has zero rows and zero cents. |
 | Final decision | Require at least one source row, zero invalid fields, zero unmatched rows, zero extra rows and zero mismatched partitions. |
@@ -49,7 +49,7 @@ The plan reads the datasets without applying a join or rewriting the target. It 
 
 ## PySpark
 
-With a [local Spark session](pyspark.md#interactive-session), reuse the same plan and synthetic Python inputs.
+With a [local Spark session](../pyspark.md#interactive-session), reuse the same plan and synthetic Python inputs.
 
 ```python
 from rattleblocks.spark import run_pipeline, reconcile_frames
@@ -78,10 +78,10 @@ assert reconcile_many([(1, -100, 1, -100), (2, 0, 1, 0), (1, 0, 1, 1), (1, 1, 2,
 
 ## What the proofs cover
 
-- **Version compatibility.** The [v0.7.0 join definition](https://github.com/esdrasrocha/rattleblocks/blob/v0.7.0/guard/specs/Lib.antt) multiplies by one when there is no match. The [new expression](../guard/specs/Lib.antt) returns the left count for zero or one match. [`compatible-projection`](../guard/proofs/Lib.antt) proves both expressions agree on all natural count pairs. The actual function has contracts for both. [A regression test](../tests/pipeline_test.py) pins the earlier definition. This covers one observable projection. It does not establish compatibility of every API or authorize reusing old database decisions.
+- **Version compatibility.** The [v0.7.0 join definition](https://github.com/esdrasrocha/rattleblocks/blob/v0.7.0/guard/specs/Lib.antt) multiplies by one when there is no match. The [new expression](../../rattle/extra/guard/specs/Lib.antt) returns the left count for zero or one match. [`compatible-projection`](../../rattle/extra/guard/proofs/Lib.antt) proves both expressions agree on all natural count pairs. The actual function has contracts for both. [A regression test](../../tests/pipeline_test.py) pins the earlier definition. This covers one observable projection. It does not establish compatibility of every API or authorize reusing old database decisions.
 - **Reconciliation.** `compatible-verdict` proves that zero reason bits means exactly that both supplied counts and both supplied totals agree. `merge-counts` proves the addition law for equal natural counts. The implementation checks the count and amount reason bits.
 - **Composition.** Rattle checks the final decision against the five supplied counts. Python and Spark select fields, calculate summaries and pass them to the native executable. These steps are integration-tested. A proof of the entire distributed execution is outside this experiment.
 
 **Counterexample.** Two rows worth 1 and 4 cents can be replaced by 2 and 3 cents in the same partition. Both checks pass. A row-level identity check would need stable keys and an explicit comparison of individual values.
 
-[Python and SQLite tests](../tests/pipeline_test.py) · [Spark comparison](../tests/spark_pipeline.py) · [Rebuild and challenge the contracts](verification.md)
+[Python and SQLite tests](../../tests/pipeline_test.py) · [Spark comparison](../../tests/spark_pipeline.py) · [Rebuild and challenge the contracts](../verification.md)

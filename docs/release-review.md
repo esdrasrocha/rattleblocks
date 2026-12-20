@@ -1,12 +1,12 @@
 # RattleBlocks v0.8.0 · Self-review of the ZIP release
 
-[Start with the demo ZIP](../README.md#start-from-a-zip) · [Repeat the checks](reproduce.md) · [Selected test output](../benchmarks/v0.8.0/audit.txt) · [Raw measurements](../benchmarks/v0.8.0)
+[Start with the demo ZIP](reproduce.md#from-a-zip) · [Repeat the checks](reproduce.md) · [Selected test output](../benchmarks/v0.8.0/audit.txt) · [Raw measurements](../benchmarks/v0.8.0)
 
 This is the project's own review, written on the release date. No outside party took part.
 
 **Verdict · December 20, 2026.** Ready for a hands-on research demo on the tested Linux platform. Production readiness remains unestablished. Both installation paths passed. One optional Spark load test lost its Java connection on the first attempt. The repeat completed all twelve measurements.
 
-The strongest demonstration takes two rows. Move a cent from Monday to Tuesday. The batch still totals R$230. The [pipeline](pipeline.md) flags both days and accepts the corrected delivery. Then try replacing 1 and 4 cents with 2 and 3 cents **within the same day**. The current check accepts that change. This is the most important missing guarantee for a data team that needs transaction-level reconciliation.
+The strongest demonstration takes two rows. Move a cent from Monday to Tuesday. The batch still totals R$230. The [pipeline](extra/pipeline.md) flags both days and accepts the corrected delivery. Then try replacing 1 and 4 cents with 2 and 3 cents **within the same day**. The current check accepts that change. This is the most important missing guarantee for a data team that needs transaction-level reconciliation.
 
 ## What a new user actually gets
 
@@ -19,7 +19,7 @@ The review used public downloads for [v0.8.0](https://github.com/esdrasrocha/rat
 | Fixtures ZIP | Replayed all 1,365 rows against both installations. This download contains data and expected answers only. |
 | Core suite | Each installation matched 105 and then 2,500 inputs per rule across 13 rules. The larger pass covers 32,500 outputs per installation. Both matched an additional 10,000 generated CNPJs using seed 42. |
 | [Join](../tests/guards.py) and [delivery](../tests/pipeline_test.py) | Ten displayed SQLite cases, 256 generated join batches and 100 reconciliation trials passed. The suite also checked 64 boundary summaries and 243 combinations of decision inputs. |
-| Compatibility | [1,260 earlier fixtures](../tests/compatibility.py) retained their v0.6.0 policy IDs, hashes and results. The [v0.7.0 projection proof](pipeline.md#what-the-proofs-cover) establishes equality of one join expression for all natural count pairs. Other APIs need separate review. |
+| Compatibility | [1,260 earlier fixtures](../tests/compatibility.py) retained their v0.6.0 policy IDs, hashes and results. The [v0.7.0 projection proof](extra/pipeline.md#what-the-proofs-cover) establishes equality of one join expression for all natural count pairs. Other APIs need separate review. |
 | Local PySpark | The demo environment passed the optional suite at 2,500 rows per rule, including two local threads, Parquet snapshots, 16 reuse cases and matching Python and Spark delivery reports. Two stored results were reused and two recomputed. |
 | Browser and guides | Checked Chromium at desktop and 375 px widths. All 13 card examples and eight builder variants executed against the sample. [Updated guide checks](../tests/guides.py) passed 10 Python blocks, 19 including Spark. |
 | Native tools | [Native tests](verification.md) passed 4,389 CPF and 4,638 CNPJ cases. All 105 ticket size/hit pairs agreed with enumeration of 813,960 subsets. All five executable digests matched the release. |
@@ -47,8 +47,8 @@ The shared host exposed nine CPUs on AMD EPYC 9V74, Linux x86-64 with AVX2. The 
 
 | Experiment | Observation and interpretation |
 | --- | --- |
-| [Bank screening](banking.md) | 100 million distinct synthetic CPF bases, eight repeating scenarios and zero mismatches. The native stream took 152.565 s versus 123.504 s previously. This includes generation and checking. There were no real customers or registry calls. |
-| [Mega-Sena](mega.md) | 1.05 million tickets took a median 1.634 s versus 0.993 s previously. The repeated pool contains 10,500 entries. These timings cannot explain official draw delays. |
+| [Bank screening](extra/banking.md) | 100 million distinct synthetic CPF bases, eight repeating scenarios and zero mismatches. The native stream took 152.565 s versus 123.504 s previously. This includes generation and checking. There were no real customers or registry calls. |
+| [Mega-Sena](extra/mega.md) | 1.05 million tickets took a median 1.634 s versus 0.993 s previously. The repeated pool contains 10,500 entries. These timings cannot explain official draw delays. |
 | [Python adapter](../benchmarks/v0.8.0/compare.json) | A single CPF took 0.0084 ms in Python and 0.4375 ms via Rattle. For 100,000 CPFs the medians were 421.20 ms and 185.86 ms respectively. For 100,000 CNPJs they were 439.20 ms and 271.63 ms. Batch the calls. |
 | [Standalone executables](../benchmarks/v0.8.0/native.json) | C was fastest here. For 100,000 CPFs, C took 26.23 ms, Rattle 101.52 ms and CPython 576.56 ms. This comparison includes process I/O and uses a separate harness. |
 | [PostgreSQL and HTTP](../benchmarks/v0.8.0/boundaries.json) | For 2,000 synthetic records, increasing the batch from 1 to 1,000 cut median elapsed time from 429 to 42 ms for the procedure and from 764 to 11 ms for the local API. Both used local connections. |
@@ -57,7 +57,7 @@ The shared host exposed nine CPUs on AMD EPYC 9V74, Linux x86-64 with AVX2. The 
 
 ## Changes made after the test
 
-The first revision added a five-command ZIP guide, missing Spark inputs and two test scripts for the archive and documentation. The current [README](../README.md) and [demo](https://esdrasrocha.github.io/rattleblocks/#documents) focus on CPF and CNPJ. The tagged downloads retain their original documentation and checksums. The [offline installation](../README.md#start-from-a-zip) and [pipeline experiment](pipeline.md) are still available.
+The first revision added a five-command ZIP guide, missing Spark inputs and two test scripts for the archive and documentation. The current [README](../README.md) and [demo](https://esdrasrocha.github.io/rattleblocks/#documents) focus on CPF and CNPJ. The tagged downloads retain their original documentation and checksums. The [offline installation](reproduce.md#from-a-zip) and [pipeline experiment](extra/pipeline.md) are still available.
 
 ## What still needs work
 

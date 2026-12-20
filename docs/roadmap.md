@@ -1,13 +1,13 @@
 # Research notes · December 20, 2026
 
-[Quick start](../README.md#run-it-from-a-clone) · [Test report](release-review.md) · [All rules](catalog.md)
+[CPF and CNPJ](../README.md) · [Guides](README.md) · [Catalog](catalog.md)
 
 This is a curated catalog of first-party examples. The [release manifest](../python/brdocs/catalog.json) records each policy, platform artifact digest, proof scope and entry point. Opening the catalog page never submits a record. Use synthetic records for this experiment.
 
 ## Priorities after the ZIP review
 
 1. Automate a fresh installation on a second compatible machine. Record the toolchain, sample outputs and failure logs for each release.
-2. Extend the [cent-shift example](pipeline.md) to stable row keys. Catch offsetting edits inside the same partition and define how to handle duplicate keys.
+2. Extend the [cent-shift example](extra/pipeline.md) to stable row keys. Catch offsetting edits inside the same partition and define how to handle duplicate keys.
 3. Compare Spark paths over multiple runs with controlled resources and more diverse keys. Include input and output costs before discussing deployment.
 
 The [self-review](release-review.md) explains these priorities. The links below reflect a point-in-time review.
@@ -23,7 +23,7 @@ The review screened the titles of 153 distinct open pull requests returned by Gi
 | [#108 · JSON diagnostics](https://github.com/anthropics/rattle/pull/108) | Useful for future machine-readable evidence. Today negative tests require a failing build and a specific diagnostic. |
 | [#252 · Checker reproducibility](https://github.com/anthropics/rattle/pull/252) | Track the compiler revision and separate the proof assumptions from artifact checksums. Independent rebuilds remain desirable. |
 | [#305](https://github.com/anthropics/rattle/pull/305), [#306](https://github.com/anthropics/rattle/pull/306) and [#297](https://github.com/anthropics/rattle/pull/297) | Reject incomplete streams and failed processes. Publish actual samples and repeat counts. |
-| [#313 · Calls from the Rust dialect](https://github.com/anthropics/rattle/pull/313) | The [finance CLI](../fincli/src/main.rt) checks its preconditions and uses a proof tactic for the guarded call. |
+| [#313 · Calls from the Rust dialect](https://github.com/anthropics/rattle/pull/313) | The [finance CLI](../rattle/extra/fincli/src/main.rt) checks its preconditions and uses a proof tactic for the guarded call. |
 
 ## Eight community projects worth exploring
 
@@ -50,9 +50,16 @@ These are ideas only. They do not ship in the current wheel.
 | Brazil | NF-e extension | Support CPF issuers as a separate profile and prove the mapping from raw bytes to each field. |
 | Global | Price and SAC schedules | Define rounding per period, interest convention, final adjustment, zero-rate behavior and principal conservation. |
 | Global | Compound interest and bond accrual | Fix scale, day-count convention, supported rates and overflow bounds. Prove a bound on cumulative rounding error. |
-| Global | Deterministic deduplication | Extend the [left join model](join.md) with composite keys, explicit ordering, conflict reporting and effective dates. [Coverage checks](review.md) shipped in v0.7.0. |
-| Global | Row-level reconciliation | Extend [the partition checks](pipeline.md) to compare stable keys and values even when aggregate counts and sums agree. |
+| Global | Deterministic deduplication | Extend the [left join model](extra/join.md) with composite keys, explicit ordering, conflict reporting and effective dates. [Coverage checks](extra/join.md#the-counterexample) shipped in v0.7.0. |
+| Global | Row-level reconciliation | Extend [the partition checks](extra/pipeline.md) to compare stable keys and values even when aggregate counts and sums agree. |
 | Global | Name similarity | Verify edit distance on a specified normalization. Similarity alone cannot identify an individual. |
 | Global | [ISO 6346](https://www.iso.org/standard/83558.html) | Identify malformed freight container codes before a logistics join. |
 
 A future third-party listing should declare ownership, dependencies, independent review, version history, source provenance and proof replay instructions. No third-party submissions are installed automatically.
+
+## Related discussions on join guarantees
+
+- [Rattle issue 24](https://github.com/anthropics/rattle/issues/24) raises the difficulty of reviewing specifications. The [join example](extra/join.md#the-counterexample) lets a business reviewer challenge a rule before reading a proof.
+- [Discussion with a Rattle creator](https://news.ycombinator.com/item?id=50958822) asks how higher-level properties can capture developer intent. The two aggregate guarantees target different failures in one report.
+- [Rattle issue 90](https://github.com/anthropics/rattle/issues/90) asks how changing contracts affects downstream callers. This example proves one implication and keeps the stronger policy optional. It does not implement a general semantic version checker.
+- [Upstream threat model](https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/docs/THREAT_MODEL.md) describes assumptions about the toolchain and machines. Our [build notes](verification.md#build-from-source) record which checks were reused.

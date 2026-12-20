@@ -2,7 +2,7 @@
 # Keep the real crates untouched even if either experiment is interrupted.
 work=$(mktemp -d brdocs_negative_XXXXXXXX)
 trap 'rm -rf -- "$work"' EXIT
-cp -R "$root/digits" "$root/cli" "$root/documents" "$work/"
+cp -R "$root/rattle/digits" "$root/rattle/cli" "$root/rattle/documents" "$work/"
 sed -i 's/first + sum - 8 \* e/first + sum - 7 * e/' "$work/digits/src/lib.rt"
 sed -i 's/register_person(\&restored)/register_person(exported.as_str())/' "$work/cli/src/main.rt"
 
@@ -28,7 +28,7 @@ reject cli:brcheck 'error: expected `&Cpf`, found `&str`' raw-text
 # cannot pass these checks. Look for the named obligation from each proof.
 mutate_document() {
     local edit=$1 pattern=$2 label=$3
-    local src="$root/documents/src/lib.rt" dst="$work/documents/src/lib.rt"
+    local src="$root/rattle/documents/src/lib.rt" dst="$work/documents/src/lib.rt"
     sed "$edit" "$src" >"$dst"
     if cmp -s "$src" "$dst"; then
         echo "Mutation did not change the source: $label" >&2
@@ -52,15 +52,15 @@ if [[ ${1:-} == documents ]]; then
 fi
 
 # Rule boundaries and multiple lower tiers on one ticket.
-cp -R "$root/mega" "$work/"
+cp -R "$root/rattle/extra/mega" "$work/"
 sed -i 's/return 15 \* choose_two/return 14 * choose_two/' "$work/mega/src/lib.rt"
 reject mega:mega 'goal returns-then-h-eq6-clause-count, .*specs.quadra' wrong-quadra
-sed 's/v\[19\] <= 60/v[19] <= 61/' "$root/mega/src/lib.rt" > "$work/mega/src/lib.rt"
+sed 's/v\[19\] <= 60/v[19] <= 61/' "$root/rattle/extra/mega/src/lib.rt" > "$work/mega/src/lib.rt"
 reject mega:mega 'goal invariant_of-result, .*Ticket-invariant-Ticket' wrong-ticket-limit
 
-cp -R "$root/quality" "$work/"
+cp -R "$root/rattle/extra/quality" "$work/"
 mutate_quality() {
-    sed "$1" "$root/quality/src/lib.rt" > "$work/quality/src/lib.rt"
+    sed "$1" "$root/rattle/extra/quality/src/lib.rt" > "$work/quality/src/lib.rt"
     reject quality:quality "$2" "$3"
 }
 mutate_quality 's/let count = 2u64/let count = 1u64/' 'goal .*specs.totals' cnab-missing-header
@@ -70,18 +70,18 @@ mutate_quality 's/3 \* triples/2 * triples/' 'goal .*specs.gtin' gtin-weight
 mutate_quality 's/v\[3\] == 9/v[3] == 6/' 'goal .*specs.isbn' isbn-prefix
 mutate_quality 's/else { 32 }/else { 16 }/' 'goal .*specs.findings' bank-income
 
-cp -R "$root/finance" "$work/"
+cp -R "$root/rattle/extra/finance" "$work/"
 sed -i 's/amount % periods\]/0]/' "$work/finance/src/lib.rt"
 reject finance:finance 'goal .*clause-conservation' lost-cents
 
-cp -R "$root/guard" "$work/"
+cp -R "$root/rattle/extra/guard" "$work/"
 sed -i 's/right < 2/right < 3/' "$work/guard/src/lib.rt"
 reject guard:guard 'goal .*specs.outputRows' missed-duplicate
-sed 's/status != 1/status == 2/' "$root/guard/src/lib.rt" > "$work/guard/src/lib.rt"
+sed 's/status != 1/status == 2/' "$root/rattle/extra/guard/src/lib.rt" > "$work/guard/src/lib.rt"
 reject guard:guard 'goal .*specs.permitted' unchecked-blocklist
-sed 's/if right > 0 { 0 } else { left }/if right > 0 { 0 } else { 0 }/' "$root/guard/src/lib.rt" > "$work/guard/src/lib.rt"
+sed 's/if right > 0 { 0 } else { left }/if right > 0 { 0 } else { 0 }/' "$root/rattle/extra/guard/src/lib.rt" > "$work/guard/src/lib.rt"
 reject guard:guard 'goal .*specs.missingRows' silent-missing-reference
-sed 's/if a == b { 0u8 } else { 2 }/if a == b { 0u8 } else { 0 }/' "$root/guard/src/lib.rt" > "$work/guard/src/lib.rt"
+sed 's/if a == b { 0u8 } else { 2 }/if a == b { 0u8 } else { 0 }/' "$root/rattle/extra/guard/src/lib.rt" > "$work/guard/src/lib.rt"
 reject guard:guard 'goal .*specs.discrepancies' ignore-cents
-sed 's/(failed == 0)/(failed <= 1)/' "$root/guard/src/lib.rt" > "$work/guard/src/lib.rt"
+sed 's/(failed == 0)/(failed <= 1)/' "$root/rattle/extra/guard/src/lib.rt" > "$work/guard/src/lib.rt"
 reject guard:guard 'goal .*specs.accepted' one-bad-partition

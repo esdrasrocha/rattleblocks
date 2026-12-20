@@ -1,10 +1,10 @@
 # Component catalog
 
-[Quick start](../README.md#run-it-from-a-clone) · [Test report](release-review.md)
+[CPF and CNPJ](../README.md) · [Guides](README.md) · [Test report](release-review.md)
 
-Use [one versioned wheel](../README.md#use-the-same-rules-in-python) for all thirteen first-party components. [Browse the manifest](../python/brdocs/catalog.json) or call `rattleblocks.catalog()` to inspect policy IDs, SHA-256 digests, proof scope, source contracts and test paths. This is an independent, curated prototype. It has no automated third-party installs. The [proof scope](scope.md) starts with input text for CPF and CNPJ. The other contracts start from parsed values or supplied counts. Two entries, `mega_sena` and `password_policy`, are demonstrations outside data engineering.
+Install [one versioned wheel](reproduce.md#use-the-same-rules-in-python) for all 13 experiments. The [contracts](scope.md) start with raw text for CPF and CNPJ. The other rules start from parsed values or supplied counts.
 
-Run `python -m rattleblocks list` for the installed policy IDs. Run `python examples/cases.py` from a clone or the extracted ZIP for one example per rule.
+Run `python examples/cases.py` for one example per rule or `python -m rattleblocks list` for policy IDs. Inspect digests, scope and test paths with `rattleblocks.catalog()`. Paths in the [manifest](../python/brdocs/catalog.json) refer to [v0.8.0](https://github.com/esdrasrocha/rattleblocks/tree/v0.8.0). On main, see [rattle/](../rattle/) and [rattle/extra/](../rattle/extra/).
 
 ## Brazil
 
@@ -17,8 +17,8 @@ These seven profiles target Brazilian identifiers, domestic institutions and loc
 | `nfe` | `41261212ABC34501DE35550010000001231123456789` | Compact 44-character model 55 key, UF, month, numeric or uppercase alphanumeric CNPJ issuer and check digit |
 | `ibge` | `4106902` or `41:4106902` | Code lookup in the pinned snapshot and, when supplied, consistency with the two-digit UF |
 | `cnab240` | Concatenated 240-byte records | CAIXA SIGCB file envelope and counts, under the limited profile below |
-| [`bank_pf`](banking.md) | Five fields after a trusted reference join | CPF, name, location and income evidence flags |
-| [`mega_sena`](mega.md) | Ticket arrays and a supplied draw | Validity, hits and winning subset counts |
+| [`bank_pf`](extra/banking.md) | Five fields after a trusted reference join | CPF, name, location and income evidence flags |
+| [`mega_sena`](extra/mega.md) | Ticket arrays and a supplied draw | Validity, hits and winning subset counts |
 
 **Identifier scope.** Keep strings and leading zeros. CPF and CNPJ accept compact and fully masked forms. See [normalization and formula sources](verification.md#check-a-file-or-a-single-value). No real identity or registration has been checked with Receita Federal.
 
@@ -34,10 +34,10 @@ These seven profiles target Brazilian identifiers, domestic institutions and loc
 | --- | --- | --- |
 | `gtin` | `4006381333931` | Compact GTIN-8, GTIN-12, GTIN-13 or GTIN-14 aligned to fourteen digits |
 | `isbn13` | `9780306406157` | Compact thirteen-digit ISBN prefix 978/979 and shared checksum |
-| [`allocation`](finance.md) | `(10000, 0, 3)` | Exact integer allocation with residual for principal or depreciation |
-| [`reconcile`](pipeline.md) | `(1, 15000, 1, 14999)` | Compare signed cents and row counts for each partition. [Compose a plan](https://esdrasrocha.github.io/rattleblocks/#builder). |
-| [`left_join`](join.md) | `(2, 2)` | Project output and missing matches. [Compare two contracts](review.md) for a customer lookup. |
-| [`password_policy`](password-policy.md) | `(15, False, Blocklist.CLEAR)` | Decision from a synthetic length, MFA context and blocklist status. Python only. |
+| [`allocation`](extra/finance.md) | `(10000, 0, 3)` | Exact integer allocation with residual for principal or depreciation |
+| [`reconcile`](extra/pipeline.md) | `(1, 15000, 1, 14999)` | Compare signed cents and row counts for each partition. [Compose a plan](https://esdrasrocha.github.io/rattleblocks/#builder). |
+| [`left_join`](extra/join.md) | `(2, 2)` | Project output and missing matches. [Compare two contracts](extra/join.md#the-counterexample) for a customer lookup. |
+| [`password_policy`](extra/password-policy.md) | `(15, False, Blocklist.CLEAR)` | Decision from a synthetic length, MFA context and blocklist status. Python only. |
 
 [GS1 specifications](https://www.gs1.org/docs/barcodes/GS1_General_Specifications.pdf) and the [International ISBN Agency](https://www.isbn-international.org/content/what-isbn/10) describe the formats. These checks cover digit patterns and arithmetic only. They do not prove assignment, publisher ranges or product existence.
 

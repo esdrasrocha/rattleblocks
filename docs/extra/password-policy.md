@@ -1,6 +1,6 @@
 # A policy decision using synthetic metadata
 
-[Quick start](../README.md#run-it-from-a-clone) · [Test report](release-review.md) · [All rules](catalog.md)
+[CPF and CNPJ](../../README.md) · [Guides](../README.md) · [Catalog](../catalog.md)
 
 **Educational experiment, Python only.** Keep real passwords, credentials, hashes and user records out of this project. The example operates on invented facts. There is no authentication service, password storage, network lookup or Spark adapter.
 
@@ -30,6 +30,6 @@ assert password_policy([
 
 ## What can be proved?
 
-The [specification](../guard/specs/Lib.antt) defines the decision as a clear status **and** a sufficient length. The [Rattle function](../guard/src/lib.rt) must return exactly this result. [Tests](../tests/guards.py) cover 54 combinations, invalid metadata and malformed native replies. A [deliberately altered implementation](../tests/negative.sh) would accept an unavailable status. The build rejects it.
+The [specification](../../rattle/extra/guard/specs/Lib.antt) defines the decision as a clear status **and** a sufficient length. The [Rattle function](../../rattle/extra/guard/src/lib.rt) must return exactly this result. [Tests](../../tests/guards.py) cover 54 combinations, invalid metadata and malformed native replies. A [deliberately altered implementation](../../tests/negative.sh) would accept an unavailable status. The build rejects it.
 
 A pass says nothing about guessability. The function cannot establish that a lookup happened, that the list is current, that length was counted correctly or that MFA is enforced. A real verifier also needs secure secret handling, rate limiting and other controls. Never send secrets to this demo or treat its result as a security certification.

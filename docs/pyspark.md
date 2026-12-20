@@ -1,6 +1,6 @@
 # Versioned decisions in PySpark
 
-[Quick start](../README.md#run-it-from-a-clone) · [Test report](release-review.md) · [All rules](catalog.md)
+[CPF and CNPJ](../README.md) · [Guides](README.md) · [Catalog](catalog.md)
 
 [Run the local example](../examples/reuse_pyspark.py) to validate CPF and CNPJ in an initial delivery and reuse CPF decisions in the next one. This experiment uses PySpark 4.0.1 and two temporary Parquet snapshots. The script removes the snapshots on exit.
 
@@ -11,7 +11,7 @@
 | 3 | Null replaced by a value | Pass | Evaluate |
 | 4 | New event | Fail | Evaluate |
 
-To compose these checks with a join and reconciliation, see the [PySpark delivery example](pipeline.md#pyspark).
+To compose these checks with a join and reconciliation, see the [PySpark delivery example](extra/pipeline.md#pyspark).
 
 ## Environment
 
@@ -64,7 +64,7 @@ For production, choose a unique, increasing evaluation version per key and docum
 
 ## Reproduce locally
 
-Use the v0.8.0 release, Python 3.12 and Java 21. The example runs on two local Spark threads. Start in the extracted project directory with [the v0.8.0 wheel installed](../README.md#start-from-a-zip) and the environment active. These optional packages require a separate download. Run the Spark tests and large benchmarks one at a time.
+Use the v0.8.0 release, Python 3.12 and Java 21. The example runs on two local Spark threads. Start in the extracted project directory with [the v0.8.0 wheel installed](reproduce.md#from-a-zip) and the environment active. These optional packages require a separate download. Run the Spark tests and large benchmarks one at a time.
 
 ```bash
 python -m pip install pyspark==4.0.1 pandas==2.2.3 pyarrow==18.1.0
@@ -73,4 +73,4 @@ python examples/reuse_pyspark.py
 
 The final line should read `Reused 2 decisions, evaluated 2 inputs, kept 5 history entries.`
 
-Run `python tools/reproduce.py --spark` for the full local suite, including this example. Tests cover two partitions, small Arrow batches, a Parquet round trip, incorrect digests, invalid column types, 16 reuse cases and a [join projection](join.md) with duplicates, nulls and an empty input. Check join cardinality before joining against decision history when the lookup should have at most one match per key.
+Run `python tools/reproduce.py --spark` for the full local suite, including this example. Tests cover two partitions, small Arrow batches, a Parquet round trip, incorrect digests, invalid column types, 16 reuse cases and a [join projection](extra/join.md) with duplicates, nulls and an empty input. Check join cardinality before joining against decision history when the lookup should have at most one match per key.

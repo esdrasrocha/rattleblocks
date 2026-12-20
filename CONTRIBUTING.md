@@ -8,7 +8,7 @@ Run [the archive and guide checks](docs/reproduce.md#5-repeat-the-installation-a
 
 ## Implement a rule
 
-Start by reading [the CPF constructor](documents/src/lib.rt), its [specification](documents/specs/Lib.antt) and the [proofs](documents/proofs/Lib.antt). Anyone can reproduce the project with the compiler and test tools alone.
+Start by reading [the CPF constructor](rattle/documents/src/lib.rt), its [specification](rattle/documents/specs/Lib.antt) and the [proofs](rattle/documents/proofs/Lib.antt). Anyone can reproduce the project with the compiler and test tools alone.
 
 1. **Define the rule.** Link a primary source and pin its revision. Describe valid and invalid inputs, leading zeros, alphabet, masking and rules beyond a checksum. Include public examples or synthetic values only.
 2. **Specify the decision in AnTT.** Cover acceptance and rejection. A rule that only says every accepted value is valid could allow rejecting everything.
@@ -34,4 +34,10 @@ For changes to the Spark adapter, also run [the local integration test](docs/pys
 
 Use English for public docs and synthetic examples. Provide a stable rule ID and region, a versioned source, accepted types, independent oracle, negative build, artifact SHA-256, trust assumptions and a runnable batch example. Increment the policy version when decisions or accepted inputs change, including reference snapshots. Keep earlier release manifests accessible.
 
-Update the [manifest](python/brdocs/catalog.json), [catalog](docs/catalog.md), Python and Spark entry points and [examples](examples/cases.py). Add a card and example in [the catalog page](docs/index.html), run `python3 tools/sync_market.py` and test the page offline. Include expected outputs in [the generator](tools/fixtures.py) and replay the batch. If a Spark adapter would be inappropriate, explain the reason in the guide and set its manifest value to `null`. Pin the release wheel digest in the README, page and `requirements-demo.txt`. See the [roadmap](docs/roadmap.md).
+Update the [manifest](python/brdocs/catalog.json), [catalog](docs/catalog.md), Python and Spark entry points and [examples](examples/cases.py). Add a card and example in [the catalog page](docs/index.html), run `python3 tools/sync_market.py` and test the page offline. Include expected outputs in [the generator](tools/fixtures.py) and replay the batch. If a Spark adapter would be inappropriate, explain the reason in the guide and set its manifest value to `null`. Pin the wheel digest in the page and `requirements-demo.txt`, and the `brcheck` digest in `tools/get-brcheck.sh`. See the [roadmap](docs/roadmap.md).
+
+## Build the Python package
+
+Use `./lab build` to compile all five executables. For local development, run `export PYTHONPATH="$PWD/python"` from the repository root. The source adapter locates `out/brcheck`. For Spark, pass a reviewed executable path and digest when they differ from the release.
+
+The release builder [tools/linux_wheel.py](tools/linux_wheel.py) takes the pinned upstream Git checkout root as its argument. Run it with Python, pip, setuptools 77+ and wheel installed. It checks native digests, adds five executables and upstream notices, then writes a platform wheel under `dist/`. An ordinary `pip wheel .` builds only the Python wrapper.
