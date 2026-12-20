@@ -1,4 +1,4 @@
-"""Build the ten real SQLite/Rattle observations displayed by the offline marketplace."""
+"""Build the ten real SQLite/Rattle observations displayed by the offline catalog page."""
 import json
 from pathlib import Path
 import sys

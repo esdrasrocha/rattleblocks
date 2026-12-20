@@ -3,6 +3,8 @@
 ## After v0.8.0 · Documentation and tests
 
 - [Audit the public ZIPs](docs/release-review.md), rerun the [clean installation and guide checks](docs/reproduce.md#5-repeat-the-installation-audit) and inspect [raw observations](benchmarks/v0.8.0). The release files, rules and policy identifiers are unchanged.
+- The README now starts from a Git clone and states [where each contract starts](README.md#what-is-proved-and-what-is-only-tested), how the proofs were checked and the [known limits](README.md#known-limits). The guides say catalog instead of marketplace, and the v0.8.0 review is labelled as the project's own.
+- [Three CNPJ cases](tests/check.py) reject letters in the check-digit positions and a character just below `A`. The executable already rejected them. [Fixture replay](tools/fixtures.py) prints the number of distinct inputs per rule.
 
 ## [0.8.0](https://github.com/esdrasrocha/rattleblocks/releases/tag/v0.8.0) · Compose a pipeline
 

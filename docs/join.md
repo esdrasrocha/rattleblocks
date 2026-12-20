@@ -1,6 +1,6 @@
 # Predict a left join before materializing it
 
-[Quick start](../README.md#start-from-a-zip) · [Test report](release-review.md) · [All rules](catalog.md)
+[Quick start](../README.md#run-it-from-a-clone) · [Test report](release-review.md) · [All rules](catalog.md)
 
 [Change the match count](https://esdrasrocha.github.io/rattleblocks/#join) · [Run the example](../examples/join.py) · [Inspect the proof](../guard/proofs/Lib.antt) · [Policy manifest](../python/brdocs/catalog.json)
 

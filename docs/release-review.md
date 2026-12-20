@@ -1,6 +1,8 @@
-# RattleBlocks v0.8.0 · ZIP audit and improvement report
+# RattleBlocks v0.8.0 · Self-review of the ZIP release
 
 [Start with the demo ZIP](../README.md#start-from-a-zip) · [Repeat the checks](reproduce.md) · [Selected test output](../benchmarks/v0.8.0/audit.txt) · [Raw measurements](../benchmarks/v0.8.0)
+
+This is the project's own review, written on the release date. No outside party took part.
 
 **Verdict · December 20, 2026.** Ready for a hands-on research demo on the tested Linux platform. Production readiness remains unestablished. Both installation paths passed. One optional Spark load test lost its Java connection on the first attempt. The repeat completed all twelve measurements.
 

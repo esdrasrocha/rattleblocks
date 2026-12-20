@@ -1,8 +1,10 @@
 # Compose a delivery check
 
-[Quick start](../README.md#start-from-a-zip) · [Test report](release-review.md) · [All rules](catalog.md)
+[Quick start](../README.md#run-it-from-a-clone) · [Test report](release-review.md) · [All rules](catalog.md)
 
 [Build a plan in the browser](https://esdrasrocha.github.io/rattleblocks/#builder) · [Run the example](../examples/pipeline.py) · [Rattle functions](../guard/src/lib.rt) · [Proofs](../guard/proofs/Lib.antt)
+
+Python composes the plan. The Rattle contract covers the comparison of each partition and the final decision over five supplied counts, not how Python or Spark compute them. See [what the proofs cover](#what-the-proofs-cover).
 
 A delivery can preserve both the row count and the total while moving money between days. This synthetic example moves a cent from Monday to Tuesday.
 

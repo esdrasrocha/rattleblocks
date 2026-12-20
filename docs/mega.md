@@ -1,6 +1,6 @@
 # Case study · Brazilian Mega-Sena
 
-[Quick start](../README.md#start-from-a-zip) · [Test report](release-review.md) · [All rules](catalog.md)
+[Quick start](../README.md#run-it-from-a-clone) · [Test report](release-review.md) · [All rules](catalog.md)
 
 A ticket is an unordered set of 6–20 distinct numbers between 1 and 60. A draw contains exactly six distinct numbers in the same range. See the official [CAIXA rules and prize counts](https://loterias.caixa.gov.br/Paginas/Mega-Sena.aspx) and [draw procedure](https://loterias.caixa.gov.br/Paginas/regras-sorteios.aspx). No ticket purchase, prediction, official validation or payout is involved.
 

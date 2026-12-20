@@ -1,6 +1,6 @@
 # A policy decision using synthetic metadata
 
-[Quick start](../README.md#start-from-a-zip) · [Test report](release-review.md) · [All rules](catalog.md)
+[Quick start](../README.md#run-it-from-a-clone) · [Test report](release-review.md) · [All rules](catalog.md)
 
 **Educational experiment, Python only.** Keep real passwords, credentials, hashes and user records out of this project. The example operates on invented facts. There is no authentication service, password storage, network lookup or Spark adapter.
 

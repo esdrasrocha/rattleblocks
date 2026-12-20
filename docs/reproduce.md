@@ -1,22 +1,23 @@
 # Reproduce v0.8.0
 
-[Quick start](../README.md#start-from-a-zip) · [Test report](release-review.md) · [All rules](catalog.md)
+[Quick start](../README.md#run-it-from-a-clone) · [Test report](release-review.md) · [All rules](catalog.md)
 
 Use the matching v0.8.0 checkout and wheel. The data generator needs only Python 3.10+ and the [tagged source](https://github.com/esdrasrocha/rattleblocks/tree/v0.8.0). Running the native code requires Linux x86-64 with AVX2, an executable filesystem and subprocess permission. Windows users can try a compatible x86-64 Linux installation under WSL. The [interactive demo](https://esdrasrocha.github.io/rattleblocks/#join) runs offline after downloading the release HTML.
 
-For the short demo, use the [five quick-start commands](../README.md#start-from-a-zip). The release ZIP keeps its original README. This guide includes the follow-up [test report](release-review.md) and revised instructions.
+For the short demo, use the [clone commands](../README.md#run-it-from-a-clone) or the [ZIP commands](../README.md#start-from-a-zip). The release ZIP keeps its original README. This guide includes the follow-up [test report](release-review.md) and revised instructions.
 
 ## From a ZIP
 
-| Download | Contents | Install command from the extracted folder |
+| Source | Contents | Install command from the project folder |
 | --- | --- | --- |
+| Git clone of `main` | Current guides and tests with the v0.8.0 rules | `python -m pip install -r requirements-demo.txt` with internet access |
 | [Demo ZIP](https://github.com/esdrasrocha/rattleblocks/releases/download/v0.8.0/rattleblocks-0.8.0-demo.zip) | Source, offline catalog, tests, generator and pinned Linux wheel | `python -m pip install --no-index -r requirements-offline.txt` |
 | [Source code ZIP](https://github.com/esdrasrocha/rattleblocks/archive/refs/tags/v0.8.0.zip) | Tagged source, examples and tests | `python -m pip install -r requirements-demo.txt` with internet access |
 | [Fixtures ZIP](https://github.com/esdrasrocha/rattleblocks/releases/download/v0.8.0/fixtures-v0.8.0.zip) | 1,365 synthetic rows and answers only | Extract separately and replay with either installation |
 
 For the release assets, put [SHA256SUMS](https://github.com/esdrasrocha/rattleblocks/releases/download/v0.8.0/SHA256SUMS) next to the downloaded files and run `sha256sum --check --ignore-missing SHA256SUMS` on Linux. Confirm an `OK` line for each file you plan to use. GitHub generates the source ZIP separately. It has no entry in this manifest.
 
-Extract the entire archive. Use the directory containing `README.md` and `tools/` as your working directory. Create and activate a virtual environment as shown in the [quick start](../README.md#start-from-a-zip). Keep the source folder and the downloaded wheel together in the demo. Only the optional proof build needs a Rattle compiler. If you prefer Git, use `git clone --depth 1 --branch v0.8.0 https://github.com/esdrasrocha/rattleblocks.git`, enter `rattleblocks` and follow the source ZIP instructions.
+Extract the entire archive. Use the directory containing `README.md` and `tools/` as your working directory. Create and activate a virtual environment as shown in the [quick start](../README.md#start-from-a-zip). Keep the source folder and the downloaded wheel together in the demo. Only the optional proof build needs a Rattle compiler. A Git clone installs the same way as the source ZIP. Clone `main` for the current guides and tests, or add `--depth 1 --branch v0.8.0` for the tagged files.
 
 The offline installation covers the core Python demo. Use the following checklist in order. The last command needs extra software.
 
@@ -62,7 +63,7 @@ python tools/fixtures.py replay out/companies
 python tools/reproduce.py --rows 2500
 ```
 
-The last command ran here with Python 3.12. All 32,500 synthetic rows matched. Replay checks output length, order, values and file digests in batches. A checksum can reveal an accidental edit relative to a trusted manifest. It cannot authenticate the manifest itself. The generator and implementation may share a mistaken assumption. Read the [independent SQL check](../tests/guards.py) and [document reference](../tests/check.py) alongside the examples.
+The last command ran here with Python 3.12, and later on a clone with Python 3.11 and 3.13. All 32,500 synthetic rows matched. Replay also prints the number of distinct inputs per rule. Several generators cycle through a few cases: at 2,500 rows, `ibge` and `cnab240` hold 8 distinct inputs each, `password_policy` 36 and `left_join` 105. Replay checks output length, order, values and file digests in batches. A checksum can reveal an accidental edit relative to a trusted manifest. It cannot authenticate the manifest itself. The generator and implementation may share a mistaken assumption. Read the [independent SQL check](../tests/guards.py) and [document reference](../tests/check.py) alongside the examples.
 
 **Prefer a download?** Get [fixtures-v0.8.0.zip](https://github.com/esdrasrocha/rattleblocks/releases/download/v0.8.0/fixtures-v0.8.0.zip) from the release. Compare its digest to [SHA256SUMS](https://github.com/esdrasrocha/rattleblocks/releases/download/v0.8.0/SHA256SUMS) and extract into a fresh folder.
 

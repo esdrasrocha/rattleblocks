@@ -1,6 +1,6 @@
 # Stream validation results from Python
 
-[Quick start](../README.md#start-from-a-zip) · [Test report](release-review.md) · [All rules](catalog.md)
+[Quick start](../README.md#run-it-from-a-clone) · [Test report](release-review.md) · [All rules](catalog.md)
 
 Use `iter_validate` for CPF, CNPJ, NF-e, IBGE, CNAB 240, GTIN and ISBN-13 when you can process results in order. The original `validate_many` returns a list. Both use the same native rules and preserve nulls and input order.
 

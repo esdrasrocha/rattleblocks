@@ -18,7 +18,7 @@ Run from the project root with `out/brcheck`, Python 3.10+ and GCC available. Th
 | Rattle | 37.50 ms | 60.26 ms |
 | CPython | 310.33 ms | 426.38 ms |
 
-Recorded medians from [the nine individual samples](native-local.json). The runner checks all 9,027 fixtures, warms up once per mode and rotates through permutations of execution order. Each timed sample includes process startup, reading stdin, validation, normal output buffering, writing stdout and collecting the response. Corpus generation, compilation and equality checks are outside the timer. The host was shared and timing varied across runs. This measures complete programs, including their I/O choices. It cannot isolate pure arithmetic speed.
+Recorded medians from [the nine individual samples](native-local.json). The runner checks every fixture in [tests/check.py](../tests/check.py), 9,027 when these medians were recorded, warms up once per mode and rotates through permutations of execution order. Each timed sample includes process startup, reading stdin, validation, normal output buffering, writing stdout and collecting the response. Corpus generation, compilation and equality checks are outside the timer. The host was shared and timing varied across runs. This measures complete programs, including their I/O choices. It cannot isolate pure arithmetic speed.
 
 ## Calling from a Python application
 

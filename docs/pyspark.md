@@ -1,6 +1,6 @@
 # Versioned decisions in PySpark
 
-[Quick start](../README.md#start-from-a-zip) · [Test report](release-review.md) · [All rules](catalog.md)
+[Quick start](../README.md#run-it-from-a-clone) · [Test report](release-review.md) · [All rules](catalog.md)
 
 [Run the local example](../examples/reuse_pyspark.py) to validate CPF and CNPJ in an initial delivery and reuse CPF decisions in the next one. This experiment uses PySpark 4.0.1 and two temporary Parquet snapshots. The script removes the snapshots on exit.
 

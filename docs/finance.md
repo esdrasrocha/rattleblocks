@@ -1,6 +1,6 @@
 # Financial arithmetic · Where did the last cent go?
 
-[Quick start](../README.md#start-from-a-zip) · [Test report](release-review.md) · [All rules](catalog.md)
+[Quick start](../README.md#run-it-from-a-clone) · [Test report](release-review.md) · [All rules](catalog.md)
 
 Divide 10,000 cents across three periods and round each share down. The total is 9,999. This component carries the remaining cent explicitly. It is a building block for two examples, principal amortization and straight-line depreciation.
 

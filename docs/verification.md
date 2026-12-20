@@ -1,6 +1,6 @@
 # Verify and build the rules
 
-[Quick start](../README.md#start-from-a-zip) · [Test report](release-review.md) · [All rules](catalog.md)
+[Quick start](../README.md#run-it-from-a-clone) · [Test report](release-review.md) · [All rules](catalog.md)
 
 To use the rules, [install the demo](../README.md#start-from-a-zip). To inspect how the proofs were checked, read the [build assumptions](#build-from-source). The following steps are for developers.
 
@@ -48,7 +48,7 @@ For a batch, use `./out/brcheck cpf < examples.txt` with one identifier per UTF-
 | `cnpj` | `11222333000181` | `11.222.333/0001-81` | Twelve ASCII digits and two check digits |
 | `cnpj` | `12abc34501de35` | `12.ABC.345/01DE-35` | Twelve ASCII letters or digits and two numeric check digits |
 
-The parser trims outer ASCII whitespace, uppercases ASCII letters and rejects repeated single-character IDs, misplaced punctuation and partially applied masks. Letters are valued by their uppercase ASCII code minus 48, so A is 17 and Z is 42. These are local parsing rules. Additional issuance restrictions are outside the experiment.
+The parser trims outer spaces, tabs, form feeds, carriage returns and line feeds, which is Rust's `trim_ascii` set. A vertical tab or a non-breaking space is not trimmed, unlike Python's `str.strip()`. The parser also uppercases ASCII letters and rejects repeated single-character IDs, misplaced punctuation and partially applied masks. Letters are valued by their uppercase ASCII code minus 48, so A is 17 and Z is 42. These are local parsing rules. Additional issuance restrictions are outside the experiment.
 
 ## How the pieces fit
 
@@ -109,7 +109,7 @@ The specification lists both weight rows explicitly. The implementation computes
 | Subtract 31 instead of 32 when uppercasing ASCII letters. | The byte normalization contract. | `wrong-case-fold.log` |
 | Skip the repeated-CPF check. | The type invariant rules out a value such as eleven zeros, even though the checksum matches. | `missing-repetition-check.log` |
 
-`./lab test` checks **4,389 CPF rows and 4,638 CNPJ rows**. It tries all 100 possible suffixes for each of five fixed bases, malformed masks, invalid character boundaries, leading zeros and 1,000 seeded examples per type with both masked and compact forms and two altered suffixes. The [reference calculation](../tests/check.py) walks right to left and uses `(10 * total % 11) % 10`. Proof checking happens at build time. A running program only evaluates the validation logic for the current input.
+`./lab test` checks **4,389 CPF rows and 4,641 CNPJ rows**. It tries all 100 possible suffixes for each of five fixed bases, malformed masks, invalid character boundaries, letters in the check-digit positions, leading zeros and 1,000 seeded examples per type with both masked and compact forms and two altered suffixes. The [reference calculation](../tests/check.py) walks right to left and uses `(10 * total % 11) % 10`. Proof checking happens at build time. A running program only evaluates the validation logic for the current input.
 
 ### Fourteen more rejected changes
 

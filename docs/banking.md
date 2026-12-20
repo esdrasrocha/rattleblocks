@@ -1,6 +1,6 @@
 # Case study · 100 million synthetic bank records
 
-[Quick start](../README.md#start-from-a-zip) · [Test report](release-review.md) · [All rules](catalog.md)
+[Quick start](../README.md#run-it-from-a-clone) · [Test report](release-review.md) · [All rules](catalog.md)
 
 A data team receives an individual customer snapshot. Which records need another look, and why? This Brazilian example composes the existing CPF constructor with an IBGE lookup and evidence checks. Every row can carry several findings. There is no transaction, credit decision, account blocking or live registry access.
 

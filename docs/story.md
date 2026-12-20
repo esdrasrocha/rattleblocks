@@ -1,6 +1,6 @@
 # The extra R$150
 
-[Quick start](../README.md#start-from-a-zip) · [Test report](release-review.md) · [All rules](catalog.md)
+[Quick start](../README.md#run-it-from-a-clone) · [Test report](release-review.md) · [All rules](catalog.md)
 
 *Esdras Rocha · A data engineer's experiment with Rattle*
 
@@ -20,7 +20,7 @@ Then I changed the implementation to let a second match slip through. The build 
 
 ## An invitation to review
 
-The [RattleBlocks marketplace](https://esdrasrocha.github.io/rattleblocks/#join) has thirteen experimental rules. You can run the synthetic fixtures with a small Python wheel, inspect the contracts, or rebuild them under the [documented trust assumptions](verification.md#build-from-source).
+The [RattleBlocks catalog](https://esdrasrocha.github.io/rattleblocks/#join) has thirteen experimental rules. You can run the synthetic fixtures with a small Python wheel, inspect the contracts, or rebuild them under the [documented trust assumptions](verification.md#build-from-source).
 
 The counterexample I most want is one that **passes the written contract but violates the business rule**. If you have one, [send a minimal synthetic example](https://github.com/esdrasrocha/rattleblocks/issues/new/choose). Include the expected answer, the reason and the policy version. That helps everyone who reuses the component.
 

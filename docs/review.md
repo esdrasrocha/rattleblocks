@@ -1,6 +1,6 @@
 # Three orders, zero customers, one passing check
 
-[Quick start](../README.md#start-from-a-zip) · [Test report](release-review.md) · [All rules](catalog.md)
+[Quick start](../README.md#run-it-from-a-clone) · [Test report](release-review.md) · [All rules](catalog.md)
 
 An experiment in specifying business intent with Rattle and AnTT. All inputs are synthetic. [Try the demo](https://esdrasrocha.github.io/rattleblocks/#join) · [Source](../examples/join.py) · [Proof](../guard/proofs/Lib.antt)
 
