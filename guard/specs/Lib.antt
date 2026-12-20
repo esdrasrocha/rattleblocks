@@ -1,4 +1,4 @@
-from Prim.Native.Nat use ℕ, ◌*◌
+from Prim.Native.Nat use ℕ, ◌*◌, ◌+◌
 from native.Bool use eqb, leb
 from std.Bool use Bool, cond, ◌&&◌
 
@@ -15,3 +15,18 @@ permitted size mfa_only status =
 -- A surviving row can still lack a match in the reference table.
 abbrev pub missingRows : ℕ → ℕ → ℕ
 missingRows left right = cond (eqb right 0) left 0
+
+-- The first field of the new projection must recover the v0.7.0 contract.
+abbrev pub projectedV2 : ℕ → ℕ → ℕ
+projectedV2 left right = cond (leb right 1) left (left * right)
+
+-- Total amounts use an injective unsigned encoding of signed integer cents.
+abbrev pub discrepancies : ℕ → ℕ → ℕ → ℕ → ℕ
+discrepancies n a m b = cond (eqb n m) 0 1 + cond (eqb a b) 0 2
+
+abbrev pub sameTotals : ℕ → ℕ → ℕ → ℕ → Bool
+sameTotals n a m b = eqb n m && eqb a b
+
+abbrev pub accepted : ℕ → ℕ → ℕ → ℕ → ℕ → Bool
+accepted rows invalid missing extra failed =
+    leb 1 rows && eqb invalid 0 && eqb missing 0 && eqb extra 0 && eqb failed 0

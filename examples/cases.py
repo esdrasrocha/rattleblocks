@@ -35,3 +35,6 @@ if __name__ == "__main__":
     assert left_join_rows([(2, 2), (1, 0)]) == [4, 1]
     assert password_policy([(15, False, Blocklist.CLEAR), (16, True, Blocklist.BLOCKED)]) == [True, False]
     print("left_join and password_policy passed")
+    from rattleblocks import Difference, reconcile_many
+    assert reconcile_many([(2, 23000, 2, 23001)]) == [Difference.CENTS]
+    print("reconcile passed")

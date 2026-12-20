@@ -41,9 +41,10 @@ def main():
     run("-m", "rattleblocks", "doctor")
     run("tools/sync_market.py", "--check")
     run("examples/cases.py")
+    run("examples/pipeline.py")
     run("examples/join.py")
     run("tools/join_demo.py", "--check")
-    for suite in ("public_api", "compatibility", "python_adapter", "quality", "finance", "mega_adapter", "guards", "fixtures_test", "contracts"):
+    for suite in ("public_api", "pipeline_test", "compatibility", "python_adapter", "quality", "finance", "mega_adapter", "guards", "fixtures_test", "contracts"):
         run(f"tests/{suite}.py")
     with tempfile.TemporaryDirectory() as work:
         path = str(Path(work) / "sample")

@@ -8,7 +8,7 @@ from itertools import islice
 from functools import lru_cache
 from pathlib import Path
 
-__version__ = "0.7.0"
+__version__ = "0.8.0"
 # Bump a policy only when accepted inputs or decisions change.
 RELEASE_SHA256 = "d04a9d9ef5db64657ce617cce4b2264b2456d7212afda88cd09c4fd4fac491d8"
 

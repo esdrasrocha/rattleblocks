@@ -37,7 +37,7 @@ case "${1:-test}" in
     compile
     python3 "$root/tests/check.py" "$root/out/brcheck"
     python3 "$root/tests/mega.py"
-    for suite in quality finance guards fixtures_test; do
+    for suite in quality finance guards fixtures_test pipeline_test; do
       PYTHONPATH="$root/python" python3 "$root/tests/$suite.py"
     done
     ;;

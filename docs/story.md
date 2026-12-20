@@ -18,13 +18,13 @@ Then I changed the implementation to let a second match slip through. The build 
 
 ## An invitation to review
 
-The [RattleBlocks marketplace](https://esdrasrocha.github.io/rattleblocks/#join) has twelve experimental rules. You can run the synthetic fixtures with a small Python wheel, inspect the contracts, or rebuild them under the [documented trust assumptions](verification.md#build-from-source).
+The [RattleBlocks marketplace](https://esdrasrocha.github.io/rattleblocks/#join) has thirteen experimental rules. You can run the synthetic fixtures with a small Python wheel, inspect the contracts, or rebuild them under the [documented trust assumptions](verification.md#build-from-source).
 
 The counterexample I most want is one that **passes the written contract but violates the business rule**. If you have one, [send a minimal synthetic example](https://github.com/esdrasrocha/rattleblocks/issues/new/choose). Include the expected answer, the reason and the policy version. That helps everyone who reuses the component.
 
 ## Short introduction for a technical community
 
-> I made R$150 appear in a three-order sales report by duplicating one customer. Then I used Rattle and AnTT to prove when a left join preserves row count, and checked the model against SQLite and local PySpark. This grew out of my work as a data engineer in Brazil, where the same validation rule often lives in several pipelines. Try the [ten-case demo](https://esdrasrocha.github.io/rattleblocks/#join) and inspect the [proof](https://github.com/esdrasrocha/rattleblocks/blob/v0.7.0/guard/proofs/Lib.antt). What assumption would you challenge first? Independent, experimental and fully synthetic.
+> I made R$150 appear in a three-order sales report by duplicating one customer. Then I used Rattle and AnTT to prove when a left join preserves row count, and checked the model against SQLite and local PySpark. This grew out of my work as a data engineer in Brazil, where the same validation rule often lives in several pipelines. Try the [ten-case demo](https://esdrasrocha.github.io/rattleblocks/#join) and inspect the [proof](https://github.com/esdrasrocha/rattleblocks/blob/v0.8.0/guard/proofs/Lib.antt). What assumption would you challenge first? Independent, experimental and fully synthetic.
 
 ## A one-minute demo
 

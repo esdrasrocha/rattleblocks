@@ -1,6 +1,6 @@
 # Component marketplace
 
-Use [one versioned wheel](../README.md#try-it-in-python) for all twelve first-party components. [Browse the manifest](../python/brdocs/catalog.json) or call `rattleblocks.catalog()` to inspect policy IDs, SHA-256 digests, proof scope, source contracts and test paths. This is an independent, curated prototype. It has no automated third-party installs.
+Use [one versioned wheel](../README.md#try-it-in-python) for all thirteen first-party components. [Browse the manifest](../python/brdocs/catalog.json) or call `rattleblocks.catalog()` to inspect policy IDs, SHA-256 digests, proof scope, source contracts and test paths. This is an independent, curated prototype. It has no automated third-party installs.
 
 ## Brazil
 
@@ -31,6 +31,7 @@ These seven profiles target Brazilian identifiers, domestic institutions and loc
 | `gtin` | `4006381333931` | Compact GTIN-8, GTIN-12, GTIN-13 or GTIN-14 aligned to fourteen digits |
 | `isbn13` | `9780306406157` | Compact thirteen-digit ISBN prefix 978/979 and shared checksum |
 | [`allocation`](finance.md) | `(10000, 0, 3)` | Exact integer allocation with residual for principal or depreciation |
+| [`reconcile`](pipeline.md) | `(1, 15000, 1, 14999)` | Compare signed cents and row counts for each partition. [Compose a plan](https://esdrasrocha.github.io/rattleblocks/#builder). |
 | [`left_join`](join.md) | `(2, 2)` | Project output and missing matches. [Compare two contracts](review.md) for a customer lookup. |
 | [`password_policy`](password-policy.md) | `(15, False, Blocklist.CLEAR)` | Decision from a synthetic length, MFA context and blocklist status. Python only. |
 
@@ -44,7 +45,7 @@ from rattleblocks import validate_many
 assert validate_many("gtin", ["4006381333931", "4006381333932"]) == [True, False]
 ```
 
-The seven string validators use `validate_many` in Python and `add_validation` in PySpark. Nulls stay null. The five structured components have dedicated Python entry points. All except the synthetic password policy have Spark adapters. See [all twelve working examples](../examples/cases.py), [Spark integration tests](../tests/spark_local.py) and [future cases](roadmap.md).
+The seven string validators use `validate_many` in Python and `add_validation` in PySpark. Nulls stay null. The six structured components have dedicated Python entry points. All except the synthetic password policy have Spark adapters. See [all thirteen working examples](../examples/cases.py), [Spark integration tests](../tests/spark_local.py) and [future cases](roadmap.md).
 
 ## Design a new component
 

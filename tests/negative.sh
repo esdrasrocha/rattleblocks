@@ -76,3 +76,7 @@ sed 's/status != 1/status == 2/' "$root/guard/src/lib.rt" > "$work/guard/src/lib
 reject guard:guard 'goal .*specs.permitted' unchecked-blocklist
 sed 's/if right > 0 { 0 } else { left }/if right > 0 { 0 } else { 0 }/' "$root/guard/src/lib.rt" > "$work/guard/src/lib.rt"
 reject guard:guard 'goal .*specs.missingRows' silent-missing-reference
+sed 's/if a == b { 0u8 } else { 2 }/if a == b { 0u8 } else { 0 }/' "$root/guard/src/lib.rt" > "$work/guard/src/lib.rt"
+reject guard:guard 'goal .*specs.discrepancies' ignore-cents
+sed 's/(failed == 0)/(failed <= 1)/' "$root/guard/src/lib.rt" > "$work/guard/src/lib.rt"
+reject guard:guard 'goal .*specs.accepted' one-bad-partition

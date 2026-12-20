@@ -6,7 +6,7 @@ from Prim.Native.Nat use ℕ, ◌+◌
 from std.Bool use Bool, true, ◌&&◌
 from native.Bool use leb, eqb
 from std.Path use refl, ◌≡◌
-from Rattle.guard.specs use outputRows, missingRows
+from Rattle.guard.specs use outputRows, missingRows, projectedV2, discrepancies, sameTotals
 
 pub data Groups : Type 0 where
     empty : Groups
@@ -56,3 +56,16 @@ covers-all (group l r tail) ok =
     let rest : exactlyOne tail ≡ true = grind_qf in
     let step : missingRows l r ≡ 0 = grind_qf in
     grind_qf only (step, covers-all tail rest)
+
+-- Projection compatibility over all natural counts, including an empty group.
+pub compatible-projection : (l r : ℕ) → projectedV2 l r ≡ outputRows l r
+compatible-projection l r = grind_qf
+
+-- Forgetting the two reason bits recovers exact equality of both summaries.
+pub compatible-verdict : (n a m b : ℕ) →
+    eqb (discrepancies n a m b) 0 ≡ sameTotals n a m b
+compatible-verdict n a m b = grind_qf
+
+-- Two agreeing summaries can be combined without losing the equality.
+pub merge-counts : (a b c d : ℕ) → a ≡ b → c ≡ d → a + c ≡ b + d
+merge-counts a b c d p q = grind_qf

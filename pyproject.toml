@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "rattle-br-docs"
-version = "0.7.0"
+version = "0.8.0"
 description = "RattleBlocks — experimental Rattle contracts for Python and PySpark"
 requires-python = ">=3.10"
 license = "MIT"

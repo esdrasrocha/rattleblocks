@@ -41,7 +41,7 @@ These are ideas only. They do not ship in the current wheel.
 | Global | Price and SAC schedules | Define rounding per period, interest convention, final adjustment, zero-rate behavior and principal conservation. |
 | Global | Compound interest and bond accrual | Fix scale, day-count convention, supported rates and overflow bounds. Prove a bound on cumulative rounding error. |
 | Global | Deterministic deduplication | Extend the [left join model](join.md) with composite keys, explicit ordering, conflict reporting and effective dates. [Coverage checks](review.md) shipped in v0.7.0. |
-| Global | Source-to-target reconciliation | Prove count and sum composition across partitions. A matching digest alone cannot prove equality of arbitrary datasets. |
+| Global | Row-level reconciliation | Extend [the partition checks](pipeline.md) to compare stable keys and values even when aggregate counts and sums agree. |
 | Global | Name similarity | Verify edit distance on a specified normalization. Similarity alone cannot identify an individual. |
 | Global | [ISO 6346](https://www.iso.org/standard/83558.html) | Identify malformed freight container codes before a logistics join. |
 

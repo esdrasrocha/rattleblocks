@@ -7,7 +7,7 @@ Use Bash on x86-64 Linux with AVX2. Plan for 16 GiB of memory, about 20 GB of fr
 The quick path trusts a **third-party compiler and precomputed upstream proof results** from [rattleup](https://github.com/mikamika06/rattleup/releases/tag/rattle-3237c1496). Review [setup-community](../setup-community) before opting in. The archive alone is about 882 MiB. The script pins the source revision and checks SHA-256 hashes. These identify the expected files and do not authenticate their publisher. A [source build](#build-from-source) is also available.
 
 ```bash
-git clone --branch v0.7.0 https://github.com/esdrasrocha/rattleblocks.git
+git clone --branch v0.8.0 https://github.com/esdrasrocha/rattleblocks.git
 cd rattleblocks
 ./setup-community --trust-community-build
 source ./out-env.sh
@@ -62,6 +62,8 @@ To use the types in another Rattle target in the same workspace, add `"//brdocs/
 
 ## What Rattle checks
 
+The [pipeline proofs](pipeline.md#what-the-proofs-cover) cover the old and new join expressions, partition comparison and the final decision. The document proofs below cover CPF and CNPJ.
+
 The [specification](../documents/specs/Lib.antt) describes the accepted text. The [Rattle library](../documents/src/lib.rt) declares the contracts, and the [AnTT proofs](../documents/proofs/Lib.antt) supply the arguments the automatic tactic needs. The library is marked `#![total]`. The checks apply to all inputs in the contracts, subject to the [toolchain assumptions](#build-from-source).
 
 | Component | Guarantee |
@@ -103,9 +105,9 @@ The specification lists both weight rows explicitly. The implementation computes
 
 `./lab test` checks **4,389 CPF rows and 4,638 CNPJ rows**. It tries all 100 possible suffixes for each of five fixed bases, malformed masks, invalid character boundaries, leading zeros and 1,000 seeded examples per type with both masked and compact forms and two altered suffixes. The [reference calculation](../tests/check.py) walks right to left and uses `(10 * total % 11) % 10`. Proof checking happens at build time. A running program only evaluates the validation logic for the current input.
 
-### Twelve more rejected changes
+### Fourteen more rejected changes
 
-The original six document checks are joined by twelve additional temporary mutations. The negative harness also rejects a wrong quadra multiplier, allowing 61 on a ticket, excluding the CNAB header, allowing a thirteenth month on an invoice, reversing IBGE equality, changing a GTIN weight, allowing a different ISBN prefix, colliding bank issue bits and discarding the allocation remainder. Three [guard](../guard/src/lib.rt) mutations skip a second matching row, accept an unavailable blocklist result or count missing references as zero. See `missed-duplicate.log`, `unchecked-blocklist.log` and `silent-missing-reference.log`. Each requires a named failure. These checks challenge the implementation while holding the specifications fixed.
+The original six document checks are joined by fourteen additional temporary mutations. The negative harness also rejects a wrong quadra multiplier, allowing 61 on a ticket, excluding the CNAB header, allowing a thirteenth month on an invoice, reversing IBGE equality, changing a GTIN weight, allowing a different ISBN prefix, colliding bank issue bits and discarding the allocation remainder. Three [guard](../guard/src/lib.rt) mutations skip a second matching row, accept an unavailable blocklist result or count missing references as zero. See `missed-duplicate.log`, `unchecked-blocklist.log` and `silent-missing-reference.log`. Two further mutations ignore a difference in cents or accept one failed partition. See `ignore-cents.log` and `one-bad-partition.log`. Each requires a named failure. These checks challenge the implementation while holding the specifications fixed.
 
 To check the packaged release, install the [matching wheel](../README.md#try-it-in-python) in a clean environment and run `python tools/reproduce.py`. This replays integration checks without rebuilding proofs.
 

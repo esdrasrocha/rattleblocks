@@ -9,6 +9,8 @@
 | 3 | Null replaced by a value | Pass | Evaluate |
 | 4 | New event | Fail | Evaluate |
 
+To compose these checks with a join and reconciliation, see the [PySpark delivery example](pipeline.md#pyspark).
+
 ## Environment
 
 The wheel and native executables require Linux x86-64 with AVX2, Python 3.10+ and permission to run subprocesses. The driver checks the native digest and sends the executable to workers. Each worker verifies the bytes, writes a temporary executable and processes a batch. Keep execution controls in place. All integration tests here used local Spark.
@@ -47,7 +49,7 @@ For production, choose a unique, increasing evaluation version per key and docum
 
 ## Reproduce locally
 
-Use the v0.7.0 release, Python 3.12 and Java 21. The example runs on two local Spark threads. Start in the repository root with a new virtual environment.
+Use the v0.8.0 release, Python 3.12 and Java 21. The example runs on two local Spark threads. Start in the repository root with a new virtual environment.
 
 ```bash
 python -m pip install -r requirements-demo.txt

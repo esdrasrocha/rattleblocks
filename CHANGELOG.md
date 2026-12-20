@@ -1,5 +1,13 @@
 # Release history
 
+## [0.8.0](https://github.com/esdrasrocha/rattleblocks/releases/tag/v0.8.0) · Compose a pipeline
+
+- Start without Git using the [demo ZIP](docs/reproduce.md#from-a-zip). It includes the wheel and its pinned installation command.
+- [Build a plan](https://esdrasrocha.github.io/rattleblocks/#builder) with optional document and lookup checks. Compare row counts and integer cents by partition in Python or local PySpark.
+- [Review the proof](docs/pipeline.md#what-the-proofs-cover) that the revised join projection agrees with the v0.7.0 definition for all natural count pairs. Existing policy identifiers are unchanged. Record the new build and reevaluate cached decisions when required.
+- Run `python examples/pipeline.py` to catch a one-cent shift despite equal batch totals. The wheel adds one catalog entry, `reconcile`, and a final acceptance rule for composed plans.
+- The release remains experimental. Rattle checks the specified computations. Python and PySpark collect the inputs to those computations and are tested separately.
+
 ## [0.7.0](https://github.com/esdrasrocha/rattleblocks/releases/tag/v0.7.0) · RattleBlocks
 
 - Use `rattleblocks` or `rattleblocks.spark` in new projects. The same wheel provides the earlier `brdocs` imports. The pip distribution and existing business policy IDs retain their original names. Use the [pinned release URL](requirements-demo.txt) to upgrade.

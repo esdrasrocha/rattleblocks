@@ -16,6 +16,8 @@ SHA = hashlib.sha256(BINARY.read_bytes()).hexdigest()
 def main(spark):
     from spark_join import main as check_join
     check_join(spark)
+    from spark_pipeline import main as check_pipeline
+    check_pipeline(spark)
     rows = [
         (0, "100.000.987-44", "12.ABC.345/01DE-35", True, True),
         (1, "10000098745", "12abc34501de36", False, False),

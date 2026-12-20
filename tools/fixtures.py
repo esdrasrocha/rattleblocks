@@ -72,6 +72,10 @@ def sample(key, i, rng):
         opening, n = rng.randint(0, 100000000), rng.randint(1, 360)
         floor = rng.randint(0, opening)
         return [opening, floor, n], [*divmod(opening - floor, n), n, floor]
+    elif key == "reconcile":
+        n, a = rng.randint(1, 100000), rng.randint(-10**10, 10**10)
+        case = i % 4
+        return [n, a, n + (case & 1), a - (case >> 1)], case
     elif key == "left_join":
         left, right = rng.randint(0, 20), i % 5
         # Explicitly enumerate the small Cartesian product, including the unmatched row.
@@ -125,6 +129,9 @@ def evaluate(key, rows):
         return [list(v) for v in allocate_many(inputs)]
     if key == "bank_pf":
         return [int(v) for v in assess_many(inputs)]
+    if key == "reconcile":
+        from rattleblocks import reconcile_many
+        return list(map(int, reconcile_many(inputs)))
     if key == "left_join":
         return left_join_rows(inputs)
     if key == "password_policy":
