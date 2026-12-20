@@ -1,0 +1,21 @@
+//! Two small decision functions for use at system boundaries.
+#![total]
+
+/// Project the contribution of one key to a SQL left equijoin.
+/// Inputs are row counts, never keys. Each product fits in u64.
+pub fn left_rows(left: u32, right: u32) -> u64
+    ensures exact { result ≡ specs.outputRows left right }
+    ensures preserved { right ≤ 1 → result ≡ left }
+    ensures grows { 0 < left → 1 < right → left < result }
+{
+    if right < 2 { return left as u64; }
+    (left as u64) * (right as u64)
+}
+
+/// A policy simulation over supplied facts. No secrets enter this function.
+pub fn permitted(size: u32, mfa_only: bool, status: u8) -> bool
+    ensures decision { result ≡ specs.permitted size mfa_only status }
+{
+    if status != 1 { return false; }
+    if mfa_only { size >= 8 } else { size >= 15 }
+}

@@ -13,7 +13,7 @@ class Integration(unittest.TestCase):
     def test_catalog(self):
         manifest = catalog()
         self.assertEqual(manifest["package"], __version__)
-        self.assertEqual(set(manifest["rules"]), set(POLICY) | {"mega_sena", "bank_pf", "allocation"})
+        self.assertEqual(set(manifest["rules"]), set(POLICY) | {"mega_sena", "bank_pf", "allocation", "left_join", "password_policy"})
         for name, item in manifest["rules"].items():
             if name in POLICY:
                 self.assertEqual(item["policy"], POLICY[name])

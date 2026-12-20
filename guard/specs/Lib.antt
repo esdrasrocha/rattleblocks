@@ -1,0 +1,13 @@
+from Prim.Native.Nat use ℕ, ◌*◌
+from native.Bool use eqb, leb
+from std.Bool use Bool, cond, ◌&&◌
+
+-- Under SQL equality an unmatched left row survives exactly once.
+abbrev pub outputRows : ℕ → ℕ → ℕ
+outputRows left right = left * cond (eqb right 0) 1 right
+
+-- 1 means a complete blocklist lookup returned clear.
+-- Any other status, including unavailable and unknown, is not a pass.
+abbrev pub permitted : ℕ → Bool → ℕ → Bool
+permitted size mfa_only status =
+    eqb status 1 && leb (cond mfa_only 8 15) size

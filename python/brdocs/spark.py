@@ -208,3 +208,49 @@ def add_allocation(df, opening="opening", residual="residual", periods="periods"
     return (df.withColumn("allocation", calculate(line))
             .withColumn("allocation_policy", F.lit(RULE["policy"]))
             .withColumn("allocation_rule", F.lit(f"brdocs/{__version__}/allocation/{digest}")))
+
+
+def left_join_impact(left, right, key):
+    """Return one projection per distinct left key under ordinary SQL equality."""
+    from decimal import Decimal
+    import pandas as pd
+    from pyspark.sql import functions as F
+    from pyspark.sql.types import ByteType, ShortType, IntegerType, LongType, StringType
+    from .guard import RULE, _compute
+
+    if not isinstance(key, str) or not key or "." in key or "`" in key:
+        raise ValueError("Expected one top-level key")
+    for frame in (left, right):
+        if key not in frame.columns or [c.casefold() for c in frame.columns].count(key.casefold()) != 1:
+            raise ValueError("Both inputs must have an unambiguous key with the same name")
+    kind = left.schema[key].dataType
+    if kind != right.schema[key].dataType or not isinstance(
+            kind, (ByteType, ShortType, IntegerType, LongType, StringType)):
+        raise TypeError("Use identical integer or string key types on both sides")
+
+    # Aggregate first. Right-only groups cannot change the left result.
+    lhs = left.select(left[key].alias("join_key")).groupBy("join_key").agg(
+        F.count(F.lit(1)).alias("left_rows"))
+    rhs = right.select(right[key].alias("join_key")).filter(F.col("join_key").isNotNull())
+    rhs = rhs.groupBy("join_key").agg(F.count(F.lit(1)).alias("right_matches"))
+    counts = lhs.join(rhs, "join_key", "left").fillna(0, subset=["right_matches"])
+    digest = RULE["sha256"]
+    image = _verified_image(_bundled("brguard", digest), digest)
+
+    @F.pandas_udf("decimal(20,0)")
+    def project(batches: Iterator[tuple[pd.Series, pd.Series]]) -> Iterator[pd.Series]:
+        if hashlib.sha256(image).hexdigest() != digest:
+            raise RuntimeError("brguard worker digest mismatch")
+        with tempfile.TemporaryDirectory(prefix="brguard-") as work:
+            exe = Path(work) / "brguard"
+            exe.write_bytes(image)
+            exe.chmod(0o700)
+            for a, b in batches:
+                groups = zip(a.tolist(), b.tolist(), strict=True)
+                values = _compute(groups, "join", 10000, exe)
+                yield pd.Series([Decimal(v) for v in values], dtype=object, index=a.index)
+
+    return (counts.withColumn("projected_rows", project("left_rows", "right_matches"))
+            .withColumn("extra_rows", F.col("projected_rows") - F.col("left_rows"))
+            .withColumn("join_policy", F.lit(RULE["policy"]))
+            .withColumn("join_rule", F.lit(f"brdocs/{__version__}/left_join/{digest}")))

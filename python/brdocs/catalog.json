@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "package": "0.5.0",
+  "package": "0.6.0",
   "rattle_commit": "3237c1496bb7566637d2bacf51c67d8c984d4e56",
   "rules": {
     "cpf": {
@@ -162,6 +162,36 @@
       "region": "Global",
       "title": "Cent allocation",
       "use_case": "SAC principal and depreciation"
+    },
+    "left_join": {
+      "policy": "brdocs/left_join/v1",
+      "executable": "brguard",
+      "sha256": "8e774c7905f130ed6940e4e7b5d2d7af664bd7fad7324bba452bb405e0c04e96",
+      "contract_files": [
+        "guard/specs/Lib.antt"
+      ],
+      "verified_scope": "Output per key and preservation of total rows under unique matching right keys",
+      "tests": "tests/guards.py",
+      "python": "brdocs.guard.left_join_rows",
+      "spark": "brdocs.spark.left_join_impact",
+      "region": "Global",
+      "title": "Left join",
+      "use_case": "Row multiplication"
+    },
+    "password_policy": {
+      "policy": "brdocs/password_policy/v1",
+      "executable": "brguard",
+      "sha256": "8e774c7905f130ed6940e4e7b5d2d7af664bd7fad7324bba452bb405e0c04e96",
+      "contract_files": [
+        "guard/specs/Lib.antt"
+      ],
+      "verified_scope": "Length thresholds and fail-closed decision from supplied blocklist status and MFA context",
+      "tests": "tests/guards.py",
+      "python": "brdocs.guard.password_policy",
+      "spark": null,
+      "region": "Global",
+      "title": "Password policy",
+      "use_case": "Synthetic authentication metadata"
     }
   }
 }

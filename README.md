@@ -1,68 +1,100 @@
 ![Rattle BR Docs · One rule, many pipelines](docs/banner.svg)
 
-# Rattle BR Docs · Verified components for data engineering
+# Rattle BR Docs
 
-[**Explore the rule marketplace**](https://esdrasrocha.github.io/rattle-br-docs/) · [Install v0.5.0](https://github.com/esdrasrocha/rattle-br-docs/releases/tag/v0.5.0) · [Examples](examples/cases.py) · [Proofs](docs/verification.md) · [Roadmap](docs/roadmap.md)
+[**Try the interactive demo**](https://esdrasrocha.github.io/rattle-br-docs/#join) · [Browse 12 rules](docs/catalog.md) · [Download v0.6.0](https://github.com/esdrasrocha/rattle-br-docs/releases/tag/v0.6.0) · [Reproduce the results](docs/reproduce.md) · [Read the proofs](docs/verification.md)
 
-What happens when a bank receives 100 million customer records, a lottery ticket has twenty numbers or a loan leaves one cent unallocated? This project turns each problem into a small [Rattle](https://github.com/anthropics/rattle) component with a mathematical contract, tests and a versioned artifact.
+**How can R$230 in orders turn into R$380 after a single `LEFT JOIN`?** A customer appears twice in the lookup table. Both of their orders now appear twice in the report.
 
-**Seven Brazilian cases and three global components.** One 433 KiB Linux wheel includes the native executables. Consumers need no compiler, proof assistant or API key. Browse the [catalog in Markdown](docs/catalog.md) or download the [offline marketplace](https://github.com/esdrasrocha/rattle-br-docs/releases/download/v0.5.0/index.html).
+| Customer | Original orders | Matches | Output rows | Reported total |
+| --- | ---: | ---: | ---: | ---: |
+| A | R$100 + R$50 | 2 | 4 | R$300 |
+| B | R$80 | 0 | 1 | R$80 |
+| **Total** | **R$230** | | **5** | **R$380** |
+
+[Change the number of matches](https://esdrasrocha.github.io/rattle-br-docs/#join) or [run the SQLite experiment](examples/join.py). Rattle predicts the row count from key frequencies. SQLite runs the join and measures the money. The [proof](guard/proofs/Lib.antt) explains why at most one match per left key preserves the total row count.
+
+> **Experimental research project.** The contracts cover specific functions under stated assumptions. Python, SQL, Spark and the business definition need separate review. Use synthetic data. This independent project has no production certification or official endorsement.
+
+## Why I built it
+
+I'm [Esdras Rocha](https://github.com/esdrasrocha), a data engineer in Brazil. I keep running into the same validation rules in SQL procedures, Python functions and Spark jobs. When one copy changes, which answer should a dashboard trust?
+
+I started with Brazilian CPF and CNPJ check digits. My goal is a shared place where a team can **read a rule, inspect exactly what was proved, pin a version and reuse it across pipelines**. In this experimental [marketplace](https://esdrasrocha.github.io/rattle-br-docs/), each component has a contract, a test suite, an executable digest and a working example. All 12 run from Python. Eleven have PySpark adapters.
 
 ## Try it in Python
 
-Use x86-64 Linux with AVX2, Python 3.10+ and permission to execute native processes. Read the [toolchain assumptions](docs/verification.md#build-from-source) before use.
+Use Python 3.10+ on Linux x86-64 with AVX2 and permission to run native executables. The 492 KiB wheel bundles five executables. Consumers can skip compiler setup. Review the [build assumptions](docs/verification.md#build-from-source) before installing.
 
 ```bash
-python -m pip install "https://github.com/esdrasrocha/rattle-br-docs/releases/download/v0.5.0/rattle_br_docs-0.5.0-py3-none-linux_x86_64.whl#sha256=3252c66c25c81825062db84431417554f6ebb8652ef475c5021b9aedafc3fc4b"
+python -m pip install "https://github.com/esdrasrocha/rattle-br-docs/releases/download/v0.6.0/rattle_br_docs-0.6.0-py3-none-linux_x86_64.whl#sha256=0cb548738a5d0802541a84b326b9591b3727295e51d88fc7a206dcfb02a8fbbd"
 ```
 
 ```python
-from brdocs import catalog, validate_many
-from brdocs.finance import allocate_many
+from brdocs import validate_many
+from brdocs.guard import left_join_rows
 
-print(catalog()["rules"].keys())
+# Two orders for A with two matches, one order for B with none.
+assert left_join_rows([(2, 2), (1, 0)]) == [4, 1]
 assert validate_many("cpf", ["100.000.987-44", "10000098745", None]) == [True, False, None]
 assert validate_many("cnpj", ["12.ABC.345/01DE-35", "11222333000181"]) == [True, True]
-assert validate_many("ibge", ["41:4106902", "42:4106902"]) == [True, False]
-
-plan = allocate_many([(10_000, 0, 3)])[0]
-assert list(plan.amounts()) == [3334, 3333, 3333]
 ```
 
-## Pick a case
+[All 12 examples](examples/cases.py) · [Offline catalog](https://github.com/esdrasrocha/rattle-br-docs/releases/download/v0.6.0/index.html) · [Versioned manifest](python/brdocs/catalog.json)
 
-| Scope | Components | What makes the problem interesting |
+## Run the experiment yourself
+
+From a fresh directory on a supported machine, use the pinned tag and wheel. After installation, the default suite works offline.
+
+```bash
+git clone --depth 1 --branch v0.6.0 https://github.com/esdrasrocha/rattle-br-docs.git
+cd rattle-br-docs
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements-demo.txt
+python examples/join.py
+python tools/reproduce.py
+```
+
+Expect `PASS v0.6.0 · 12 rules · 105 rows per rule`. To keep the inputs, [generate JSONL files](docs/reproduce.md) with expected results or [download 1,260 synthetic examples](https://github.com/esdrasrocha/rattle-br-docs/releases/download/v0.6.0/fixtures-v0.6.0.zip). Generating them only needs Python and the source tree.
+
+## Choose a rule
+
+| Scope | Cases | Question |
 | --- | --- | --- |
-| Brazil | [CPF and CNPJ](docs/catalog.md) | Preserve leading zeros and alphanumeric company IDs across two check digits. |
-| Brazil | [Bank customer screening](docs/banking.md) | Combine CPF, name reference, municipality and income evidence. Keep every finding. |
-| Brazil | [NF-e, IBGE and CNAB 240](docs/catalog.md) | Reuse the CNPJ constructor, pin a reference table and reconcile file totals. |
-| Brazil | [Mega-Sena](docs/mega.md) | Count winning six-number subsets without enumerating every combination. |
-| Global | [GTIN and ISBN-13](docs/catalog.md) | Share one checksum across retail and books with an additional prefix check. |
-| Global | [Cent allocation](docs/finance.md) | Preserve principal and residual exactly for SAC principal and depreciation examples. |
+| Brazil | [CPF and CNPJ](docs/catalog.md#brazil) | Do the check digits match, including alphanumeric CNPJ? |
+| Brazil | [Bank customer checks](docs/banking.md) | Can a pipeline reuse CPF and keep each data quality finding? |
+| Brazil | [NF-e, IBGE and CNAB 240](docs/catalog.md#brazil) | Does an invoice key, location or trailer count fit the supported profile? |
+| Brazil | [Mega-Sena](docs/mega.md) | How many six-number subsets qualify for each prize tier? |
+| Global | [Left join](docs/join.md) | Which keys would multiply the rows? |
+| Global | [Cent allocation](docs/finance.md) | Can we divide principal or depreciation without losing a cent? |
+| Global | [GTIN and ISBN-13](docs/catalog.md#global) | Can two standards reuse one checksum? |
+| Global | [Password policy simulation](docs/password-policy.md) | Do three synthetic facts satisfy a decision rule? Python only. |
+
+A passing checksum cannot establish registration or ownership. No real records were checked with Receita Federal. No authority, including Banco Central, CAIXA or GS1, validated these rules.
 
 ## Reuse in Spark
 
 ```python
-from brdocs.spark import add_validation, add_bank
+from brdocs.spark import add_validation, left_join_impact
+
+impact = left_join_impact(orders, customers, "customer_id")
+if impact.where("extra_rows > 0").limit(1).count():
+    raise ValueError("Customer lookup would multiply orders")
 
 silver = add_validation(bronze, "cnpj", "cnpj")
-screened = add_bank(joined_customers, reference_version="synthetic-v1")
 ```
 
-The first call preserves the source and adds `cnpj_valid`, `cnpj_policy` and `cnpj_rule`. Persist them together under a stable key. [The notebook](examples/databricks.py) shows how to keep history and use `can_reuse` to recheck only changed inputs or stale versions. Composite rules also depend on their reference snapshot or draw. [Cluster guide](docs/databricks.md) · [Machine-readable manifest](python/brdocs/catalog.json).
+Run the check and join against the same frozen inputs. The [join guide](docs/join.md) explains nulls and shuffle costs. The second example keeps the input and adds `cnpj_valid`, `cnpj_policy` and `cnpj_rule`. The [Databricks notebook](examples/databricks.py) shows how to store history and reuse decisions for unchanged inputs under trusted versions. Tests ran on [local PySpark](docs/databricks.md). Managed Databricks remains untested.
 
-## Reproduce the experiments
+## Evidence and limits
 
-| Local experiment | Volume | Elapsed | Evidence |
-| --- | ---: | ---: | --- |
-| Native bank screening with input generation and result checks | 100 million distinct synthetic CPF bases | 123.504 s | [One timed run](docs/banking.md) |
-| Native Mega-Sena scoring | 1.05 million synthetic tickets | 0.993 s | [Median of three](docs/mega.md) |
-| Earlier local Spark experiment with CPF/CNPJ | 100 million rows from a repeated pool | 31.251 s | [One run per path](benchmarks/pipeline.md) |
+- **Formal checks** · [Rattle](https://github.com/anthropics/rattle) and AnTT check the contracts at build time. [17 deliberate mistakes](docs/verification.md#break-it-on-purpose) were rejected by the build, including a lost cent and a missed duplicate. The build used a pinned community compiler and cached upstream results.
+- **Integration tests** · [30,000 synthetic rows](docs/reproduce.md) matched expected results across 12 rules. The join projection also agreed with SQLite across 256 seeded batches and with local Spark on the [edge cases](tests/spark_join.py).
+- **Earlier local measurements** · [100 million synthetic bank records in 123.504 s](docs/banking.md), [1.05 million tickets in 0.993 s](docs/mega.md) and [100 million Spark rows from a repeated pool in 31.251 s](benchmarks/pipeline.md). Different inputs, timers and hardware make the numbers workload-specific. See [C and Python baselines](benchmarks/README.md).
 
-All three agreed with the expected outputs. Different workloads and timers make the rows unsuitable for direct speed comparisons. [C and Python comparisons](benchmarks/README.md) · [PostgreSQL, local HTTP, pandas and Spark](benchmarks/pipeline.md). No managed Databricks run or production records were used.
+## Help improve a rule
 
-## Break a proof on purpose
+Can you find an input where our specification gives the wrong business answer? [Send a synthetic counterexample](https://github.com/esdrasrocha/rattle-br-docs/issues/new/choose), [design a contract](docs/catalog.md#design-a-new-component) or [contribute a test](CONTRIBUTING.md). The most useful review starts with the definition.
 
-Change `[amount / periods, amount % periods]` to `[amount / periods, 0]` in a temporary copy. The [financial contract](finance/src/lib.rt) requires `periods × base + extra + residual = opening`. The build rejects the lost cent. [Run all 15 negative experiments](docs/verification.md#break-it-on-purpose) or [generate a new contract](docs/catalog.md#design-a-new-component).
-
-**Research scope.** Proofs cover specified Rattle functions. Python, Spark, external data, CLI framing and storage require separate tests. No Receita Federal, Banco Central, CAIXA, GS1 or other authority verified or endorsed these results. Offline checks cannot establish registration, ownership, compliance, entitlement or authenticity. Upstream is an experimental research release. [MIT](LICENSE) applies to original code. Upstream software and data retain their own terms.
+[Project story](docs/story.md) · [Roadmap](docs/roadmap.md) · [Release notes](CHANGELOG.md) · [MIT for original code](LICENSE). Upstream code and reference data retain their own terms.

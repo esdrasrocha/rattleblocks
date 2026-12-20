@@ -1,20 +1,21 @@
 """Local integration test. Run with the wheel installed on driver and workers."""
 import hashlib
-from pathlib import Path
 import tempfile
 
 from pyspark.sql import SparkSession
 
-from brdocs import POLICY, RELEASE_SHA256, __version__
+from brdocs import POLICY, RELEASE_SHA256, __version__, _bundled
 from brdocs.spark import add_allocation, add_bank, add_mega, add_validation, can_reuse, rule_id
 from pyspark.sql import functions as F
 
-BINARY = Path("out/brcheck").resolve()
+BINARY = _bundled()
 # Only this local test uses a self-computed digest. Deployments pin an approved one.
 SHA = hashlib.sha256(BINARY.read_bytes()).hexdigest()
 
 
 def main(spark):
+    from spark_join import main as check_join
+    check_join(spark)
     rows = [
         (0, "100.000.987-44", "12.ABC.345/01DE-35", True, True),
         (1, "10000098745", "12abc34501de36", False, False),

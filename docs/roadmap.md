@@ -40,7 +40,7 @@ These are ideas only. They do not ship in the current wheel.
 | Brazil | NF-e extension | Support CPF issuers as a separate profile and prove the mapping from raw bytes to each field. |
 | Global | Price and SAC schedules | Define rounding per period, interest convention, final adjustment, zero-rate behavior and principal conservation. |
 | Global | Compound interest and bond accrual | Fix scale, day-count convention, supported rates and overflow bounds. Prove a bound on cumulative rounding error. |
-| Global | Many-to-one left join and deduplication | A unique right-hand key preserves left row count. Specify null semantics and deterministic tie-breaking first. |
+| Global | Deterministic deduplication | Extend the [left join model](join.md) with composite keys, explicit ordering, conflict reporting and a coverage check for unmatched keys. |
 | Global | Source-to-target reconciliation | Prove count and sum composition across partitions. A matching digest alone cannot prove equality of arbitrary datasets. |
 | Global | Name similarity | Verify edit distance on a specified normalization. Similarity alone cannot identify an individual. |
 | Global | [ISO 6346](https://www.iso.org/standard/83558.html) | Identify malformed freight container codes before a logistics join. |

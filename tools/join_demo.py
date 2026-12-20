@@ -1,0 +1,16 @@
+"""Build the five real SQLite/Rattle observations displayed by the offline marketplace."""
+import json
+from pathlib import Path
+import sys
+
+root = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(root / "examples"))
+from join import experiment
+
+target = root / "docs/join-demo.json"
+result = json.dumps([experiment(i) for i in range(5)], indent=2) + "\n"
+if "--check" in sys.argv:
+    if target.read_text() != result:
+        raise SystemExit("Refresh with python3 tools/join_demo.py")
+else:
+    target.write_text(result)

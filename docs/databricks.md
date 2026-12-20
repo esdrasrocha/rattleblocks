@@ -4,7 +4,7 @@
 
 ## Install once per environment
 
-1. Download the [v0.5.0 wheel](https://github.com/esdrasrocha/rattle-br-docs/releases/tag/v0.5.0), verify the digest against the [pinned install command](../README.md#try-it-in-python) and place it in an approved read-only volume. The same file works in multiple projects.
+1. Download the [v0.6.0 wheel](https://github.com/esdrasrocha/rattle-br-docs/releases/tag/v0.6.0), verify the digest against the [pinned install command](../README.md#try-it-in-python) and place it in an approved read-only volume. The same file works in multiple projects.
 2. Use dedicated Linux x86-64 compute with AVX2, Python 3.10+, pandas and PyArrow on driver and workers. Install the wheel as a cluster library or edit the notebook's `%pip` path. Restart Python after notebook installation.
 3. Run the synthetic smoke test first. The driver verifies the binary digest and sends the bytes to workers. Workers verify it, write a temporary executable and call it in batches. A runtime that blocks subprocesses or execution in temporary directories cannot use this adapter. Keep those controls in place.
 
@@ -42,14 +42,11 @@ For production, choose a unique, increasing evaluation version per key and docum
 
 ## Reproduce locally
 
-Use a Linux environment with Java 21 and the [release wheel](../README.md#try-it-in-python). From a checkout of this release, run the following commands to use the packaged executable as the test fixture. If you already built the project, keep your local executable.
+Use a Linux environment with Java 21 and the [release wheel](../README.md#try-it-in-python). Use a fresh checkout of the same release and a clean Python environment. The test loads the packaged binaries.
 
 ```bash
 python -m pip install pyspark==4.0.1 pandas==2.2.3 pyarrow==18.1.0
-mkdir -p out
-test -e out/brcheck || cp "$(python -c 'from brdocs import _bundled; print(_bundled())')" out/brcheck
-python tests/python_adapter.py
-python tests/spark_local.py
+python tools/reproduce.py --spark
 ```
 
-Tests include two partitions, small Arrow batches, a Parquet round trip, incorrect digests, invalid column types and 16 reuse cases.
+Tests include two partitions, small Arrow batches, a Parquet round trip, incorrect digests, invalid column types 16 reuse cases and a [join projection](join.md) with duplicates, nulls and an empty input. Use the join guard before joining against decision history when the lookup should have at most one match per key.

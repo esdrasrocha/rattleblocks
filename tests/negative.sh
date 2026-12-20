@@ -68,3 +68,9 @@ mutate_quality 's/else { 32 }/else { 16 }/' 'goal .*specs.findings' bank-income
 cp -R "$root/finance" "$work/"
 sed -i 's/amount % periods\]/0]/' "$work/finance/src/lib.rt"
 reject finance:finance 'goal .*clause-conservation' lost-cents
+
+cp -R "$root/guard" "$work/"
+sed -i 's/right < 2/right < 3/' "$work/guard/src/lib.rt"
+reject guard:guard 'goal .*specs.outputRows' missed-duplicate
+sed 's/status != 1/status == 2/' "$root/guard/src/lib.rt" > "$work/guard/src/lib.rt"
+reject guard:guard 'goal .*specs.permitted' unchecked-blocklist

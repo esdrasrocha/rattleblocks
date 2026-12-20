@@ -31,3 +31,7 @@ if __name__ == "__main__":
     assert list(sac.amounts()) == [3334, 3333, 3333]
     assert sum(asset.amounts()) == 9000
     print("allocation passed")
+    from brdocs.guard import Blocklist, left_join_rows, password_policy
+    assert left_join_rows([(2, 2), (1, 0)]) == [4, 1]
+    assert password_policy([(15, False, Blocklist.CLEAR), (16, True, Blocklist.BLOCKED)]) == [True, False]
+    print("left_join and password_policy passed")
