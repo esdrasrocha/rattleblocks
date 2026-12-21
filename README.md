@@ -2,9 +2,21 @@
 
 # RattleBlocks
 
-**Can we simplify the CNPJ formula and prove it still gives the same two digits?** This experiment uses [Anthropic’s Rattle](https://github.com/anthropics/rattle) to check two Brazilian identifiers, CPF for individuals and CNPJ for organizations.
+**We test our data. But who verifies the code that validates it?**
 
-[Try the recorded examples](https://esdrasrocha.github.io/rattleblocks/#documents) · [Read the Rattle code](rattle/) · [Check the proofs](#check-the-proofs) · [Download main as a ZIP](https://github.com/esdrasrocha/rattleblocks/archive/refs/heads/main.zip)
+I built this experiment to see whether [Anthropic’s Rattle](https://github.com/anthropics/rattle) could verify the rules I use in data pipelines. It starts with two Brazilian identifiers, CPF for individuals and CNPJ for organizations.
+
+| Synthetic CNPJ | What changed? | Native result |
+| --- | --- | --- |
+| `12.ABC.345/01DE-35` | Starting example | `VALID` |
+| `12.LBC.345/01DE-35` | A → L | `VALID` |
+| `12.ABC.345/01DE-36` | Last digit 5 → 6 | `INVALID` |
+
+**Why does L pass?** Its value is 11 higher than A. Both weighted sums change by multiples of 11, leaving the check digits unchanged. [Follow the arithmetic](docs/verification.md#why-a-and-l-share-the-same-check-digits).
+
+Rattle checks that our optimized calculation agrees with the written formula. Two different inputs can share the same ending. A passing checksum says nothing about registration with Receita Federal.
+
+[Switch between A and L](https://esdrasrocha.github.io/rattleblocks/#documents) · [Read the Rattle code](rattle/) · [Check the proofs](#check-the-proofs) · [Download main as a ZIP](https://github.com/esdrasrocha/rattleblocks/archive/refs/heads/main.zip)
 
 ## Run it from a clone
 
@@ -28,7 +40,7 @@ CNPJ  12.ABC.345/01DE-36  INVALID
 CNPJ  12.ABC.345/01DE-3Z  INVALID
 ```
 
-In the second CPF, changing the final 4 to 5 breaks the checksum. CNPJ accepts letters in the first twelve positions. The final two must be decimal digits and match the calculation. **Try changing A to L** in the [browser demo](https://esdrasrocha.github.io/rattleblocks/#documents). Both pass with `35`. [See why the two IDs differ](docs/verification.md#why-a-and-l-share-the-same-check-digits).
+In the second CPF, changing the final 4 to 5 breaks the checksum. CNPJ accepts letters in the first twelve positions. The final two must be decimal digits and match the calculation.
 
 For your own synthetic file, run `./lab cpf < examples/cpf.txt` or `./lab cnpj < examples/cnpj.txt`. Expect one verdict per UTF-8 line in input order. `INVALID` is a normal result. A [failed batch](docs/verification.md#check-a-file-or-a-single-value) returns a nonzero status. `./lab run` takes no arguments.
 

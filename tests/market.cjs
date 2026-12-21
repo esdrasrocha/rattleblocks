@@ -21,6 +21,14 @@ async function main() {
     page.on("pageerror", e => errors.push(e.message));
     await page.goto(pathToFileURL(resolve("docs/index.html")).href);
     assert.equal(await page.locator("#more").evaluate(el => el.open), false);
+    const shown = () => page.locator("#observation code").textContent();
+    assert.equal(await shown(), "12.ABC.345/01DE-35");
+    await page.locator("#docLetters button").nth(1).click();
+    assert.equal(await shown(), "12.LBC.345/01DE-35");
+    await page.locator("#docEndings button").nth(1).click();
+    await page.locator("#docLetters button").first().click();
+    assert.equal(await shown(), "12.ABC.345/01DE-36");
+    assert.equal(await page.locator("#docLabel").innerText(), "INVALID");
     for (const [i, kind] of ["cpf", "cnpj", "cnpj", "cnpj"].entries()) {
       await page.locator("#docTypes button").nth(Math.min(i, 2)).click();
       assert.equal(await page.locator("#letterChoice").isVisible(), i >= 2);

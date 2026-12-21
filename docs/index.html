@@ -66,8 +66,8 @@
 <body><header><nav><b class="logo"><i>✓</i> RattleBlocks</b><a href="https://github.com/esdrasrocha/rattleblocks">GitHub ↗</a></nav>
 <div class="hero"><div><small>Brazil · Independent experiment · v0.8.0</small>
 <h1>CPF &amp; CNPJ<br><em>in Rattle.</em></h1>
-<p>Two Brazilian identifiers. Two check digits. Explore the rule, change one character and see what the Rattle compiler checks with AnTT.</p>
-<div class="actions"><a class="cta" href="#documents">Try examples ↓</a><a href="https://github.com/esdrasrocha/rattleblocks#run-it-from-a-clone">Run native CLI ↗</a><a href="https://github.com/esdrasrocha/rattleblocks/blob/main/rattle/documents/src/lib.rt">Source ↗</a></div></div>
+<p>We test our data. But who verifies the code that validates it? Change A to L in a Brazilian CNPJ, then see how Rattle checks the formula.</p>
+<div class="actions"><a class="cta" href="#documents">Compare A and L ↓</a><a href="https://github.com/esdrasrocha/rattleblocks#run-it-from-a-clone">Run native CLI ↗</a><a href="https://github.com/esdrasrocha/rattleblocks/blob/main/rattle/documents/src/lib.rt">Source ↗</a></div></div>
 <svg viewBox="0 0 320 255" aria-hidden="true"><defs><g id="tile" stroke="#0a333b" stroke-width="3" stroke-linejoin="round"><path fill="#408c80" d="M0 0L53 28V88L0 60Z"/><path fill="#6fc1a7" d="M53 28L106 0V60L53 88Z"/><path fill="currentColor" d="M0 0L53 -28L106 0L53 28Z"/></g></defs>
 <use href="#tile" x="103" y="64" color="#b8fce2"/><use href="#tile" x="45" y="95" color="#a3efca"/><use href="#tile" x="161" y="95" color="#a3efca"/><use href="#tile" x="103" y="126" color="#d0ffe8"/><use href="#tile" x="103" y="36" color="#fcd679"/><path fill="none" stroke="#082c35" stroke-width="6" stroke-linecap="round" d="M139 36l13 8 23-15"/></svg></div></header>
 <main>
@@ -76,9 +76,9 @@
 <div><small>01 / Recorded native results</small>
 <h2 id="documentTitle">What makes it valid?</h2>
 <div class="choices" id="docTypes" role="group" aria-label="Identifier">
-<button aria-pressed="true">CPF</button><button aria-pressed="false">CNPJ · numeric</button><button aria-pressed="false">CNPJ · letters</button>
+<button aria-pressed="false">CPF</button><button aria-pressed="false">CNPJ · numeric</button><button aria-pressed="true">CNPJ · letters</button>
 </div>
-<div id="letterChoice" hidden>
+<div id="letterChoice">
 <small>Change the third character</small>
 <div class="choices" id="docLetters" role="group" aria-label="Third character">
 <button aria-pressed="true">A · 17</button><button aria-pressed="false">L · 28</button>
@@ -146,13 +146,13 @@ const $=s=>document.getElementById(s), m=JSON.parse($('manifest').textContent), 
 const identifiers=[
   {kind:'CPF', prefix:'100.000.987-', endings:['44','45','4Z'], line:132, note:'A CPF identifies an individual. The two weighted sums are 84 and 117. Both give the digit 4.'},
   {kind:'CNPJ', prefix:'11.222.333/0001-', endings:['81','82','8Z'], line:165, note:'This CNPJ uses twelve numeric base positions. Its weighted sums are 102 and 120, giving 8 and 1.'},
-  {kind:'CNPJ', prefix:'12.ABC.345/01DE-', endings:['35','36','3Z'], line:165, note:'The first twelve positions allow letters. The weighted sums are 459 and 424, giving 3 and 5. The last two positions must be digits.'}
+  {kind:'CNPJ', prefix:'12.ABC.345/01DE-', endings:['35','36','3Z'], line:165, note:'With A, the sums are 459 and 424. Their remainders modulo 11 are 8 and 6, giving 3 and 5. Select L to see what changes.'}
 ];
-let documentType=0, ending=0, letter=0;
+let documentType=2, ending=0, letter=0;
 function displayDocument(){
  const d=identifiers[documentType];
  $('letterChoice').hidden=documentType!==2;
- const note=letter?'L adds 11 to the value of A. The sums become 492 and 468. Both remainders stay the same, so the digits are still 35. The two IDs differ.':d.note;
+ const note=letter?'L is worth 11 more than A. The sums rise by 33 and 44 to 492 and 468. Both increases are multiples of 11, so the remainders stay 8 and 6. Different IDs, same ending.':d.note;
  for (const [key,index] of [['docTypes',documentType],['docEndings',ending],['docLetters',letter]]){
    [...$(key).children].forEach((button,i)=>button.setAttribute('aria-pressed',i===index));
  }
@@ -162,12 +162,12 @@ function displayDocument(){
  $('docLabel').textContent=ending===0?'VALID':'INVALID';
  $('observation').classList.toggle('invalid',ending!==0);
  $('docWhy').textContent=[note,
-   'The base is unchanged. Its expected check digits are '+d.endings[0]+', but the supplied pair is '+d.endings[1]+'.',
+   'The expected check digits are '+d.endings[0]+', but the supplied pair is '+d.endings[1]+'.',
    'Z is a letter. Both check digits must be decimal, even for an alphanumeric CNPJ.'][ending];
  $('docCode').href=base+'blob/main/rattle/documents/src/lib.rt#L'+d.line;
 }
 [...$('docTypes').children].forEach((b,i)=>b.onclick=()=>{documentType=i;letter=ending=0;displayDocument()});
-[...$('docLetters').children].forEach((b,i)=>b.onclick=()=>{letter=i;ending=0;displayDocument()});
+[...$('docLetters').children].forEach((b,i)=>b.onclick=()=>{letter=i;displayDocument()});
 [...$('docEndings').children].forEach((b,i)=>b.onclick=()=>{ending=i;displayDocument()});
 displayDocument();
 const examples={cpf:'100.000.987-44',cnpj:'12.ABC.345/01DE-35',nfe:'41261212ABC34501DE35550010000001231123456789',ibge:'41:4106902',gtin:'4006381333931',isbn13:'9780306406157'};
